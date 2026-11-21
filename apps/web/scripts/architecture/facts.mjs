@@ -48,16 +48,17 @@ export function depVersion(pkg, name) {
   return v ? v.replace(/^[\^~]/, '') : null;
 }
 
-/** Next App Router paths: one per page.tsx under src/app, with [param] segments as :param ("/", "/s/:subject"). */
+/** Next App Router paths: one per page.tsx under src/app, with [param] segments as :param ("/", "/s/:subject"); the [locale] root segment and catch-alls are left out. */
 export function routes(r) {
   return r
     .walk('src/app')
-    .filter((f) => /\/page\.(tsx|ts|jsx|js)$/.test(f))
+    .filter((f) => /\/page\.(tsx|ts|jsx|js)$/.test(f) && !f.includes('[...'))
     .map(
       (f) =>
         `/${f
           .split('/')
           .slice(2, -1)
+          .filter((seg) => seg !== '[locale]')
           .map((seg) => seg.replace(/^\[(.+)\]$/, ':$1'))
           .join('/')}`,
     )

@@ -2,8 +2,7 @@
 import { hrefOf } from '@fe-grind/content/registry';
 import { Button, Card, EmptyState, inline, List, Page, PageHeader, SectionTitle, StatusDot, useNow } from '@fe-grind/ui';
 import { CalendarClock, PartyPopper, RotateCcw } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Link, useRouter } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
 import { resetProgress, useProgress } from '../../state/progress';
 import { startSession } from '../../state/session';

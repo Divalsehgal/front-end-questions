@@ -2,7 +2,7 @@
 import { subjectHref, type Entry } from '@fe-grind/content/registry';
 import { buttonClass, ICON_BUTTON_CLASS, IconButton, inline, useNow } from '@fe-grind/ui';
 import { ArrowLeft, ArrowRight, ChevronRight, Timer } from 'lucide-react';
-import Link from 'next/link';
+import { Link } from '../../i18n/navigation';
 import type { Session } from '../../state/session';
 
 function Elapsed({ since }: Readonly<{ since: number }>) {

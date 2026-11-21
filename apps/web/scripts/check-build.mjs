@@ -13,7 +13,8 @@ if (process.env.VERCEL) {
   process.exit(0);
 }
 // Cache Components also emits fallback shells for param routes (s/[subject].html); those aren't pages.
-const pages = ['index.html', ...readdirSync(app, { recursive: true, encoding: 'utf8' }).filter((f) => /^[sq]\/.+\.html$/.test(f) && !f.includes('['))];
+// Pages live under their locale segment (en.html, en/s/react.html), English included.
+const pages = ['en.html', ...readdirSync(app, { recursive: true, encoding: 'utf8' }).filter((f) => /^en\/[sq]\/.+\.html$/.test(f) && !f.includes('['))];
 const bad = pages.filter((f) => {
   const html = readFileSync(join(app, f), 'utf8');
   return !html.includes('<h1') || html.includes('<template id="B:');

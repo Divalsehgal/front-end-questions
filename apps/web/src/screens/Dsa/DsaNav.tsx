@@ -1,7 +1,6 @@
 'use client';
 import { cn } from '@fe-grind/ui/lib';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePathname } from '../../i18n/navigation';
 
 export const DSA_VIEWS = [
   { href: '/dsa/', label: 'Tree' },

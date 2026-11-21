@@ -1,7 +1,7 @@
 'use client';
 import { ALL, hrefOf, subjectHref, type Entry } from '@fe-grind/content/registry';
 import { Card, DifficultyBadge, inline, List } from '@fe-grind/ui';
-import Link from 'next/link';
+import { Link } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
 
 /** Up to `limit` other questions from the same topic, starting after this one (wrapping around). */

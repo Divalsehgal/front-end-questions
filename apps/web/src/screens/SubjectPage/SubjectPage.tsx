@@ -3,9 +3,9 @@ import { ALL, getSubject, hrefOf, type Entry } from '@fe-grind/content/registry'
 import { buttonClass, Chips, inline, Page, PageHeader } from '@fe-grind/ui';
 import { Redirect } from '@fe-grind/ui/lib/Redirect';
 import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { Link } from '../../i18n/navigation';
 import { KIND_ORDER, KIND_META } from '../../questions/kinds';
 import { kindSummary, subjectFaq, subjectIntro } from '../../seo';
 import { useProgress } from '../../state/progress';

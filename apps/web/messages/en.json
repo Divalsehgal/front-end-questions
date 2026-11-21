@@ -1,0 +1,92 @@
+{
+  "Nav": {
+    "brand": "Front End Grind",
+    "label": "Main",
+    "search": "Search",
+    "dashboard": "Dashboard",
+    "review": "Review",
+    "dueSr": "due",
+    "mock": "Mock round",
+    "dsa": "DSA patterns",
+    "about": "About",
+    "settings": "Settings",
+    "subjects": "Subjects",
+    "solvedSr": "solved",
+    "themeLight": "Switch to light mode",
+    "themeDark": "Switch to dark mode",
+    "hideSidebar": "Hide sidebar",
+    "hideSidebarHint": "Hide sidebar ({key})",
+    "showSidebar": "Show sidebar",
+    "showSidebarHint": "Show sidebar ({key})",
+    "skip": "Skip to content"
+  },
+  "Search": {
+    "label": "Search questions",
+    "placeholder": "Search questions…",
+    "results": "Results",
+    "empty": "No questions match “{query}”."
+  },
+  "Dashboard": {
+    "keepGoing": "Keep the streak going",
+    "keepGoingName": "Keep the streak going, {name}",
+    "start": "Front End Grind: frontend interview practice",
+    "startName": "Let's get started, {name}",
+    "description": "Front End Grind is free frontend interview practice with no login: JavaScript, TypeScript, React, Next.js, CSS, accessibility, DSA, system design, security, testing and Node.js. Output questions are marked by the real JS engine, coding drills by test suites, and anything you miss comes back in Review.",
+    "solved": "Solved",
+    "accuracy": "First-try accuracy",
+    "due": "Due for review",
+    "continue": "Continue where you left off",
+    "first": "Start with the first question",
+    "review": "Review {count} due",
+    "mock": "Mock round",
+    "subjects": "Subjects",
+    "weakest": "Weakest topics",
+    "missed": "{count} missed",
+    "underTheHood": "Under the hood"
+  },
+  "SubjectStrip": {
+    "summary": "{subjects} subjects · {questions} questions",
+    "solved": "Solved",
+    "missed": "Missed",
+    "untried": "Untried",
+    "progress": "{subject} progress",
+    "progressText": "{solved} solved, {missed} missed, {untried} untried"
+  },
+  "Settings": {
+    "title": "Settings",
+    "description": "Your name and your progress stay on this device. There is no account and no server.",
+    "profile": "Profile",
+    "name": "Your name",
+    "nameHint": "(optional, used for greetings)",
+    "storage": "Storage",
+    "storageText": "Progress is saved in this browser's IndexedDB, with a copy in localStorage for instant loading.",
+    "protected": "Protected from automatic clearing",
+    "notProtected": "Not yet protected from automatic clearing",
+    "protectedText": "The browser has agreed not to clear this data on its own. Clearing site data by hand still removes it.",
+    "notProtectedText": "The browser may clear this data when disk space runs low (Safari after 7 days without a visit).",
+    "ask": "Ask the browser",
+    "sync": "Sync to a file"
+  },
+  "Backup": {
+    "title": "Backup",
+    "text": "Works in every browser. Restoring merges the backup in, keeping whichever answer is newer for each question.",
+    "download": "Download backup",
+    "restore": "Restore from backup",
+    "file": "Backup file",
+    "restored": "Restored {count, plural, one {# question} other {# questions}}. Newer answers on this device were kept.",
+    "invalid": "{file} isn't a Front End Grind backup."
+  },
+  "FileSync": {
+    "unsupported": "This browser can't write to files on disk (that needs Chrome or Edge). Download a backup now and then instead.",
+    "off": "Keep a copy of your progress in a file you choose. It survives clearing browser data and moves between browsers.",
+    "connected": "Syncing to {name}. Every answer is written to it.",
+    "needs-permission": "The browser needs your OK again before writing to {name}.",
+    "error": "Couldn't write to {name}. It may have been moved or deleted.",
+    "useFailed": "Couldn't use that file. Try another one.",
+    "denied": "Permission was not granted, so the file is not being updated.",
+    "choose": "Choose a file",
+    "reconnect": "Reconnect {name}",
+    "chooseAgain": "Choose the file again",
+    "stop": "Stop syncing"
+  }
+}

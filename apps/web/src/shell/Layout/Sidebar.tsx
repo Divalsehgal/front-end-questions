@@ -5,8 +5,8 @@ import { Kbd } from '@fe-grind/ui/Kbd';
 import { cn, useModKey, useNow } from '@fe-grind/ui/lib';
 import { toggleTheme, useTheme } from '@fe-grind/ui/theme';
 import { Info, LayoutDashboard, Moon, Network, Search, PanelLeftClose, RotateCcw, Settings, Sun, Timer, Zap } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { Link, usePathname } from '../../i18n/navigation';
 import { isDue, useProgress } from '../../state/progress';
 import { setSidebarCollapsed, useSidebar } from '../../state/sidebar';
 import { SidebarResizer } from './SidebarResizer';
@@ -36,13 +36,14 @@ function NavLink({
 }
 
 function ThemeToggle() {
+  const t = useTranslations('Nav');
   const dark = useTheme() === 'dark';
   return (
     <button
       type="button"
       onClick={toggleTheme}
       className="rounded-lg p-1.5 text-text-muted hover:bg-surface-muted hover:text-text-main"
-      aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}
+      aria-label={t(dark ? 'themeLight' : 'themeDark')}
     >
       {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
     </button>
@@ -50,6 +51,7 @@ function ThemeToggle() {
 }
 
 function SubjectLinks() {
+  const t = useTranslations('Nav');
   const progress = useProgress();
   return SUBJECTS.map((s) => {
     const keys = ALL.filter((e) => e.subject.slug === s.slug);
@@ -60,7 +62,7 @@ function SubjectLinks() {
         <span className="truncate whitespace-nowrap">{s.title}</span>
         <span className="ml-auto hidden shrink-0 text-xs text-text-muted tabular-nums md:inline">
           {solved}/{keys.length}
-          <span className="sr-only"> solved</span>
+          <span className="sr-only"> {t('solvedSr')}</span>
         </span>
       </NavLink>
     );
@@ -68,6 +70,7 @@ function SubjectLinks() {
 }
 
 export function Sidebar({ onSearch }: Readonly<{ onSearch: () => void }>) {
+  const t = useTranslations('Nav');
   const mod = useModKey();
   const progress = useProgress();
   const { width, collapsed } = useSidebar();
@@ -87,7 +90,7 @@ export function Sidebar({ onSearch }: Readonly<{ onSearch: () => void }>) {
           <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-on-primary">
             <Zap size={16} />
           </span>
-          <span className="truncate tracking-tight whitespace-nowrap">Front End Grind</span>
+          <span className="truncate tracking-tight whitespace-nowrap">{t('brand')}</span>
         </NavLink>
         <div className="flex shrink-0 items-center gap-0.5">
           <ThemeToggle />
@@ -95,47 +98,47 @@ export function Sidebar({ onSearch }: Readonly<{ onSearch: () => void }>) {
             type="button"
             onClick={() => setSidebarCollapsed(true)}
             className="hidden rounded-lg p-1.5 text-text-muted hover:bg-surface-muted hover:text-text-main md:block"
-            aria-label="Hide sidebar"
-            title={`Hide sidebar (${mod}+B)`}
+            aria-label={t('hideSidebar')}
+            title={t('hideSidebarHint', { key: `${mod}+B` })}
           >
             <PanelLeftClose size={16} aria-hidden />
           </button>
         </div>
       </div>
 
-      <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-3 pb-3 [scrollbar-width:none] md:flex-col md:overflow-y-auto">
+      <nav aria-label={t('label')} className="flex gap-1 overflow-x-auto px-3 pb-3 [scrollbar-width:none] md:flex-col md:overflow-y-auto">
         <button type="button" onClick={onSearch} aria-keyshortcuts="Meta+K Control+K" className={navClass({ isActive: false })}>
-          <Search size={16} aria-hidden /> <span className="whitespace-nowrap">Search</span>
+          <Search size={16} aria-hidden /> <span className="whitespace-nowrap">{t('search')}</span>
           <span className="ml-auto hidden md:inline">
             <Kbd>{mod}+K</Kbd>
           </span>
         </button>
         <NavLink to="/" end className={navClass}>
-          <LayoutDashboard size={16} aria-hidden /> <span className="whitespace-nowrap">Dashboard</span>
+          <LayoutDashboard size={16} aria-hidden /> <span className="whitespace-nowrap">{t('dashboard')}</span>
         </NavLink>
         <NavLink to="/review" className={navClass}>
-          <RotateCcw size={16} aria-hidden /> <span className="whitespace-nowrap">Review</span>
+          <RotateCcw size={16} aria-hidden /> <span className="whitespace-nowrap">{t('review')}</span>
           {due > 0 && (
             <span className="ml-auto rounded-full bg-error px-2 py-0.5 text-[11px] font-semibold text-on-status">
               {due}
-              <span className="sr-only"> due</span>
+              <span className="sr-only"> {t('dueSr')}</span>
             </span>
           )}
         </NavLink>
         <NavLink to="/mock" className={navClass}>
-          <Timer size={16} aria-hidden /> <span className="whitespace-nowrap">Mock round</span>
+          <Timer size={16} aria-hidden /> <span className="whitespace-nowrap">{t('mock')}</span>
         </NavLink>
         <NavLink to="/dsa/" className={navClass}>
-          <Network size={16} aria-hidden /> <span className="whitespace-nowrap">DSA patterns</span>
+          <Network size={16} aria-hidden /> <span className="whitespace-nowrap">{t('dsa')}</span>
         </NavLink>
         <NavLink to="/about" className={navClass}>
-          <Info size={16} aria-hidden /> <span className="whitespace-nowrap">About</span>
+          <Info size={16} aria-hidden /> <span className="whitespace-nowrap">{t('about')}</span>
         </NavLink>
         <NavLink to="/settings" className={navClass}>
-          <Settings size={16} aria-hidden /> <span className="whitespace-nowrap">Settings</span>
+          <Settings size={16} aria-hidden /> <span className="whitespace-nowrap">{t('settings')}</span>
         </NavLink>
 
-        <p className="mt-6 mb-1 hidden px-3 text-xs font-medium text-text-muted md:block">Subjects</p>
+        <p className="mt-6 mb-1 hidden px-3 text-xs font-medium text-text-muted md:block">{t('subjects')}</p>
         <SubjectLinks />
       </nav>
       <SidebarResizer />

@@ -2,8 +2,8 @@
 import { ALL, hrefOf, SUBJECTS } from '@fe-grind/content/registry';
 import { Button, Card, Chips, Page, PageHeader, ToggleChips } from '@fe-grind/ui';
 import { Timer } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
+import { useRouter } from '../../i18n/navigation';
 import { KIND_ORDER, KIND_META } from '../../questions/kinds';
 import { useProgress } from '../../state/progress';
 import { startSession } from '../../state/session';

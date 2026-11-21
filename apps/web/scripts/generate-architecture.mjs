@@ -51,7 +51,7 @@ function appNodes() {
   const checked = when(a.exists('scripts/check-build.mjs'), `; ${app.dir}scripts/check-build.mjs checks each page carries its content inline`);
   return [
     v('react') &&
-      a.exists('src/app/layout.tsx') &&
+      (a.exists('src/app/layout.tsx') || a.exists('src/app/[locale]/layout.tsx')) &&
       node(
         'spa',
         'frontend',

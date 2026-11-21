@@ -2,9 +2,10 @@
 import { ALL, hrefOf, type Entry } from '@fe-grind/content/registry';
 import { cn } from '@fe-grind/ui/lib';
 import { Search as SearchIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { track } from '../../analytics';
+import { useRouter } from '../../i18n/navigation';
 import type { KeyboardEvent } from 'react';
 
 const LIMIT = 20;
@@ -37,6 +38,7 @@ export function useSearchShortcut(open: () => void) {
 
 /** A combobox over every question; Enter or a click opens the highlighted one. */
 export function SearchDialog({ onClose }: Readonly<{ onClose: () => void }>) {
+  const t = useTranslations('Search');
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const results = useMemo(() => searchQuestions(query), [query]);
@@ -72,7 +74,7 @@ export function SearchDialog({ onClose }: Readonly<{ onClose: () => void }>) {
       <dialog
         open
         aria-modal="true"
-        aria-label="Search questions"
+        aria-label={t('label')}
         className="relative m-0 w-full max-w-xl overflow-hidden rounded-xl border border-line bg-surface p-0 text-text-main shadow-xl focus-within:border-focus"
       >
         {/* The dialog's border is the focus indicator: the global outline would be clipped by overflow-hidden. */}
@@ -82,7 +84,7 @@ export function SearchDialog({ onClose }: Readonly<{ onClose: () => void }>) {
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             role="combobox"
-            aria-label="Search questions"
+            aria-label={t('label')}
             aria-expanded={results.length > 0}
             aria-controls={listId}
             aria-activedescendant={results[active] ? `${listId}-${active}` : undefined}
@@ -93,11 +95,11 @@ export function SearchDialog({ onClose }: Readonly<{ onClose: () => void }>) {
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            placeholder="Search questions…"
+            placeholder={t('placeholder')}
             className="min-w-0 flex-1 bg-transparent py-3 text-sm text-text-main outline-none! placeholder:text-text-muted"
           />
         </div>
-        <ul id={listId} role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto border-t border-line p-2 empty:hidden">
+        <ul id={listId} role="listbox" aria-label={t('results')} className="max-h-[50vh] overflow-y-auto border-t border-line p-2 empty:hidden">
           {results.map((e, i) => (
             // Arrow keys and Enter on the combobox drive the options; the click is for mice.
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -118,7 +120,7 @@ export function SearchDialog({ onClose }: Readonly<{ onClose: () => void }>) {
             </li>
           ))}
         </ul>
-        {query.trim() && !results.length && <p className="border-t border-line px-4 py-3 text-sm text-text-muted">No questions match “{query.trim()}”.</p>}
+        {query.trim() && !results.length && <p className="border-t border-line px-4 py-3 text-sm text-text-muted">{t('empty', { query: query.trim() })}</p>}
       </dialog>
     </div>
   );

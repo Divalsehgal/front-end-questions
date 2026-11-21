@@ -1,6 +1,7 @@
 'use client';
 import { cn, useModKey } from '@fe-grind/ui/lib';
 import { PanelLeftOpen } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { setSidebarCollapsed, toggleSidebar, useSidebar } from '../../state/sidebar';
 import { Welcome } from '../Welcome';
@@ -34,6 +35,7 @@ function useSidebarShortcut() {
 }
 
 export function Layout({ children }: Readonly<{ children: ReactNode }>) {
+  const t = useTranslations('Nav');
   const mod = useModKey();
   const { collapsed } = useSidebar();
   const [searching, setSearching] = useState(false);
@@ -47,7 +49,7 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
         onClick={skipToContent}
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        Skip to content
+        {t('skip')}
       </a>
       <Sidebar onSearch={openSearch} />
       {collapsed && (
@@ -55,8 +57,8 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
           type="button"
           onClick={() => setSidebarCollapsed(false)}
           className="fixed top-3 left-3 z-30 hidden rounded-lg border border-line bg-surface p-2 text-text-muted shadow-sm hover:text-text-main md:block"
-          aria-label="Show sidebar"
-          title={`Show sidebar (${mod}+B)`}
+          aria-label={t('showSidebar')}
+          title={t('showSidebarHint', { key: `${mod}+B` })}
         >
           <PanelLeftOpen size={16} aria-hidden />
         </button>

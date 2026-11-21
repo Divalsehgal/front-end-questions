@@ -146,7 +146,7 @@ export default tseslint.config(
   // need every question body (question meta, llms-full.txt) are the exception.
   {
     files: ['apps/web/src/**/*.{ts,tsx}'],
-    ignores: ['**/*.test.{ts,tsx}', 'apps/web/src/test/**', 'apps/web/src/app/q/**', 'apps/web/src/app/llms-full.txt/**'],
+    ignores: ['**/*.test.{ts,tsx}', 'apps/web/src/test/**', 'apps/web/src/app/[[]locale]/q/**', 'apps/web/src/app/llms-full.txt/**'],
     rules: {
       'no-restricted-imports': [
         'error',

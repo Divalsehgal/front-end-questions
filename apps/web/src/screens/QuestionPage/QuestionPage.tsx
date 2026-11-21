@@ -3,9 +3,10 @@ import { ALL, getEntry, hrefOf, keyOf, subjectHref } from '@fe-grind/content/reg
 import { Badge, inline, Page, StatusDot } from '@fe-grind/ui';
 import { Prose } from '@fe-grind/ui/code';
 import { Redirect } from '@fe-grind/ui/lib/Redirect';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { useFullEntry } from '../../content/useSubject';
+import { useRouter } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
 import { QuestionView } from '../../questions/registry';
 import { AnswerDisclosure } from '../../questions/shared';

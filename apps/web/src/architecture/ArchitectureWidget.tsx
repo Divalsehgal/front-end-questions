@@ -1,6 +1,6 @@
 'use client';
 import { ArrowUpRight } from 'lucide-react';
-import Link from 'next/link';
+import { Link } from '../i18n/navigation';
 
 // A six-dot sketch of the system: the browser at the top, three services, two stores. Each edge
 // carries a pulse; the keyframes live in the SVG so they ship with the component.

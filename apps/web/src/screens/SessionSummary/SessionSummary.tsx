@@ -3,9 +3,8 @@ import { getEntry, hrefOf } from '@fe-grind/content/registry';
 import { Button, Card, inline, List, Page, PageHeader, useNow } from '@fe-grind/ui';
 import { Redirect } from '@fe-grind/ui/lib/Redirect';
 import { Check, Minus, RotateCcw, Timer, X } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Link, useRouter } from '../../i18n/navigation';
 import { endSession, startSession, useSession } from '../../state/session';
 
 function ResultIcon({ result }: Readonly<{ result?: boolean }>) {

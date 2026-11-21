@@ -1,8 +1,8 @@
 'use client';
 import { Button } from '@fe-grind/ui/Button';
 import { RadioOption, TextField } from '@fe-grind/ui/Field';
-import Link from 'next/link';
 import { useState } from 'react';
+import { Link } from '../../i18n/navigation';
 import { updateProfile, useProfile } from '../../state/profile';
 import { isAbort, useFileSync } from '../../state/storage/fileSync';
 import { requestPersistence } from '../../state/storage/persist';

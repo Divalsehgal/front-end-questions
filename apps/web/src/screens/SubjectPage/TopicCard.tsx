@@ -1,7 +1,7 @@
 'use client';
 import { hrefOf, keyOf } from '@fe-grind/content/registry';
 import { Card, DifficultyBadge, inline, List, ProgressBar, StatusDot } from '@fe-grind/ui';
-import Link from 'next/link';
+import { Link } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
 import type { Attempt } from '../../state/progress';
 import type { QuestionMeta, TopicMeta } from '@fe-grind/content/types';
