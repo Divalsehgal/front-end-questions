@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { cn } from '../lib';
 
 const STEP = 16;
@@ -26,6 +27,7 @@ export function PaneResizer({
   label: string;
   onResize: (px: number) => void;
 }>) {
+  const t = useTranslations('Common');
   const top = edge === 'top';
   const current = (handle: HTMLElement) => size ?? (top ? handle.parentElement?.offsetHeight : handle.parentElement?.offsetWidth) ?? 0;
   const clamp = (px: number, handle: HTMLElement) => {
@@ -45,7 +47,7 @@ export function PaneResizer({
       // A focusable separator is an interactive window splitter (ARIA APG), so it takes focus.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      title="Drag to resize"
+      title={t('dragResize')}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.preventDefault();

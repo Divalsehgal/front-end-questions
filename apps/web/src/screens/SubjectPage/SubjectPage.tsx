@@ -4,6 +4,7 @@ import { buttonClass, Chips, inline, Page, PageHeader } from '@fe-grind/ui';
 import { Redirect } from '@fe-grind/ui/lib/Redirect';
 import { ArrowRight } from 'lucide-react';
 import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '../../i18n/navigation';
 import { KIND_ORDER, KIND_META } from '../../questions/kinds';
@@ -12,17 +13,17 @@ import { useProgress } from '../../state/progress';
 import { TopicCard } from './TopicCard';
 import type { Kind } from '@fe-grind/content/types';
 
-function kindOptions(entries: Entry[]) {
+function kindOptions(entries: Entry[], t: ReturnType<typeof useTranslations<'Subject'>>, tk: ReturnType<typeof useTranslations<'Kinds'>>) {
   const kinds = KIND_ORDER.filter((k) => entries.some((e) => e.q.kind === k));
   return [
-    { value: 'all' as const, label: `All · ${entries.length}` },
+    { value: 'all' as const, label: t('all', { count: entries.length }) },
     ...kinds.map((k) => {
       const Icon = KIND_META[k].icon;
       return {
         value: k,
         label: (
           <>
-            <Icon size={12} aria-hidden /> {KIND_META[k].plural} · {entries.filter((e) => e.q.kind === k).length}
+            <Icon size={12} aria-hidden /> {tk(`${k}Plural`)} · {entries.filter((e) => e.q.kind === k).length}
           </>
         ),
       };
@@ -31,6 +32,8 @@ function kindOptions(entries: Entry[]) {
 }
 
 export function SubjectPage() {
+  const t = useTranslations('Subject');
+  const tk = useTranslations('Kinds');
   const { subject: slug } = useParams<{ subject: string }>();
   const subject = getSubject(slug ?? '');
   const progress = useProgress();
@@ -41,26 +44,24 @@ export function SubjectPage() {
   const solved = entries.filter((e) => progress[e.key]?.status === 'correct').length;
   const visible = entries.filter((e) => kind === 'all' || e.q.kind === kind);
   const firstOpen = visible.find((e) => progress[e.key]?.status !== 'correct') ?? visible[0];
-  const options = kindOptions(entries);
+  const options = kindOptions(entries, t, tk);
 
   return (
     <Page width="narrow">
       <PageHeader
-        title={`${subject.title} interview questions`}
+        title={t('title', { subject: subject.title })}
         description={
           <>
             <p>
               {inline(subject.blurb)} {subjectIntro(subject)}
             </p>
-            <p className="mt-2 text-sm">
-              {solved} of {entries.length} solved
-            </p>
+            <p className="mt-2 text-sm">{t('solved', { solved, total: entries.length })}</p>
           </>
         }
         actions={
           firstOpen && (
             <Link href={hrefOf(firstOpen.key)} className={buttonClass('primary')}>
-              {solved ? 'Continue' : 'Start'} <ArrowRight size={16} aria-hidden />
+              {solved ? t('continue') : t('start')} <ArrowRight size={16} aria-hidden />
             </Link>
           )
         }
@@ -68,7 +69,7 @@ export function SubjectPage() {
 
       <section aria-labelledby="topics" className="mb-8">
         <h2 id="topics" className="mb-2 text-lg font-semibold">
-          Topics
+          {t('topics')}
         </h2>
         <ul className="space-y-1 text-sm">
           {subject.topics.map((topic) => (
@@ -84,7 +85,7 @@ export function SubjectPage() {
 
       {options.length > 2 && (
         <div className="mb-5">
-          <Chips label="Filter by question type" value={kind} onChange={setKind} options={options} />
+          <Chips label={t('filter')} value={kind} onChange={setKind} options={options} />
         </div>
       )}
 
@@ -98,7 +99,7 @@ export function SubjectPage() {
 
       <section aria-labelledby="faq" className="mt-12 border-t border-line pt-6">
         <h2 id="faq" className="mb-4 text-lg font-semibold">
-          {subject.title} interview questions: FAQ
+          {t('faq', { subject: subject.title })}
         </h2>
         <dl className="space-y-4">
           {subjectFaq(subject).map((f) => (

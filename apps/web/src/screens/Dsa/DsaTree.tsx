@@ -3,6 +3,7 @@ import { root, type Node } from '@fe-grind/dsa/data';
 import { toggleDone, useDone } from '@fe-grind/dsa/done';
 import { cn } from '@fe-grind/ui/lib';
 import { ChevronRight, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { DetailPanel } from './DetailPanel';
 import './dsa.css';
@@ -33,12 +34,13 @@ type TreeState = {
 };
 
 function Question({ n, t }: Readonly<{ n: Node; t: TreeState }>) {
+  const tx = useTranslations('Dsa');
   const ticked = t.done.has(n.name);
   return (
     <div className={cn(NODE, 'flex-row items-start gap-2.5', t.selected === n ? 'border-brand ring-2 ring-brand-soft' : 'border-line')}>
       <input
         type="checkbox"
-        aria-label={`Solved ${n.name}`}
+        aria-label={tx('solved', { name: n.name })}
         checked={ticked}
         onChange={() => toggleDone(n.name)}
         className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary"
@@ -107,6 +109,7 @@ function Branch({ n, path, t }: Readonly<{ n: Node; path: string; t: TreeState }
 
 /** Category, then pattern, then question: one branch open at a time, unless you filter. */
 export function DsaTree() {
+  const tx = useTranslations('Dsa');
   const done = useDone();
   const [open, setOpen] = useState(() => new Set(['DSA']));
   const [selected, setSelected] = useState<Node | null>(null);
@@ -121,19 +124,15 @@ export function DsaTree() {
         <Search size={15} aria-hidden className="pointer-events-none absolute left-3 text-text-muted" />
         <input
           type="search"
-          placeholder="Filter questions or patterns"
-          aria-label="Filter questions or patterns"
+          placeholder={tx('filter')}
+          aria-label={tx('filter')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="w-full rounded-lg border border-line-strong bg-surface py-2 pr-3 pl-9 text-sm placeholder:text-text-muted"
         />
       </label>
       <div className="dsa-tree overflow-x-auto pb-60">
-        {tree ? (
-          <Branch n={tree} path="DSA" t={t} />
-        ) : (
-          <p className="py-10 text-text-muted">Nothing matches &ldquo;{query}&rdquo;. Try a pattern name like window or heap.</p>
-        )}
+        {tree ? <Branch n={tree} path="DSA" t={t} /> : <p className="py-10 text-text-muted">{tx('noMatch', { query })}</p>}
       </div>
       {selected && <DetailPanel node={selected} onClose={() => setSelected(null)} />}
     </>

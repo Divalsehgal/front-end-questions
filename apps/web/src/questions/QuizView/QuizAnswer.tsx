@@ -1,6 +1,7 @@
 import { Callout, inline, useHydrated } from '@fe-grind/ui';
 import { Prose } from '@fe-grind/ui/code';
 import { Check, Lightbulb, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { AnswerDisclosure, shuffle } from '../shared';
 import type { QuizQuestion } from '@fe-grind/content/types';
@@ -20,12 +21,6 @@ export function useQuizOptions(q: QuizQuestion) {
   return { correct, options };
 }
 
-export function resultTitle(isRight: boolean, revealed: boolean, multi: boolean) {
-  if (isRight) return 'Correct';
-  if (revealed) return `Answer revealed: the green ${multi ? 'ones are' : 'one is'} right`;
-  return multi ? 'Not quite: the green ones are right' : 'Not this one';
-}
-
 /** A one-paragraph explanation as "- " bullets, one per sentence or "; " clause; authored blocks (newlines, fences) stay as written. */
 export function asBullets(why: string) {
   if (why.includes('\n')) return why;
@@ -35,9 +30,10 @@ export function asBullets(why: string) {
 
 /** The correct option(s) and explanation, in the page but collapsed until revealed. */
 export function QuizAnswer({ q, correct, onOpen }: Readonly<{ q: QuizQuestion; correct: Set<number>; onOpen: () => boolean }>) {
+  const t = useTranslations('Quiz');
   return (
     <AnswerDisclosure onOpen={onOpen}>
-      <p className="font-medium">{correct.size > 1 ? 'Correct answers:' : 'Correct answer:'}</p>
+      <p className="font-medium">{t('answer', { multi: String(correct.size > 1) })}</p>
       <ul className="list-disc space-y-1 pl-5">{q.options.flatMap((o, i) => (correct.has(i) ? [<li key={o}>{inline(o)}</li>] : []))}</ul>
       <Prose text={asBullets(q.why)} />
     </AnswerDisclosure>
@@ -45,7 +41,11 @@ export function QuizAnswer({ q, correct, onOpen }: Readonly<{ q: QuizQuestion; c
 }
 
 /** The verdict plus the explanation, announced when it appears. */
-export function QuizResult({ why, isRight, title }: Readonly<{ why: string; isRight: boolean; title: string }>) {
+export function QuizResult({ why, isRight, revealed, multi }: Readonly<{ why: string; isRight: boolean; revealed: boolean; multi: boolean }>) {
+  const t = useTranslations('Quiz');
+  let title = multi ? t('wrongMulti') : t('wrong');
+  if (revealed) title = t('revealed', { multi: String(multi) });
+  if (isRight) title = t('correct');
   return (
     <Callout role="status" tone={isRight ? 'success' : 'error'} title={title} icon={isRight ? <Check size={16} aria-hidden /> : <X size={16} aria-hidden />}>
       <div className="flex gap-2">

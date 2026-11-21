@@ -1,5 +1,6 @@
 import { Button, Card, inline, withStableKeys } from '@fe-grind/ui';
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
 export function Requirements({
@@ -15,11 +16,12 @@ export function Requirements({
   submitted: boolean;
   onSubmit: () => void;
 }>) {
+  const t = useTranslations('Ui');
   const id = useId();
   return (
     <Card className="overflow-hidden">
       <p id={id} className="border-b border-line px-4 py-3 text-sm font-semibold">
-        Requirements · {done.size} / {items.length}
+        {t('requirements', { done: done.size, total: items.length })}
       </p>
       <ul aria-labelledby={id}>
         {withStableKeys(items).map(({ item: r, key }, i) => (
@@ -35,13 +37,13 @@ export function Requirements({
         {!submitted ? (
           <>
             <Button onClick={onSubmit} disabled={done.size < items.length}>
-              <Check size={16} aria-hidden /> Mark as done
+              <Check size={16} aria-hidden /> {t('markDone')}
             </Button>
-            <span className="text-xs text-text-muted">Tick every requirement after checking it in the preview.</span>
+            <span className="text-xs text-text-muted">{t('tickHint')}</span>
           </>
         ) : (
           <output className="flex items-center gap-2 text-sm font-medium text-success">
-            <Check size={16} aria-hidden /> Done. It will come back in Review to rebuild from scratch.
+            <Check size={16} aria-hidden /> {t('done')}
           </output>
         )}
       </div>

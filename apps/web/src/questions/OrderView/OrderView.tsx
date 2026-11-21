@@ -1,7 +1,8 @@
 import { Button, inline, useHydrated } from '@fe-grind/ui';
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { confirmReveal, shuffle, useFirstVerdict, type ViewProps } from '../shared';
+import { useConfirmReveal, shuffle, useFirstVerdict, type ViewProps } from '../shared';
 import { OrderAnswer, OrderResult } from './OrderAnswer';
 import { OrderRow, type RowState } from './OrderRow';
 import type { OrderQuestion } from '@fe-grind/content/types';
@@ -30,6 +31,8 @@ export function OrderView({ q, onResult }: Readonly<ViewProps<OrderQuestion>>) {
   const [checked, setChecked] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const verdict = useFirstVerdict(onResult);
+  const confirmReveal = useConfirmReveal();
+  const t = useTranslations('Order');
   const allRight = order.every((x, i) => x === q.items[i]);
 
   const move = (from: number, to: number) => {
@@ -58,9 +61,9 @@ export function OrderView({ q, onResult }: Readonly<ViewProps<OrderQuestion>>) {
   return (
     <div className="space-y-5">
       <p className="text-lg leading-8 font-medium">{inline(q.prompt)}</p>
-      <p className="text-sm text-text-muted">Drag the rows, or use the arrows, to put them in order from first to last.</p>
+      <p className="text-sm text-text-muted">{t('help')}</p>
 
-      <ol className="space-y-2" aria-label="Steps">
+      <ol className="space-y-2" aria-label={t('steps')}>
         {order.map((item, i) => (
           <OrderRow
             key={item}
@@ -87,7 +90,7 @@ export function OrderView({ q, onResult }: Readonly<ViewProps<OrderQuestion>>) {
       {!checked ? (
         <>
           <Button onClick={check}>
-            <Check size={16} aria-hidden /> Check order
+            <Check size={16} aria-hidden /> {t('check')}
           </Button>
           <OrderAnswer q={q} onOpen={reveal} />
         </>

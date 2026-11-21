@@ -1,8 +1,8 @@
 'use client';
 import { ALL, hrefOf, subjectHref, type Entry } from '@fe-grind/content/registry';
 import { Card, DifficultyBadge, inline, List } from '@fe-grind/ui';
+import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
-import { KIND_META } from '../../questions/kinds';
 
 /** Up to `limit` other questions from the same topic, starting after this one (wrapping around). */
 function relatedTo(entry: Entry, limit = 5) {
@@ -13,20 +13,22 @@ function relatedTo(entry: Entry, limit = 5) {
 
 /** Crawlable internal links (real <a href>s) to other questions in the topic. */
 export function RelatedQuestions({ entry }: Readonly<{ entry: Entry }>) {
+  const t = useTranslations('Question');
+  const tk = useTranslations('Kinds');
   const related = relatedTo(entry);
   return (
     <nav aria-labelledby="related-questions" className="mt-12 border-t border-line pt-6">
       <h2 id="related-questions" className="mb-3 text-lg font-semibold">
-        Related questions: {inline(entry.topic.title)}
+        {t.rich('related', { topic: () => inline(entry.topic.title) })}
       </h2>
       {related.length > 0 && (
         <Card>
-          <List label="Related questions">
+          <List label={t('relatedLabel')}>
             {related.map((e) => (
               <li key={e.key}>
                 <Link href={hrefOf(e.key)} className="flex min-h-11 items-center gap-3 px-5 py-2 text-sm hover:bg-surface-muted">
                   <span className="min-w-0 flex-1">{inline(e.q.title)}</span>
-                  <span className="shrink-0 text-xs text-text-muted">{KIND_META[e.q.kind].label}</span>
+                  <span className="shrink-0 text-xs text-text-muted">{tk(e.q.kind)}</span>
                   <DifficultyBadge difficulty={e.q.difficulty} />
                 </Link>
               </li>
@@ -36,7 +38,7 @@ export function RelatedQuestions({ entry }: Readonly<{ entry: Entry }>) {
       )}
       <p className="mt-4 text-sm">
         <Link href={subjectHref(entry.subject.slug)} className="text-brand-strong underline underline-offset-2">
-          All {entry.subject.title} interview questions
+          {t('allInSubject', { subject: entry.subject.title })}
         </Link>
       </p>
     </nav>

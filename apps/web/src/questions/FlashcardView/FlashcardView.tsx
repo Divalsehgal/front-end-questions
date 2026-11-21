@@ -1,11 +1,13 @@
 import { Button, Callout, Card, inline, Kbd } from '@fe-grind/ui';
 import { CodeBlock, Prose } from '@fe-grind/ui/code';
 import { Check, Eye, Repeat2, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { AnswerDisclosure, useFirstVerdict, useShortcuts, type ViewProps } from '../shared';
 import type { FlashcardQuestion } from '@fe-grind/content/types';
 
 export function FlashcardView({ q, onResult }: Readonly<ViewProps<FlashcardQuestion>>) {
+  const t = useTranslations('Flashcard');
   const [revealed, setRevealed] = useState(false);
   const [rated, setRated] = useState<boolean | null>(null);
   const verdict = useFirstVerdict(onResult);
@@ -28,7 +30,7 @@ export function FlashcardView({ q, onResult }: Readonly<ViewProps<FlashcardQuest
     <div className="space-y-5">
       <Card className="p-6">
         <p className="mb-2 flex items-center gap-2 text-sm font-medium text-text-muted">
-          <Repeat2 size={14} aria-hidden /> Recall it before you reveal
+          <Repeat2 size={14} aria-hidden /> {t('recall')}
         </p>
         <p className="text-lg leading-8 font-medium">{inline(q.front)}</p>
         {q.code && (
@@ -42,11 +44,9 @@ export function FlashcardView({ q, onResult }: Readonly<ViewProps<FlashcardQuest
         <>
           <div className="flex items-center gap-3">
             <Button onClick={() => setRevealed(true)}>
-              <Eye size={16} aria-hidden /> Reveal answer
+              <Eye size={16} aria-hidden /> {t('reveal')}
             </Button>
-            <span className="text-xs text-text-muted">
-              <Kbd>Space</Kbd> to reveal
-            </span>
+            <span className="text-xs text-text-muted">{t.rich('revealKey', { k: (chunks) => <Kbd>{chunks}</Kbd> })}</span>
           </div>
           {/* Same as "Reveal answer" (you rate yourself next); here so the answer is in the page's HTML. */}
           <AnswerDisclosure
@@ -60,17 +60,17 @@ export function FlashcardView({ q, onResult }: Readonly<ViewProps<FlashcardQuest
         </>
       ) : (
         <>
-          <section aria-label="Answer" className="rounded-lg border border-brand/40 bg-surface p-6">
+          <section aria-label={t('answer')} className="rounded-lg border border-brand/40 bg-surface p-6">
             <Prose text={q.back} />
           </section>
           {rated === null ? (
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-medium">Did you have it?</span>
+              <span className="text-sm font-medium">{t('prompt')}</span>
               <Button variant="success" onClick={() => rate(true)}>
-                <Check size={16} aria-hidden /> I knew it
+                <Check size={16} aria-hidden /> {t('knew')}
               </Button>
               <Button variant="secondary" onClick={() => rate(false)}>
-                <X size={16} aria-hidden /> Not really
+                <X size={16} aria-hidden /> {t('notReally')}
               </Button>
               <span className="text-xs text-text-muted">
                 <Kbd>1</Kbd> / <Kbd>2</Kbd>
@@ -78,9 +78,7 @@ export function FlashcardView({ q, onResult }: Readonly<ViewProps<FlashcardQuest
             </div>
           ) : (
             <Callout role="status" tone={rated ? 'success' : 'warn'}>
-              {rated
-                ? 'Nice. It will come back in a few days to make sure it sticks.'
-                : 'No problem. It will come back in Review until it sticks. Try saying the answer out loud next time.'}
+              {rated ? t('knewText') : t('missedText')}
             </Callout>
           )}
         </>

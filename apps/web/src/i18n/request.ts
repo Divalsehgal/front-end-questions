@@ -10,5 +10,7 @@ export default getRequestConfig(async ({ locale }) => {
     if (!hasLocale(routing.locales, param)) notFound();
     locale = param;
   }
-  return { locale, messages: (await import(`../../messages/${locale}.json`)).default };
+  // The design system owns its strings (Common); the app owns the rest.
+  const [app, ui] = await Promise.all([import(`../../messages/${locale}.json`), import(`@fe-grind/ui/messages/${locale}.json`)]);
+  return { locale, messages: { ...ui.default, ...app.default } };
 });

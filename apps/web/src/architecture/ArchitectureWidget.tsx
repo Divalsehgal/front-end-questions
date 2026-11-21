@@ -1,5 +1,6 @@
 'use client';
 import { ArrowUpRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Link } from '../i18n/navigation';
 
 // A six-dot sketch of the system: the browser at the top, three services, two stores. Each edge
@@ -60,6 +61,7 @@ function Thumbnail() {
 
 /** Dashboard card that opens the architecture diagram at /architecture. */
 export function ArchitectureWidget() {
+  const t = useTranslations('Dashboard');
   return (
     <Link
       href="/architecture"
@@ -68,10 +70,10 @@ export function ArchitectureWidget() {
       <Thumbnail />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 font-semibold">
-          How Front End Grind is built
+          {t('archTitle')}
           <ArrowUpRight size={16} aria-hidden className="text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
-        <span className="mt-1 block text-sm text-text-muted">What talks to what, and why: an architecture map generated from the code.</span>
+        <span className="mt-1 block text-sm text-text-muted">{t('archText')}</span>
       </span>
     </Link>
   );

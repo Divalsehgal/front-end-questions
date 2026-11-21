@@ -1,0 +1,24 @@
+{
+  "Common": {
+    "codeEditor": "Code editor",
+    "loadingEditor": "Loading editor…",
+    "resizeConsole": "Resize console",
+    "console": "Console ({count})",
+    "consoleErrors": "{count, plural, one {# error} other {# errors}}",
+    "clear": "Clear",
+    "noLogs": "No logs yet.",
+    "updating": "Updating",
+    "reloadPreview": "Reload preview",
+    "consoleLabel": "{title} console",
+    "leak": "Preview stopped: its memory grew by {mb} MB, which usually means a leak (an array or Map that only grows, or timers and listeners that are never cleared). Fix it, then reload.",
+    "notAttempted": "Not attempted",
+    "solved": "Solved",
+    "needsReview": "Needs review",
+    "dragResize": "Drag to resize",
+    "dragResizeReset": "Drag to resize · double-click to reset",
+    "difficulty": "Difficulty: ",
+    "easy": "easy",
+    "medium": "medium",
+    "hard": "hard"
+  }
+}

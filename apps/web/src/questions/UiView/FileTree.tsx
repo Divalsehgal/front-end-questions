@@ -1,6 +1,7 @@
 import { cn, IconButton, PaneResizer } from '@fe-grind/ui';
 import { ENTRY, fileNameError, normalizePath, treeRows } from '@fe-grind/ui/code';
 import { FileCode2, FilePlus, Folder, Plus, Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 const ROW = 'flex items-center gap-1.5 py-0.5 pr-1';
@@ -14,14 +15,15 @@ export function FileTree({
   onCreate,
   onDelete,
 }: Readonly<{ files: string[]; active: string; onOpen: (path: string) => void; onCreate: (path: string) => void; onDelete: (path: string) => void }>) {
+  const t = useTranslations('Ui');
   const [draft, setDraft] = useState<string | null>(null);
   const [width, setWidth] = useState(176);
   return (
-    <nav aria-label="Files" style={{ width }} className="relative flex shrink-0 flex-col border-r border-line bg-surface-muted text-xs">
-      <PaneResizer edge="right" size={width} min={120} reserve={240} label="Resize files panel" onResize={setWidth} />
+    <nav aria-label={t('files')} style={{ width }} className="relative flex shrink-0 flex-col border-r border-line bg-surface-muted text-xs">
+      <PaneResizer edge="right" size={width} min={120} reserve={240} label={t('resizeFiles')} onResize={setWidth} />
       <div className="flex items-center justify-between py-1 pr-1 pl-2 font-medium text-text-muted">
         Files
-        <IconButton label="New file" onClick={() => setDraft('')} className="border-0 bg-transparent p-1">
+        <IconButton label={t('newFile')} onClick={() => setDraft('')} className="border-0 bg-transparent p-1">
           <FilePlus size={14} aria-hidden />
         </IconButton>
       </div>
@@ -44,7 +46,7 @@ export function FileTree({
               <Folder size={13} aria-hidden className="shrink-0" />
               <span className="min-w-0 flex-1 truncate">{row.name}</span>
               <IconButton
-                label={`New file in ${row.path}`}
+                label={t('newFileIn', { path: row.path })}
                 onClick={() => setDraft(`${row.path}/`)}
                 className="border-0 bg-transparent p-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               >
@@ -65,8 +67,8 @@ export function FileTree({
               </button>
               {row.path !== ENTRY && (
                 <IconButton
-                  label={`Delete ${row.path}`}
-                  onClick={() => window.confirm(`Delete ${row.path}?`) && onDelete(row.path)}
+                  label={t('delete', { path: row.path })}
+                  onClick={() => window.confirm(t('deleteConfirm', { path: row.path })) && onDelete(row.path)}
                   className="border-0 bg-transparent p-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                 >
                   <Trash2 size={12} aria-hidden />
@@ -87,6 +89,7 @@ function NewFileInput({
   onCreate,
   onCancel,
 }: Readonly<{ initial: string; files: string[]; onCreate: (path: string) => void; onCancel: () => void }>) {
+  const t = useTranslations('Ui');
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const errorId = useId();
@@ -103,7 +106,7 @@ function NewFileInput({
       <input
         // eslint-disable-next-line jsx-a11y/no-autofocus -- opened by the user's own click
         autoFocus
-        aria-label="New file path"
+        aria-label={t('newFilePath')}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
         placeholder="components/Button.tsx"

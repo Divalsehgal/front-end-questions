@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DISCLOSURE_LABEL, REVEAL_CONFIRM } from '../shared';
+import en from '../../../messages/en.json';
 import { asBullets } from './QuizAnswer';
 import { QuizView } from '.';
 import type { QuizQuestion } from '@fe-grind/content/types';
@@ -116,24 +116,24 @@ describe('QuizView', () => {
   it('has the answer and explanation in a collapsed disclosure; opening it is a confirmed miss', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     const { onResult, user } = setup(single);
-    const details = screen.getByText(DISCLOSURE_LABEL).closest('details')!;
+    const details = screen.getByText(en.Answer.show).closest('details')!;
     expect(details).toHaveTextContent('Correct answer:');
     expect(details).toHaveTextContent('classes lose to an id');
-    await user.click(screen.getByText(DISCLOSURE_LABEL));
+    await user.click(screen.getByText(en.Answer.show));
     await waitFor(() => expect(details.open).toBe(false));
     expect(onResult).not.toHaveBeenCalled();
-    await user.click(screen.getByText(DISCLOSURE_LABEL));
+    await user.click(screen.getByText(en.Answer.show));
     expect(await screen.findByRole('status')).toHaveTextContent('Answer revealed: the green one is right');
-    expect(confirm).toHaveBeenCalledWith(REVEAL_CONFIRM);
+    expect(confirm).toHaveBeenCalledWith(en.Answer.revealConfirm);
     expect(onResult).toHaveBeenCalledWith(false);
     // The explanation now shows once, in the result; the disclosure is gone.
-    expect(screen.queryByText(DISCLOSURE_LABEL)).not.toBeInTheDocument();
+    expect(screen.queryByText(en.Answer.show)).not.toBeInTheDocument();
     expect(screen.getAllByText(/classes lose to an id/)).toHaveLength(1);
   });
 
   it('lists every correct answer for select-all questions', () => {
     setup(multi);
-    expect(screen.getByText(DISCLOSURE_LABEL).closest('details')).toHaveTextContent(/Correct answers:\s*useMemouseRef/);
+    expect(screen.getByText(en.Answer.show).closest('details')).toHaveTextContent(/Correct answers:\s*useMemouseRef/);
   });
 });
 

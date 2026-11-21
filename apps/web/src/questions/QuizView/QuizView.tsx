@@ -1,8 +1,9 @@
 import { Button, inline, Kbd } from '@fe-grind/ui';
 import { CodeBlock } from '@fe-grind/ui/code';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { confirmReveal, useFirstVerdict, useShortcuts, type ViewProps } from '../shared';
-import { QuizAnswer, QuizResult, resultTitle, useQuizOptions } from './QuizAnswer';
+import { useConfirmReveal, useFirstVerdict, useShortcuts, type ViewProps } from '../shared';
+import { QuizAnswer, QuizResult, useQuizOptions } from './QuizAnswer';
 import { QuizOption, type OptionState } from './QuizOption';
 import type { QuizQuestion } from '@fe-grind/content/types';
 
@@ -12,6 +13,19 @@ function optionState(submitted: boolean, correct: boolean, chosen: boolean): Opt
   return chosen ? 'wrong' : 'idle';
 }
 
+/** Submit, with the keyboard hint beside it. */
+function SubmitRow({ onSubmit, disabled, count }: Readonly<{ onSubmit: () => void; disabled: boolean; count: number }>) {
+  const t = useTranslations('Quiz');
+  return (
+    <div className="flex items-center gap-3">
+      <Button onClick={onSubmit} disabled={disabled}>
+        {t('submit')}
+      </Button>
+      <span className="text-xs text-text-muted">{t.rich('keys', { count, k: (chunks) => <Kbd>{chunks}</Kbd> })}</span>
+    </div>
+  );
+}
+
 export function QuizView({ q, onResult }: Readonly<ViewProps<QuizQuestion>>) {
   const multi = Array.isArray(q.answer);
   const { correct, options } = useQuizOptions(q);
@@ -19,6 +33,8 @@ export function QuizView({ q, onResult }: Readonly<ViewProps<QuizQuestion>>) {
   const [submitted, setSubmitted] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const verdict = useFirstVerdict(onResult);
+  const confirmReveal = useConfirmReveal();
+  const t = useTranslations('Quiz');
   const isRight = options.every((o, i) => o.correct === picked.has(i));
 
   const toggle = (i: number) =>
@@ -63,7 +79,7 @@ export function QuizView({ q, onResult }: Readonly<ViewProps<QuizQuestion>>) {
       <fieldset className="min-w-0 space-y-5">
         <legend className="text-lg leading-8 font-medium">{inline(q.prompt)}</legend>
         {q.code && <CodeBlock code={q.code} />}
-        {multi && !submitted && <p className="text-sm text-text-muted">Select all that apply.</p>}
+        {multi && !submitted && <p className="text-sm text-text-muted">{t('selectAll')}</p>}
         <div className="space-y-2">
           {options.map((o, i) => (
             <QuizOption
@@ -83,18 +99,11 @@ export function QuizView({ q, onResult }: Readonly<ViewProps<QuizQuestion>>) {
 
       {!submitted ? (
         <>
-          <div className="flex items-center gap-3">
-            <Button onClick={submit} disabled={!picked.size}>
-              Submit
-            </Button>
-            <span className="text-xs text-text-muted">
-              <Kbd>1</Kbd>–<Kbd>{options.length}</Kbd> to choose, <Kbd>Enter</Kbd> to submit
-            </span>
-          </div>
+          <SubmitRow onSubmit={submit} disabled={!picked.size} count={options.length} />
           <QuizAnswer q={q} correct={correct} onOpen={reveal} />
         </>
       ) : (
-        <QuizResult why={q.why} isRight={isRight} title={resultTitle(isRight, revealed, multi)} />
+        <QuizResult why={q.why} isRight={isRight} revealed={revealed} multi={multi} />
       )}
     </div>
   );

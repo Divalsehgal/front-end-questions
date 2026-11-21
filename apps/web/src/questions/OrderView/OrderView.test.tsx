@@ -1,7 +1,7 @@
 import { createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DISCLOSURE_LABEL } from '../shared';
+import en from '../../../messages/en.json';
 import { initialOrder, OrderView } from '.';
 import type { OrderQuestion } from '@fe-grind/content/types';
 
@@ -82,13 +82,13 @@ describe('OrderView', () => {
   it('has the correct order and explanation in a disclosure; opening it (confirmed) is a miss', async () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     const { onResult, user } = setup();
-    const details = screen.getByText(DISCLOSURE_LABEL).closest('details')!;
+    const details = screen.getByText(en.Answer.show).closest('details')!;
     expect(details).toHaveTextContent(/Correct order:\s*syncmicrotasksrendermacrotask/);
-    await user.click(screen.getByText(DISCLOSURE_LABEL));
+    await user.click(screen.getByText(en.Answer.show));
     await waitFor(() => expect(details.open).toBe(false));
-    await user.click(screen.getByText(DISCLOSURE_LABEL));
+    await user.click(screen.getByText(en.Answer.show));
     expect(await screen.findByRole('status')).toHaveTextContent('Answer revealed');
     expect(onResult).toHaveBeenCalledWith(false);
-    expect(screen.queryByText(DISCLOSURE_LABEL)).not.toBeInTheDocument();
+    expect(screen.queryByText(en.Answer.show)).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 'use client';
 import { Button } from '@fe-grind/ui/Button';
 import { RadioOption, TextField } from '@fe-grind/ui/Field';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '../../i18n/navigation';
 import { updateProfile, useProfile } from '../../state/profile';
@@ -16,6 +17,7 @@ type Where = 'browser' | 'file';
  * of blocking the page, so content (and its prerendered HTML) still comes first.
  */
 export function Welcome() {
+  const t = useTranslations('Welcome');
   const { welcomed } = useProfile();
   const canFile = useFileSync().status !== 'unsupported';
   const [name, setName] = useState('');
@@ -29,7 +31,7 @@ export function Welcome() {
       try {
         await connectProgressFile();
       } catch (err) {
-        if (!isAbort(err)) setError("Couldn't use that file. Pick another, or keep progress in this browser.");
+        if (!isAbort(err)) setError(t('fileError'));
         return;
       }
     }
@@ -44,30 +46,23 @@ export function Welcome() {
     >
       <form onSubmit={(e) => void finish(e)}>
         <h2 id="welcome-title" className="text-base font-semibold">
-          Welcome to Front End Grind
+          {t('title')}
         </h2>
-        <p className="mt-1 text-sm text-text-muted">Two quick choices. No account, and nothing leaves your device.</p>
+        <p className="mt-1 text-sm text-text-muted">{t('intro')}</p>
 
         <div className="mt-4">
-          <TextField
-            label="What should we call you?"
-            hint="(optional)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={40}
-            autoComplete="given-name"
-          />
+          <TextField label={t('name')} hint={t('optional')} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="given-name" />
         </div>
 
         <fieldset className="mt-4 space-y-2">
-          <legend className="mb-1.5 text-sm font-medium">Where should your progress live?</legend>
+          <legend className="mb-1.5 text-sm font-medium">{t('where')}</legend>
           <RadioOption
             name="where"
             value="browser"
             checked={where === 'browser'}
             onChange={() => setWhere('browser')}
-            title="This browser (recommended)"
-            hint="Saved in IndexedDB, and we ask the browser never to clear it."
+            title={t('browser')}
+            hint={t('browserHint')}
           />
           <RadioOption
             name="where"
@@ -75,8 +70,8 @@ export function Welcome() {
             checked={where === 'file'}
             onChange={() => setWhere('file')}
             disabled={!canFile}
-            title="A file on your computer"
-            hint={canFile ? 'Survives clearing browser data. You pick where it is saved.' : 'Needs Chrome or Edge. Download backups instead.'}
+            title={t('file')}
+            hint={canFile ? t('fileHint') : t('fileUnsupported')}
           />
         </fieldset>
 
@@ -88,12 +83,12 @@ export function Welcome() {
 
         <div className="mt-4 flex items-center gap-2">
           <Link href="/settings" className="text-sm text-text-muted underline underline-offset-2 hover:text-text-main">
-            Backups & settings
+            {t('settings')}
           </Link>
           <Button variant="ghost" className="ml-auto" onClick={() => updateProfile({ welcomed: true })}>
-            Skip
+            {t('skip')}
           </Button>
-          <Button type="submit">Get started</Button>
+          <Button type="submit">{t('start')}</Button>
         </div>
       </form>
     </section>

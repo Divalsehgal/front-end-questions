@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '../lib';
 
@@ -29,6 +30,7 @@ export function SplitPane({
   right: ReactNode;
   className?: string;
 }>) {
+  const t = useTranslations('Common');
   const ref = useRef<HTMLDivElement>(null);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -74,7 +76,7 @@ export function SplitPane({
         // A focusable separator is an interactive window splitter (ARIA APG), so it takes focus.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        title="Drag to resize · double-click to reset"
+        title={t('dragResizeReset')}
         onPointerDown={onPointerDown}
         onDoubleClick={onReset}
         onKeyDown={onKeyDown}

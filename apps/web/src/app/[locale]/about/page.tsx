@@ -1,4 +1,5 @@
 import { Page, PageHeader, SectionTitle } from '@fe-grind/ui';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { AUTHOR, AUTHOR_PROFILES, JsonLd, pageMeta, REPO_URL, SITE_FAQ, SITE_NAME, siteDates, toMetadata } from '../../../seo';
 
 const meta = pageMeta('/about');
@@ -6,40 +7,51 @@ export const metadata = toMetadata(meta);
 
 const link = 'font-medium text-brand-strong underline underline-offset-2';
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const t = await getTranslations('About');
   const { modified } = siteDates();
   return (
     <Page width="narrow">
       <JsonLd meta={meta} />
-      <PageHeader title={`About ${SITE_NAME}`} description="Free frontend interview practice, built in the open." />
+      <PageHeader title={t('title', { site: SITE_NAME })} description={t('description')} />
       <div className="space-y-4 text-sm leading-6 text-text-muted">
         <p>
-          {SITE_NAME} is a free practice site for frontend interviews, built and maintained by{' '}
-          <a href={AUTHOR_PROFILES[0]} className={link} rel="author">
-            {AUTHOR}
-          </a>
-          . The code and every question are open source on{' '}
-          <a href={REPO_URL} className={link}>
-            GitHub
-          </a>
-          .
+          {t.rich('intro', {
+            site: SITE_NAME,
+            name: AUTHOR,
+            author: (chunks) => (
+              <a href={AUTHOR_PROFILES[0]} className={link} rel="author">
+                {chunks}
+              </a>
+            ),
+            repo: (chunks) => (
+              <a href={REPO_URL} className={link}>
+                {chunks}
+              </a>
+            ),
+          })}
         </p>
         <p>
-          Found a wrong answer or want a question added?{' '}
-          <a href={`${REPO_URL}/issues`} className={link}>
-            Open an issue
-          </a>
-          .
+          {t.rich('issue', {
+            issue: (chunks) => (
+              <a href={`${REPO_URL}/issues`} className={link}>
+                {chunks}
+              </a>
+            ),
+          })}
         </p>
         {modified && (
           <p>
-            Questions last updated <time dateTime={modified}>{new Date(modified).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' })}</time>.
+            {t.rich('updated', {
+              date: new Date(modified).toLocaleDateString(await getLocale(), { dateStyle: 'long', timeZone: 'UTC' }),
+              time: (chunks) => <time dateTime={modified}>{chunks}</time>,
+            })}
           </p>
         )}
       </div>
 
       <div>
-        <SectionTitle id="faq">Frequently asked questions</SectionTitle>
+        <SectionTitle id="faq">{t('faq')}</SectionTitle>
         <dl className="space-y-5 text-sm leading-6">
           {SITE_FAQ.map((f) => (
             <div key={f.q}>
