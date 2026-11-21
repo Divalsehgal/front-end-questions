@@ -1,7 +1,8 @@
-import { fullEntry } from '@fe-grind/content/loader';
+import { fullEntry, loadedSubject } from '@fe-grind/content/loader';
 import { getSubject, keyOf, type FullEntry } from '@fe-grind/content/registry';
 import { shortSubject } from './faq';
 import { aboutJsonLd, homeJsonLd, questionJsonLd, questionLead, subjectJsonLd } from './jsonld';
+import { DEFAULT_LOCALE, localizeMeta } from './locales';
 import { absoluteUrl, isNoindex, normalizePath, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_NAME } from './site';
 import { fitFirst, stripMarkdown, truncate } from './text';
 import type { SubjectMeta } from '@fe-grind/content/types';
@@ -17,6 +18,10 @@ export type PageMeta = {
   noindex: boolean;
   ogType: 'website' | 'article';
   jsonLd: object[];
+  /** The language the page is served in (./locales); English when absent. */
+  locale?: string;
+  /** hreflang → absolute URL of the same page in each language, when it has more than one. */
+  alternates?: Record<string, string>;
 };
 
 const SUFFIX = ` | ${SITE_NAME}`;
@@ -98,19 +103,26 @@ const NOINDEX_TITLES: Record<string, string> = {
   verify: 'Verify content',
 };
 
-/** Everything <head> needs for a router path (without the deploy base). Unknown paths get the home meta, noindexed. */
-export function pageMeta(pathname: string): PageMeta {
+/**
+ * Everything <head> needs for a router path (without the deploy base or locale prefix), served in `locale`.
+ * Unknown paths get the home meta, noindexed. A translated question or subject must be loaded first (loadSubject).
+ */
+export function pageMeta(pathname: string, locale = DEFAULT_LOCALE): PageMeta {
   const path = normalizePath(pathname);
+  return localizeMeta(baseMeta(path, locale), path, locale);
+}
+
+function baseMeta(path: string, locale: string): PageMeta {
   const [section, a, b] = path.split('/').filter(Boolean);
   if (!section) return HOME;
   if (section === 'about' && !a) return ABOUT;
   if (section === 'q' && a && b && !path.split('/')[4]) {
     // Question pages need their subject loaded (see Seo and packages/content/src/loader.ts).
-    const entry = fullEntry(keyOf(a, b));
+    const entry = fullEntry(keyOf(a, b), locale);
     if (entry) return questionMeta(entry, path);
   }
   if (section === 's' && a && !b) {
-    const subject = getSubject(a);
+    const subject = loadedSubject(a, locale) ?? getSubject(a);
     if (subject) return subjectMeta(subject, path);
   }
   const title = isNoindex(path) ? `${NOINDEX_TITLES[section]}${SUFFIX}` : `Page not found${SUFFIX}`;

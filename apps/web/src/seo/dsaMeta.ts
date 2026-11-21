@@ -1,4 +1,5 @@
 // Head meta for the DSA pattern pages (/dsa/...), in the shape the rest of the site uses.
+import { DEFAULT_LOCALE, localizeMeta } from './locales';
 import { absoluteUrl, SITE_NAME } from './site';
 import type { PageMeta } from './meta';
 
@@ -22,14 +23,18 @@ const PAGES: Record<string, { title: string; description: string; noindex?: bool
   },
 };
 
-export function dsaMeta(path: keyof typeof PAGES): PageMeta {
+export function dsaMeta(path: keyof typeof PAGES, locale = DEFAULT_LOCALE): PageMeta {
   const page = PAGES[path];
-  return {
-    title: `${page.title} | ${SITE_NAME}`,
-    description: page.description,
-    canonical: page.noindex ? null : absoluteUrl(path),
-    noindex: !!page.noindex,
-    ogType: 'website',
-    jsonLd: [],
-  };
+  return localizeMeta(
+    {
+      title: `${page.title} | ${SITE_NAME}`,
+      description: page.description,
+      canonical: page.noindex ? null : absoluteUrl(path),
+      noindex: !!page.noindex,
+      ogType: 'website',
+      jsonLd: [],
+    },
+    path,
+    locale,
+  );
 }

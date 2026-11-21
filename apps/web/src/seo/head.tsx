@@ -3,6 +3,7 @@
 // client navigation.
 import { withStableKeys } from '@fe-grind/ui/lib/stableKeys';
 import { serializeJsonLd } from './jsonld';
+import { DEFAULT_LOCALE, ogLocale } from './locales';
 import { OG_IMAGE, SITE_ALT_NAMES, SITE_NAME, SITE_URL } from './site';
 import type { PageMeta } from './meta';
 import type { Metadata } from 'next';
@@ -12,12 +13,12 @@ export function toMetadata(meta: PageMeta): Metadata {
   return {
     title: { absolute: meta.title },
     description: meta.description,
-    ...(meta.canonical && { alternates: { canonical: meta.canonical } }),
+    ...(meta.canonical && { alternates: { canonical: meta.canonical, ...(meta.alternates && { languages: meta.alternates }) } }),
     ...(meta.noindex && { robots: { index: false, follow: true } }),
     openGraph: {
       type: meta.ogType,
       siteName: SITE_NAME,
-      locale: 'en_US',
+      locale: ogLocale(meta.locale ?? DEFAULT_LOCALE),
       title: meta.title,
       description: meta.description,
       ...(meta.canonical && { url: meta.canonical }),

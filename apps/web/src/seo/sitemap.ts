@@ -1,6 +1,7 @@
 // Sitemaps and robots.txt, driven by the registry: a new question gets a page and a
 // sitemap entry without any extra step. One sitemap per subject, tied together by an index.
 import { ALL, hrefOf, SUBJECTS, subjectHref } from '@fe-grind/content/registry';
+import { languageAlternates, pageLocales } from './locales';
 import { absoluteUrl, NOINDEX_ROUTES, SITE_URL } from './site';
 import { escapeHtml } from './text';
 
@@ -22,10 +23,28 @@ export type Sitemaps = {
 const XML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
 const NS = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
 
-const urlset = (entries: { loc: string; lastmod: string }[]) =>
-  [XML_HEAD, `<urlset ${NS}>`, ...entries.map((e) => `  <url><loc>${escapeHtml(e.loc)}</loc><lastmod>${e.lastmod}</lastmod></url>`), '</urlset>', ''].join(
-    '\n',
-  );
+const XHTML = 'xmlns:xhtml="http://www.w3.org/1999/xhtml"';
+
+type UrlEntry = { loc: string; lastmod: string; links?: Record<string, string> };
+const hreflang = (links: UrlEntry['links']) =>
+  Object.entries(links ?? {})
+    .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escapeHtml(href)}"/>`)
+    .join('');
+const urlset = (entries: UrlEntry[]) =>
+  [
+    XML_HEAD,
+    `<urlset ${NS} ${XHTML}>`,
+    ...entries.map((e) => `  <url><loc>${escapeHtml(e.loc)}</loc><lastmod>${e.lastmod}</lastmod>${hreflang(e.links)}</url>`),
+    '</urlset>',
+    '',
+  ].join('\n');
+
+/** One URL per language the page exists in, each listing all of them (Google's sitemap hreflang). */
+const localized = (path: string, lastmod: string): UrlEntry[] => {
+  const locales = pageLocales(path);
+  const links = languageAlternates(path, locales);
+  return locales.map((l) => ({ loc: absoluteUrl(path, l), lastmod, links }));
+};
 
 /**
  * `lastmod(subject)` returns a W3C date (YYYY-MM-DD) for a subject's content, e.g. its last git
@@ -54,7 +73,8 @@ export function buildSitemaps(lastmod: (subject: string) => string | undefined, 
     ...subjects,
   ];
   const files: Record<string, string> = {};
-  for (const g of groups) files[sitemapFile(g.name)] = urlset(g.entries.map((e) => ({ loc: absoluteUrl(e.path), lastmod: e.lastmod })));
+  const urls = groups.map((g) => g.entries.flatMap((e) => localized(e.path, e.lastmod)));
+  groups.forEach((g, i) => (files[sitemapFile(g.name)] = urlset(urls[i])));
   files[SITEMAP_INDEX] = [
     XML_HEAD,
     `<sitemapindex ${NS}>`,
@@ -64,7 +84,7 @@ export function buildSitemaps(lastmod: (subject: string) => string | undefined, 
     '</sitemapindex>',
     '',
   ].join('\n');
-  return { files, urls: groups.flatMap((g) => g.entries.map((e) => absoluteUrl(e.path))) };
+  return { files, urls: urls.flat().map((u) => u.loc) };
 }
 
 /** robots.txt: everything crawlable except the progress-only routes, plus the sitemap index. */

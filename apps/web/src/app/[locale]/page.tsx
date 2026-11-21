@@ -2,7 +2,9 @@ import { Dashboard } from '../../screens/Dashboard';
 import { JsonLd, pageMeta, toMetadata } from '../../seo';
 
 const meta = pageMeta('/');
-export const metadata = toMetadata(meta);
+type Props = Readonly<{ params: Promise<{ locale: string }> }>;
+
+export const generateMetadata = async ({ params }: Props) => toMetadata(pageMeta('/', (await params).locale));
 
 export default function HomePage() {
   return (

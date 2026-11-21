@@ -29,7 +29,11 @@ describe('sitemaps', () => {
   });
 
   it('lists exactly the prerendered pages', () => {
-    expect([...urls].sort()).toEqual(prerenderPaths().map(absoluteUrl).sort());
+    expect([...urls].sort()).toEqual(
+      prerenderPaths()
+        .map((p) => absoluteUrl(p))
+        .sort(),
+    );
     expect(prerenderPaths()).toHaveLength(2 + SUBJECTS.length + ALL.length);
   });
 

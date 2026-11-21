@@ -3,7 +3,9 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { AUTHOR, AUTHOR_PROFILES, JsonLd, pageMeta, REPO_URL, SITE_FAQ, SITE_NAME, siteDates, toMetadata } from '../../../seo';
 
 const meta = pageMeta('/about');
-export const metadata = toMetadata(meta);
+type Props = Readonly<{ params: Promise<{ locale: string }> }>;
+
+export const generateMetadata = async ({ params }: Props) => toMetadata(pageMeta('/about', (await params).locale));
 
 const link = 'font-medium text-brand-strong underline underline-offset-2';
 

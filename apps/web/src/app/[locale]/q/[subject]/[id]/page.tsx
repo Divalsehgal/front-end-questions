@@ -1,15 +1,17 @@
 // The full bank on the server: question meta and JSON-LD need the question bodies.
 import '@fe-grind/content/bank';
+import { loadSubject } from '@fe-grind/content/loader';
 import { ALL, getEntry, hrefOf, keyOf } from '@fe-grind/content/registry';
 import { notFound } from 'next/navigation';
 import { QuestionPage } from '../../../../../screens/QuestionPage';
 import { JsonLd, pageMeta, toMetadata } from '../../../../../seo';
 
-type Props = Readonly<{ params: Promise<{ subject: string; id: string }> }>;
+type Props = Readonly<{ params: Promise<{ locale: string; subject: string; id: string }> }>;
 
 const metaFor = async (params: Props['params']) => {
-  const { subject, id } = await params;
-  return pageMeta(hrefOf(keyOf(subject, id)));
+  const { locale, subject, id } = await params;
+  await loadSubject(subject, locale); // a translated question's prompt and title
+  return pageMeta(hrefOf(keyOf(subject, id)), locale);
 };
 
 export const generateStaticParams = () => ALL.map((e) => ({ subject: e.subject.slug, id: e.q.id }));
