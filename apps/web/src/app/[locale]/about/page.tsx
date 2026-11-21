@@ -1,20 +1,19 @@
 import { Page, PageHeader, SectionTitle } from '@fe-grind/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { AUTHOR, AUTHOR_PROFILES, JsonLd, pageMeta, REPO_URL, SITE_FAQ, SITE_NAME, siteDates, toMetadata } from '../../../seo';
+import { AUTHOR, AUTHOR_PROFILES, JsonLd, pageMeta, REPO_URL, SITE_NAME, siteDates, siteFaq, toMetadata, type Translate } from '../../../seo';
 
-const meta = pageMeta('/about');
 type Props = Readonly<{ params: Promise<{ locale: string }> }>;
 
 export const generateMetadata = async ({ params }: Props) => toMetadata(pageMeta('/about', (await params).locale));
 
 const link = 'font-medium text-brand-strong underline underline-offset-2';
 
-export default async function AboutPage() {
+export default async function AboutPage({ params }: Props) {
   const t = await getTranslations('About');
   const { modified } = siteDates();
   return (
     <Page width="narrow">
-      <JsonLd meta={meta} />
+      <JsonLd meta={pageMeta('/about', (await params).locale)} />
       <PageHeader title={t('title', { site: SITE_NAME })} description={t('description')} />
       <div className="space-y-4 text-sm leading-6 text-text-muted">
         <p>
@@ -55,7 +54,7 @@ export default async function AboutPage() {
       <div>
         <SectionTitle id="faq">{t('faq')}</SectionTitle>
         <dl className="space-y-5 text-sm leading-6">
-          {SITE_FAQ.map((f) => (
+          {siteFaq((await getTranslations()) as unknown as Translate).map((f) => (
             <div key={f.q}>
               <dt className="font-semibold text-text-main">{f.q}</dt>
               <dd className="mt-1 text-text-muted">{f.a}</dd>

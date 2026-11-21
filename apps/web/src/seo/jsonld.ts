@@ -1,8 +1,10 @@
 // schema.org JSON-LD builders. Every answer/explanation here is also in the page's HTML
 // (the "Show answer & explanation" disclosure), as Google requires for structured data.
 import { ALL, getEntry, hrefOf, subjectHref, type FullEntry } from '@fe-grind/content/registry';
-import { SITE_FAQ, subjectFaq, type Faq } from './faq';
-import { AUTHOR, AUTHOR_PROFILES, REPO_URL, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from './site';
+import { seoText } from './copy';
+import { siteFaq, subjectFaq, type Faq, type Translate } from './faq';
+import { canonicalUrl, DEFAULT_LOCALE } from './locales';
+import { AUTHOR, AUTHOR_PROFILES, REPO_URL, SITE_ALT_NAMES, SITE_NAME, SITE_URL } from './site';
 import { stripMarkdown } from './text';
 import type { Difficulty, SubjectMeta } from '@fe-grind/content/types';
 
@@ -16,7 +18,7 @@ const ORG_ID = `${SITE_URL}#organization`;
 const WEBSITE_ID = `${SITE_URL}#website`;
 
 /** The site as an entity: what answer engines tie the brand name, logo and profiles to. */
-function organization() {
+function organization(t: Translate) {
   return {
     '@context': CONTEXT,
     '@type': 'Organization',
@@ -25,7 +27,7 @@ function organization() {
     alternateName: SITE_ALT_NAMES,
     url: SITE_URL,
     logo: SITE_URL + 'icon-512.png',
-    description: SITE_DESCRIPTION,
+    description: t('Seo.siteDescription'),
     founder: author,
     sameAs: [REPO_URL, ...AUTHOR_PROFILES],
     contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: `${REPO_URL}/issues`, availableLanguage: 'en' },
@@ -46,14 +48,14 @@ const faqPage = (faq: Faq[]) => ({
   mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 });
 
-function webPage(type: 'WebPage' | 'AboutPage', url: string, name: string) {
+function webPage(type: 'WebPage' | 'AboutPage', url: string, name: string, locale: string) {
   const { published, modified } = siteDates();
   return {
     '@context': CONTEXT,
     '@type': type,
     url,
     name,
-    inLanguage: 'en',
+    inLanguage: locale,
     ...(published && { datePublished: published }),
     ...(modified && { dateModified: modified }),
     isPartOf: { '@id': WEBSITE_ID },
@@ -61,7 +63,10 @@ function webPage(type: 'WebPage' | 'AboutPage', url: string, name: string) {
   };
 }
 
-export function homeJsonLd() {
+// Builders default to English, as the tests and llms.txt read them; pages pass their locale.
+const EN = () => seoText(DEFAULT_LOCALE);
+
+export function homeJsonLd(t: Translate = EN(), locale = DEFAULT_LOCALE) {
   return [
     {
       '@context': CONTEXT,
@@ -70,21 +75,26 @@ export function homeJsonLd() {
       name: SITE_NAME,
       alternateName: SITE_ALT_NAMES,
       url: SITE_URL,
-      description: SITE_DESCRIPTION,
-      inLanguage: 'en',
+      description: t('Seo.siteDescription'),
+      inLanguage: locale,
       author,
       publisher: { '@id': ORG_ID },
       isAccessibleForFree: true,
       sameAs: [REPO_URL],
     },
-    organization(),
-    webPage('WebPage', SITE_URL, SITE_NAME),
+    organization(t),
+    webPage('WebPage', canonicalUrl('/', locale), SITE_NAME, locale),
   ];
 }
 
 /** /about: the page, the entity it describes, and the FAQ it shows. */
-export function aboutJsonLd(url: string) {
-  return [breadcrumbs([homeCrumb(), { name: 'About', url }]), webPage('AboutPage', url, `About ${SITE_NAME}`), organization(), faqPage(SITE_FAQ)];
+export function aboutJsonLd(url: string, t: Translate = EN(), locale = DEFAULT_LOCALE) {
+  return [
+    breadcrumbs([homeCrumb(locale), { name: t('Seo.about'), url }]),
+    webPage('AboutPage', url, t('Seo.aboutName', { site: SITE_NAME }), locale),
+    organization(t),
+    faqPage(siteFaq(t)),
+  ];
 }
 
 export function breadcrumbs(items: { name: string; url: string }[]) {
@@ -95,40 +105,40 @@ export function breadcrumbs(items: { name: string; url: string }[]) {
   };
 }
 
-const homeCrumb = () => ({ name: SITE_NAME, url: SITE_URL });
-const subjectCrumb = (s: SubjectMeta) => ({ name: s.title, url: absoluteUrl(subjectHref(s.slug)) });
+const homeCrumb = (locale: string) => ({ name: SITE_NAME, url: canonicalUrl('/', locale) });
+const subjectCrumb = (s: SubjectMeta, locale: string) => ({ name: s.title, url: canonicalUrl(subjectHref(s.slug), locale) });
 
-export function subjectJsonLd(s: SubjectMeta) {
+export function subjectJsonLd(s: SubjectMeta, t: Translate = EN(), locale = DEFAULT_LOCALE) {
   const questions = s.topics.flatMap((t) => t.questions);
   return [
-    breadcrumbs([homeCrumb(), subjectCrumb(s)]),
+    breadcrumbs([homeCrumb(locale), subjectCrumb(s, locale)]),
     {
       '@context': CONTEXT,
       '@type': 'ItemList',
-      name: `${s.title} interview questions`,
+      name: t('Seo.subjectTitle', { subject: s.title }),
       numberOfItems: questionCount(s),
       itemListElement: questions.map((q, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         name: stripMarkdown(q.title),
-        url: absoluteUrl(hrefOf(`${s.slug}:${q.id}`)),
+        url: canonicalUrl(hrefOf(`${s.slug}:${q.id}`), locale),
       })),
     },
-    faqPage(subjectFaq(s)),
+    faqPage(subjectFaq(s, t)),
   ];
 }
 
 /** The question an output-kind page asks. */
-export const outputLead = (lang?: string) => `What does this ${lang === 'ts' ? 'TypeScript' : 'JavaScript'} code log?`;
+export const outputLead = (lang?: string, t: Translate = EN()) => t('Seo.outputLead', { lang: lang === 'ts' ? 'TypeScript' : 'JavaScript' });
 
 /** The visible text a question leads with (what a searcher would type). Never the answer or explanation. */
-export function questionLead(e: FullEntry) {
+export function questionLead(e: FullEntry, t: Translate = EN()) {
   const q = e.q;
   switch (q.kind) {
     case 'flashcard':
       return q.front;
     case 'output':
-      return `${outputLead(q.lang)} ${q.title}`;
+      return `${outputLead(q.lang, t)} ${q.title}`;
     default:
       return q.prompt;
   }
@@ -142,7 +152,7 @@ const answer = (text: string, position?: number, explanation?: string) => ({
 });
 
 /** The single Question inside a Quiz: multiple choice (or checkbox) for quizzes, recall for flashcards. */
-function questionPart(e: FullEntry) {
+function questionPart(e: FullEntry, t: Translate) {
   const q = e.q;
   if (q.kind === 'quiz') {
     const correct = new Set(Array.isArray(q.answer) ? q.answer : [q.answer]);
@@ -162,7 +172,7 @@ function questionPart(e: FullEntry) {
   }
   if (q.kind === 'order') {
     // The correct order as a numbered list: the same steps and explanation the page reveals.
-    const steps = q.items.map((item, i) => `Step ${i + 1}: ${stripMarkdown(item)}`).join(' ');
+    const steps = q.items.map((item, i) => t('Seo.step', { n: i + 1, text: stripMarkdown(item) })).join(' ');
     return {
       '@type': 'Question',
       eduQuestionType: 'Ordering',
@@ -174,39 +184,32 @@ function questionPart(e: FullEntry) {
   return null;
 }
 
-const RESOURCE_TYPE = {
-  quiz: 'Quiz',
-  flashcard: 'Flashcard',
-  output: 'Code output prediction',
-  code: 'Coding exercise',
-  ui: 'Machine coding exercise',
-  order: 'Ordering exercise',
-};
+const RESOURCE_TYPE = { quiz: 'typeQuiz', flashcard: 'typeFlashcard', output: 'typeOutput', code: 'typeCode', ui: 'typeUi', order: 'typeOrder' } as const;
 
-export function questionJsonLd(e: FullEntry) {
-  const url = absoluteUrl(hrefOf(e.key));
-  const part = questionPart(e);
+export function questionJsonLd(e: FullEntry, t: Translate = EN(), locale = DEFAULT_LOCALE) {
+  const url = canonicalUrl(hrefOf(e.key), locale);
+  const part = questionPart(e, t);
   // Dates live in the manifest (from git at build time), not in the full question.
   const { published, modified } = getEntry(e.key)?.q ?? {};
   const resource = {
     '@context': CONTEXT,
     '@type': part ? 'Quiz' : 'LearningResource',
     name: stripMarkdown(e.q.title),
-    description: stripMarkdown(questionLead(e)),
+    description: stripMarkdown(questionLead(e, t)),
     url,
-    inLanguage: 'en',
+    inLanguage: locale,
     isAccessibleForFree: true,
-    learningResourceType: RESOURCE_TYPE[e.q.kind],
+    learningResourceType: t(`Seo.${RESOURCE_TYPE[e.q.kind]}`),
     educationalLevel: LEVEL[e.q.difficulty ?? 'medium'],
     about: { '@type': 'Thing', name: e.subject.title },
-    keywords: [e.subject.title, stripMarkdown(e.topic.title), 'frontend interview question'].join(', '),
+    keywords: [e.subject.title, stripMarkdown(e.topic.title), t('Seo.keyword')].join(', '),
     author,
     ...(published && { datePublished: published }),
     ...(modified && { dateModified: modified }),
     isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
     ...(part && { hasPart: [part] }),
   };
-  return [breadcrumbs([homeCrumb(), subjectCrumb(e.subject), { name: stripMarkdown(e.q.title), url }]), resource];
+  return [breadcrumbs([homeCrumb(locale), subjectCrumb(e.subject, locale), { name: stripMarkdown(e.q.title), url }]), resource];
 }
 
 /** JSON for a <script type="application/ld+json">: "<" is escaped so "</script>" (or "<!--") in content can't end the tag. */

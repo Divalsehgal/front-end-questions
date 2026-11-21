@@ -6,7 +6,7 @@ import { absoluteUrl, normalizePath } from './site';
 import type { PageMeta } from './meta';
 
 export const DEFAULT_LOCALE: string = routing.defaultLocale;
-const OG_LOCALES: Record<string, string> = { en: 'en_US' };
+const OG_LOCALES: Record<string, string> = { en: 'en_US', ru: 'ru_RU' };
 export const ogLocale = (locale: string) => OG_LOCALES[locale] ?? locale;
 
 /**
@@ -26,13 +26,17 @@ export function languageAlternates(path: string, locales: readonly string[]) {
   return { ...Object.fromEntries(locales.map((l) => [l, absoluteUrl(path, l)])), 'x-default': absoluteUrl(path) };
 }
 
+/** A page's URL in `locale` where it is translated, else its English URL. */
+export const canonicalUrl = (path: string, locale: string, locales = pageLocales(path)) =>
+  absoluteUrl(path, locales.includes(locale) ? locale : DEFAULT_LOCALE);
+
 /** The meta as served in `locale`: its canonical is that locale's URL (English where untranslated), with hreflang links. */
 export function localizeMeta(meta: PageMeta, path: string, locale: string, locales = pageLocales(path)): PageMeta {
   if (!meta.canonical) return { ...meta, locale };
   return {
     ...meta,
     locale,
-    canonical: absoluteUrl(path, locales.includes(locale) ? locale : DEFAULT_LOCALE),
+    canonical: canonicalUrl(path, locale, locales),
     alternates: languageAlternates(path, locales),
   };
 }

@@ -2,6 +2,7 @@
 // JSON-LD scripts the page body carries. Next renders both into the static HTML and swaps them on
 // client navigation.
 import { withStableKeys } from '@fe-grind/ui/lib/stableKeys';
+import { seoText } from './copy';
 import { serializeJsonLd } from './jsonld';
 import { DEFAULT_LOCALE, ogLocale } from './locales';
 import { OG_IMAGE, SITE_ALT_NAMES, SITE_NAME, SITE_URL } from './site';
@@ -9,7 +10,9 @@ import type { PageMeta } from './meta';
 import type { Metadata } from 'next';
 
 export function toMetadata(meta: PageMeta): Metadata {
-  const image = { url: SITE_URL + OG_IMAGE, width: 1200, height: 630, alt: `${SITE_NAME} (${SITE_ALT_NAMES[0]}): frontend interview practice` };
+  const locale = meta.locale ?? DEFAULT_LOCALE;
+  const alt = seoText(locale)('Seo.ogAlt', { site: SITE_NAME, alt: SITE_ALT_NAMES[0] });
+  const image = { url: SITE_URL + OG_IMAGE, width: 1200, height: 630, alt };
   return {
     title: { absolute: meta.title },
     description: meta.description,
@@ -18,7 +21,7 @@ export function toMetadata(meta: PageMeta): Metadata {
     openGraph: {
       type: meta.ogType,
       siteName: SITE_NAME,
-      locale: ogLocale(meta.locale ?? DEFAULT_LOCALE),
+      locale: ogLocale(locale),
       title: meta.title,
       description: meta.description,
       ...(meta.canonical && { url: meta.canonical }),

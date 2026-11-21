@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { useContentText } from '../../content/useContentText';
 import { Link } from '../../i18n/navigation';
 import { KIND_ORDER, KIND_META } from '../../questions/kinds';
-import { kindSummary, subjectFaq, subjectIntro } from '../../seo';
+import { kindSummary, subjectFaq, subjectIntro } from '../../seo/faq';
 import { useProgress } from '../../state/progress';
 import { TopicCard } from './TopicCard';
 import type { Kind } from '@fe-grind/content/types';
@@ -35,6 +35,7 @@ function kindOptions(entries: Entry[], t: ReturnType<typeof useTranslations<'Sub
 export function SubjectPage() {
   const t = useTranslations('Subject');
   const tk = useTranslations('Kinds');
+  const tr = useTranslations();
   const ct = useContentText();
   const { subject: slug } = useParams<{ subject: string }>();
   const subject = getSubject(slug ?? '');
@@ -42,6 +43,8 @@ export function SubjectPage() {
   const [kind, setKind] = useState<Kind | 'all'>('all');
   if (!subject) return <Redirect to="/" />;
 
+  // The FAQ and intro read the translated titles, as the server's JSON-LD does.
+  const local = { ...subject, title: ct.subject(subject), topics: subject.topics.map((x) => ({ ...x, title: ct.topic(subject.slug, x) })) };
   const entries = ALL.filter((e) => e.subject.slug === subject.slug);
   const solved = entries.filter((e) => progress[e.key]?.status === 'correct').length;
   const visible = entries.filter((e) => kind === 'all' || e.q.kind === kind);
@@ -55,7 +58,7 @@ export function SubjectPage() {
         description={
           <>
             <p>
-              {inline(ct.blurb(subject))} {subjectIntro(subject)}
+              {inline(ct.blurb(subject))} {subjectIntro(local, tr)}
             </p>
             <p className="mt-2 text-sm">{t('solved', { solved, total: entries.length })}</p>
           </>
@@ -79,7 +82,7 @@ export function SubjectPage() {
               <a href={`#topic-${topic.slug}`} className="font-medium text-brand-strong underline underline-offset-2">
                 {inline(ct.topic(subject.slug, topic))}
               </a>
-              <span className="text-text-muted"> · {kindSummary(topic.questions)}</span>
+              <span className="text-text-muted"> · {kindSummary(topic.questions, tr)}</span>
             </li>
           ))}
         </ul>
@@ -104,7 +107,7 @@ export function SubjectPage() {
           {t('faq', { subject: ct.subject(subject) })}
         </h2>
         <dl className="space-y-4">
-          {subjectFaq(subject).map((f) => (
+          {subjectFaq(local, tr).map((f) => (
             <div key={f.q}>
               <dt className="font-medium">{f.q}</dt>
               <dd className="mt-1 text-text-muted">{f.a}</dd>

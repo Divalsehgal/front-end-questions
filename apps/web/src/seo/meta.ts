@@ -1,9 +1,10 @@
 import { fullEntry, loadedSubject } from '@fe-grind/content/loader';
 import { getSubject, keyOf, type FullEntry } from '@fe-grind/content/registry';
-import { shortSubject } from './faq';
+import { seoText } from './copy';
+import { shortSubject, type Translate } from './faq';
 import { aboutJsonLd, homeJsonLd, questionJsonLd, questionLead, subjectJsonLd } from './jsonld';
-import { DEFAULT_LOCALE, localizeMeta } from './locales';
-import { absoluteUrl, isNoindex, normalizePath, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_NAME } from './site';
+import { canonicalUrl, DEFAULT_LOCALE, localizeMeta } from './locales';
+import { absoluteUrl, isNoindex, normalizePath, SITE_ALT_NAMES, SITE_NAME } from './site';
 import { fitFirst, stripMarkdown, truncate } from './text';
 import type { SubjectMeta } from '@fe-grind/content/types';
 
@@ -43,65 +44,59 @@ export const metaDescription = (...parts: string[]) => truncate(stripMarkdown(pa
  * The question's own words first (never its answer: the snippet should make people want to try it);
  * short ones get context so the snippet still says what the page is.
  */
-function questionDescription(e: FullEntry, subject: string) {
-  const plain = stripMarkdown(questionLead(e));
+function questionDescription(e: FullEntry, subject: string, t: Translate) {
+  const plain = stripMarkdown(questionLead(e, t));
   const lead = /[.?!:]$/.test(plain) ? plain : `${plain}.`;
   const title = stripMarkdown(e.q.title);
-  const named = lead.includes(title) ? 'A' : `${title}: a`;
-  const context = `${named} free ${subject} interview question on ${stripMarkdown(e.topic.title)}. Try it, then check the answer and explanation.`;
+  const topic = stripMarkdown(e.topic.title);
+  const context = lead.includes(title) ? t('Seo.questionContext', { subject, topic }) : t('Seo.questionContextNamed', { title, subject, topic });
   return metaDescription(lead, lead.length < 100 ? context : '');
 }
 
-function questionMeta(e: FullEntry, path: string): PageMeta {
+function questionMeta(e: FullEntry, path: string, t: Translate, locale: string): PageMeta {
   const subject = shortSubject(e.subject);
   return {
-    title: pageTitle(e.q.title, [`${subject} interview question`, subject]),
-    description: questionDescription(e, subject),
+    title: pageTitle(e.q.title, [t('Seo.questionQualifier', { subject }), subject]),
+    description: questionDescription(e, subject, t),
     canonical: absoluteUrl(path),
     noindex: false,
     ogType: 'article',
-    jsonLd: questionJsonLd(e),
+    jsonLd: questionJsonLd(e, t, locale),
   };
 }
 
-function subjectMeta(s: SubjectMeta, path: string): PageMeta {
-  const count = s.topics.reduce((n, t) => n + t.questions.length, 0);
+function subjectMeta(s: SubjectMeta, path: string, t: Translate, locale: string): PageMeta {
+  const count = s.topics.reduce((n, x) => n + x.questions.length, 0);
+  const subject = shortSubject(s);
   return {
-    title: fitFirst([`${s.title} interview questions & practice${SUFFIX}`, `${shortSubject(s)} interview questions${SUFFIX}`], TITLE_MAX),
-    description: metaDescription(`${count} free ${shortSubject(s)} interview questions with answers and explanations.`, s.blurb),
+    title: fitFirst([`${t('Seo.subjectTitleLong', { subject: s.title })}${SUFFIX}`, `${t('Seo.subjectTitle', { subject })}${SUFFIX}`], TITLE_MAX),
+    description: metaDescription(t('Seo.subjectDescription', { count, subject }), s.blurb),
     canonical: absoluteUrl(path),
     noindex: false,
     ogType: 'website',
-    jsonLd: subjectJsonLd(s),
+    jsonLd: subjectJsonLd(s, t, locale),
   };
 }
 
-const HOME: PageMeta = {
-  title: `${SITE_NAME} (${SITE_ALT_NAMES[0]}): free frontend interview practice`,
-  description: truncate(SITE_DESCRIPTION, DESCRIPTION_MAX),
+const home = (t: Translate, locale: string): PageMeta => ({
+  title: t('Seo.homeTitle', { site: SITE_NAME, alt: SITE_ALT_NAMES[0] }),
+  description: truncate(t('Seo.siteDescription'), DESCRIPTION_MAX),
   canonical: absoluteUrl('/'),
   noindex: false,
   ogType: 'website',
-  jsonLd: homeJsonLd(),
-};
+  jsonLd: homeJsonLd(t, locale),
+});
 
-const ABOUT: PageMeta = {
-  title: `About ${SITE_NAME}: who builds it and how it works`,
-  description: metaDescription(`What ${SITE_NAME} is, who builds it, how answers are checked, where your progress lives and how to report a mistake.`),
+const about = (t: Translate, locale: string): PageMeta => ({
+  title: t('Seo.aboutTitle', { site: SITE_NAME }),
+  description: metaDescription(t('Seo.aboutDescription', { site: SITE_NAME })),
   canonical: absoluteUrl('/about'),
   noindex: false,
   ogType: 'website',
-  jsonLd: aboutJsonLd(absoluteUrl('/about')),
-};
+  jsonLd: aboutJsonLd(canonicalUrl('/about', locale), t, locale),
+});
 
-const NOINDEX_TITLES: Record<string, string> = {
-  review: 'Review',
-  mock: 'Mock round',
-  session: 'Session summary',
-  settings: 'Settings',
-  architecture: 'Architecture',
-  verify: 'Verify content',
-};
+const NOINDEX_TITLES = { review: 'review', mock: 'mock', session: 'session', settings: 'settings', architecture: 'architecture', verify: 'verify' } as const;
 
 /**
  * Everything <head> needs for a router path (without the deploy base or locale prefix), served in `locale`.
@@ -113,18 +108,19 @@ export function pageMeta(pathname: string, locale = DEFAULT_LOCALE): PageMeta {
 }
 
 function baseMeta(path: string, locale: string): PageMeta {
+  const t = seoText(locale);
   const [section, a, b] = path.split('/').filter(Boolean);
-  if (!section) return HOME;
-  if (section === 'about' && !a) return ABOUT;
+  if (!section) return home(t, locale);
+  if (section === 'about' && !a) return about(t, locale);
   if (section === 'q' && a && b && !path.split('/')[4]) {
     // Question pages need their subject loaded (see Seo and packages/content/src/loader.ts).
     const entry = fullEntry(keyOf(a, b), locale);
-    if (entry) return questionMeta(entry, path);
+    if (entry) return questionMeta(entry, path, t, locale);
   }
   if (section === 's' && a && !b) {
     const subject = loadedSubject(a, locale) ?? getSubject(a);
-    if (subject) return subjectMeta(subject, path);
+    if (subject) return subjectMeta(subject, path, t, locale);
   }
-  const title = isNoindex(path) ? `${NOINDEX_TITLES[section]}${SUFFIX}` : `Page not found${SUFFIX}`;
-  return { ...HOME, title, canonical: null, noindex: true, jsonLd: [] };
+  const key = isNoindex(path) ? NOINDEX_TITLES[section as keyof typeof NOINDEX_TITLES] : 'notFound';
+  return { ...home(t, locale), title: `${t(`Seo.${key}`)}${SUFFIX}`, canonical: null, noindex: true, jsonLd: [] };
 }

@@ -39,7 +39,7 @@ describe('toMetadata', () => {
 
   it('gives question pages their own canonical URL', () => {
     const path = hrefOf(ALL[0].key);
-    expect(toMetadata(pageMeta(path)).alternates).toEqual({ canonical: `${SITE_URL}${path.slice(1)}` });
+    expect(toMetadata(pageMeta(path)).alternates?.canonical).toBe(`${SITE_URL}${path.slice(1)}`);
     expect(toMetadata(pageMeta('/review')).robots).toEqual({ index: false, follow: true });
   });
 });

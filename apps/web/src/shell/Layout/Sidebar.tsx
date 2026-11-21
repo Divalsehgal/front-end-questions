@@ -4,10 +4,11 @@ import { SubjectIcon } from '@fe-grind/ui/icons';
 import { Kbd } from '@fe-grind/ui/Kbd';
 import { cn, useModKey, useNow } from '@fe-grind/ui/lib';
 import { toggleTheme, useTheme } from '@fe-grind/ui/theme';
-import { Info, LayoutDashboard, Moon, Network, Search, PanelLeftClose, RotateCcw, Settings, Sun, Timer, Zap } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { Info, Languages, LayoutDashboard, Moon, Network, Search, PanelLeftClose, RotateCcw, Settings, Sun, Timer, Zap } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useContentText } from '../../content/useContentText';
 import { Link, usePathname } from '../../i18n/navigation';
+import { LOCALE_NAMES, routing } from '../../i18n/routing';
 import { isDue, useProgress } from '../../state/progress';
 import { setSidebarCollapsed, useSidebar } from '../../state/sidebar';
 import { SidebarResizer } from './SidebarResizer';
@@ -48,6 +49,30 @@ function ThemeToggle() {
     >
       {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
     </button>
+  );
+}
+
+/** The same page in the other language. shortcut: assumes two locales; a third needs a menu. */
+function LanguageSwitch() {
+  const t = useTranslations('Nav');
+  const pathname = usePathname();
+  const locale = useLocale();
+  const other = routing.locales.find((l) => l !== locale);
+  if (!other) return null;
+  const name = LOCALE_NAMES[other];
+  return (
+    <Link
+      href={pathname}
+      locale={other}
+      hrefLang={other}
+      lang={other}
+      title={`${t('language')}: ${name}`}
+      aria-label={`${t('language')}: ${name}`}
+      className="flex items-center gap-1 rounded-lg p-1.5 text-xs font-medium text-text-muted hover:bg-surface-muted hover:text-text-main"
+    >
+      <Languages size={16} aria-hidden />
+      <span aria-hidden>{other.toUpperCase()}</span>
+    </Link>
   );
 }
 
@@ -95,6 +120,7 @@ export function Sidebar({ onSearch }: Readonly<{ onSearch: () => void }>) {
           <span className="truncate tracking-tight whitespace-nowrap">{t('brand')}</span>
         </NavLink>
         <div className="flex shrink-0 items-center gap-0.5">
+          <LanguageSwitch />
           <ThemeToggle />
           <button
             type="button"
