@@ -52,3 +52,21 @@ describe('subjectForPath', () => {
     expect(loader.subjectForPath('/')).toBeUndefined();
   });
 });
+
+describe('translated subjects', () => {
+  it('loads a locale over the English subject, cached apart from it', async () => {
+    const { LOCALE_CHUNKS } = await import('./locales');
+    LOCALE_CHUNKS.fr = { react: () => Promise.resolve({ default: { title: 'React (fr)', questions: { [react.q.id]: { title: 'Bonjour' } } } }) };
+    try {
+      const fr = await loader.loadSubject('react', 'fr');
+      expect(fr?.title).toBe('React (fr)');
+      expect(loader.loadedSubject('react')?.title).not.toBe('React (fr)');
+      expect(loader.loadedSubject('react', 'fr')).toBe(fr);
+      expect(loader.fullEntry(react.key, 'fr')?.q.title).toBe('Bonjour');
+      // A locale without a file for the subject reads English.
+      expect(await loader.loadSubject('css', 'fr')).toBe(loader.loadedSubject('css'));
+    } finally {
+      delete LOCALE_CHUNKS.fr;
+    }
+  });
+});

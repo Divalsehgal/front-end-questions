@@ -2,6 +2,7 @@
 import { ALL, subjectHref, SUBJECTS } from '@fe-grind/content/registry';
 import { Card, inline, SubjectIcon } from '@fe-grind/ui';
 import { useTranslations } from 'next-intl';
+import { useContentText } from '../../content/useContentText';
 import { Link } from '../../i18n/navigation';
 import type { Attempt } from '../../state/progress';
 import type { SubjectMeta } from '@fe-grind/content/types';
@@ -20,6 +21,7 @@ function Mark({ kind }: Readonly<{ kind: keyof typeof MARKS }>) {
 /** One subject as a row of a coverage report: solved and missed share one bar, the rest is untried track. */
 function SubjectRow({ subject, progress }: Readonly<{ subject: SubjectMeta; progress: Record<string, Attempt> }>) {
   const t = useTranslations('SubjectStrip');
+  const ct = useContentText();
   const items = ALL.filter((e) => e.subject.slug === subject.slug);
   const solved = items.filter((e) => progress[e.key]?.status === 'correct').length;
   const missed = items.filter((e) => progress[e.key]?.status === 'wrong').length;
@@ -32,8 +34,8 @@ function SubjectRow({ subject, progress }: Readonly<{ subject: SubjectMeta; prog
       >
         <SubjectIcon name={subject.icon} size={16} aria-hidden className="text-text-muted" />
         <div className="min-w-0">
-          <h3 className="text-sm font-medium">{subject.title}</h3>
-          <p className="hidden truncate text-xs text-text-muted md:block">{inline(subject.blurb)}</p>
+          <h3 className="text-sm font-medium">{ct.subject(subject)}</h3>
+          <p className="hidden truncate text-xs text-text-muted md:block">{inline(ct.blurb(subject))}</p>
         </div>
         <p className="text-right text-sm tabular-nums md:order-last">
           {solved}
@@ -43,7 +45,7 @@ function SubjectRow({ subject, progress }: Readonly<{ subject: SubjectMeta; prog
           {/* A native <progress> for assistive tech; the segments below are its visual twin. */}
           <progress
             className="sr-only"
-            aria-label={t('progress', { subject: subject.title })}
+            aria-label={t('progress', { subject: ct.subject(subject) })}
             value={solved}
             max={items.length}
             aria-valuetext={t('progressText', { solved, missed, untried: items.length - solved - missed })}

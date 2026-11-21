@@ -1,24 +1,27 @@
 'use client';
+import { contentText, type ContentText } from '@fe-grind/content/localize';
 import { ALL, hrefOf, type Entry } from '@fe-grind/content/registry';
 import { cn } from '@fe-grind/ui/lib';
 import { Search as SearchIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { track } from '../../analytics';
+import { useContentText } from '../../content/useContentText';
 import { useRouter } from '../../i18n/navigation';
 import type { KeyboardEvent } from 'react';
 
 const LIMIT = 20;
 
-/** Questions whose title, topic or subject contain every typed word, title matches first. */
-export function searchQuestions(query: string, entries: Entry[] = ALL) {
+/** Questions whose title, topic or subject (translated or English) contain every typed word, title matches first. */
+export function searchQuestions(query: string, entries: Entry[] = ALL, ct: ContentText = contentText(undefined)) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
+  const title = (e: Entry) => `${ct.question(e.key, e.q.title)} ${e.q.title}`.toLowerCase();
   const hits = entries.filter((e) => {
-    const text = `${e.q.title} ${e.topic.title} ${e.subject.title}`.toLowerCase();
+    const text = `${title(e)} ${ct.topic(e.subject.slug, e.topic)} ${e.topic.title} ${ct.subject(e.subject)} ${e.subject.title}`.toLowerCase();
     return words.every((w) => text.includes(w));
   });
-  const inTitle = (e: Entry) => words.every((w) => e.q.title.toLowerCase().includes(w));
+  const inTitle = (e: Entry) => words.every((w) => title(e).includes(w));
   return [...hits.filter(inTitle), ...hits.filter((e) => !inTitle(e))].slice(0, LIMIT);
 }
 
@@ -41,7 +44,8 @@ export function SearchDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const t = useTranslations('Search');
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const results = useMemo(() => searchQuestions(query), [query]);
+  const ct = useContentText();
+  const results = useMemo(() => searchQuestions(query, ALL, ct), [query, ct]);
   const router = useRouter();
   const listId = useId();
   const returnFocus = useRef(document.activeElement);
@@ -113,9 +117,9 @@ export function SearchDialog({ onClose }: Readonly<{ onClose: () => void }>) {
               onClick={() => go(e)}
               className={cn('cursor-pointer rounded-lg px-3 py-2 text-sm', i === active ? 'bg-brand-soft text-brand-strong' : 'text-text-main')}
             >
-              <span className="block truncate font-medium">{e.q.title}</span>
+              <span className="block truncate font-medium">{ct.question(e.key, e.q.title)}</span>
               <span className="block truncate text-xs text-text-muted">
-                {e.subject.title} · {e.topic.title}
+                {ct.subject(e.subject)} · {ct.topic(e.subject.slug, e.topic)}
               </span>
             </li>
           ))}

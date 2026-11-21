@@ -5,6 +5,7 @@ import { Redirect } from '@fe-grind/ui/lib/Redirect';
 import { Check, Minus, RotateCcw, Timer, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useContentText } from '../../content/useContentText';
 import { Link, useRouter } from '../../i18n/navigation';
 import { endSession, startSession, useSession } from '../../state/session';
 
@@ -17,6 +18,7 @@ function ResultIcon({ result }: Readonly<{ result?: boolean }>) {
 
 export function SessionSummary() {
   const t = useTranslations('Summary');
+  const ct = useContentText();
   const session = useSession();
   const router = useRouter();
   const now = useNow();
@@ -56,8 +58,8 @@ export function SessionSummary() {
               <li key={k}>
                 <Link href={hrefOf(k)} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-surface-muted">
                   <ResultIcon result={session.results[k]} />
-                  <span className="min-w-0 flex-1 truncate">{inline(e.q.title)}</span>
-                  <span className="shrink-0 text-xs text-text-muted">{e.subject.title}</span>
+                  <span className="min-w-0 flex-1 truncate">{inline(ct.question(k, e.q.title))}</span>
+                  <span className="shrink-0 text-xs text-text-muted">{ct.subject(e.subject)}</span>
                 </Link>
               </li>
             );

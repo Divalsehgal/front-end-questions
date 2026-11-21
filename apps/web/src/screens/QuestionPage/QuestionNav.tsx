@@ -3,6 +3,7 @@ import { subjectHref, type Entry } from '@fe-grind/content/registry';
 import { buttonClass, ICON_BUTTON_CLASS, IconButton, inline, useNow } from '@fe-grind/ui';
 import { ArrowLeft, ArrowRight, ChevronRight, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useContentText } from '../../content/useContentText';
 import { Link } from '../../i18n/navigation';
 import type { Session } from '../../state/session';
 
@@ -37,6 +38,7 @@ export function QuestionNav({
   onQuit: () => void;
 }>) {
   const t = useTranslations('Question');
+  const ct = useContentText();
   const topicIndex = entry.topic.questions.findIndex((q) => q.id === entry.q.id);
   return (
     <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-text-muted">
@@ -65,13 +67,13 @@ export function QuestionNav({
             </li>
             <li>
               <Link href={subjectHref(entry.subject.slug)} className="underline-offset-2 hover:text-text-main hover:underline">
-                {entry.subject.title}
+                {ct.subject(entry.subject)}
               </Link>
             </li>
             <li aria-hidden>
               <ChevronRight size={14} className="shrink-0" />
             </li>
-            <li className="truncate">{inline(entry.topic.title)}</li>
+            <li className="truncate">{inline(ct.topic(entry.subject.slug, entry.topic))}</li>
             <li aria-hidden>
               <ChevronRight size={14} className="shrink-0" />
             </li>

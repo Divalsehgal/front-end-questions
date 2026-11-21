@@ -6,6 +6,7 @@ import { cn, useModKey, useNow } from '@fe-grind/ui/lib';
 import { toggleTheme, useTheme } from '@fe-grind/ui/theme';
 import { Info, LayoutDashboard, Moon, Network, Search, PanelLeftClose, RotateCcw, Settings, Sun, Timer, Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useContentText } from '../../content/useContentText';
 import { Link, usePathname } from '../../i18n/navigation';
 import { isDue, useProgress } from '../../state/progress';
 import { setSidebarCollapsed, useSidebar } from '../../state/sidebar';
@@ -53,13 +54,14 @@ function ThemeToggle() {
 function SubjectLinks() {
   const t = useTranslations('Nav');
   const progress = useProgress();
+  const ct = useContentText();
   return SUBJECTS.map((s) => {
     const keys = ALL.filter((e) => e.subject.slug === s.slug);
     const solved = keys.filter((e) => progress[e.key]?.status === 'correct').length;
     return (
       <NavLink key={s.slug} to={subjectHref(s.slug)} className={navClass}>
         <SubjectIcon name={s.icon} size={16} className="shrink-0" />
-        <span className="truncate whitespace-nowrap">{s.title}</span>
+        <span className="truncate whitespace-nowrap">{ct.subject(s)}</span>
         <span className="ml-auto hidden shrink-0 text-xs text-text-muted tabular-nums md:inline">
           {solved}/{keys.length}
           <span className="sr-only"> {t('solvedSr')}</span>

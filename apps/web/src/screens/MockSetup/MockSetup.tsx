@@ -4,6 +4,7 @@ import { Button, Card, Chips, Page, PageHeader, ToggleChips } from '@fe-grind/ui
 import { Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { useContentText } from '../../content/useContentText';
 import { useRouter } from '../../i18n/navigation';
 import { KIND_ORDER } from '../../questions/kinds';
 import { useProgress } from '../../state/progress';
@@ -15,11 +16,12 @@ const SIZES = ['5', '10', '15', '20'] as const;
 // Kinds that fit a timed round; machine coding is too long to mix in by default.
 const QUICK: Kind[] = ['output', 'quiz', 'flashcard', 'order'];
 const MOCK_KINDS = KIND_ORDER.filter((k) => k !== 'code' && k !== 'ui');
-const SUBJECT_OPTIONS = SUBJECTS.map((s) => ({ value: s.slug, label: s.title }));
 
 export function MockSetup() {
   const t = useTranslations('Mock');
   const tk = useTranslations('Kinds');
+  const ct = useContentText();
+  const subjectOptions = SUBJECTS.map((s) => ({ value: s.slug, label: ct.subject(s) }));
   const id = useId();
   const progress = useProgress();
   const router = useRouter();
@@ -55,7 +57,7 @@ export function MockSetup() {
           <p id={`${id}-subjects`} className="mb-2 text-sm font-medium">
             {t('subjects')}
           </p>
-          <ToggleChips labelledBy={`${id}-subjects`} options={SUBJECT_OPTIONS} selected={subjects} onChange={setSubjects} />
+          <ToggleChips labelledBy={`${id}-subjects`} options={subjectOptions} selected={subjects} onChange={setSubjects} />
         </div>
         <div>
           <p id={`${id}-kinds`} className="mb-2 text-sm font-medium">

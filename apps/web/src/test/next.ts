@@ -13,6 +13,8 @@ vi.mock('next-intl', async (original) => {
   return {
     ...(await original<typeof NextIntl>()),
     useTranslations: (namespace?: string) => createTranslator({ locale: 'en', messages, namespace: namespace as never }),
+    useLocale: () => 'en',
+    useMessages: () => messages,
   };
 });
 

@@ -1,3 +1,4 @@
+import { contentTitles } from '@fe-grind/content/localize';
 import { notFound } from 'next/navigation';
 import * as rootParams from 'next/root-params';
 import { hasLocale } from 'next-intl';
@@ -11,6 +12,11 @@ export default getRequestConfig(async ({ locale }) => {
     locale = param;
   }
   // The design system owns its strings (Common); the app owns the rest.
-  const [app, ui] = await Promise.all([import(`../../messages/${locale}.json`), import(`@fe-grind/ui/messages/${locale}.json`)]);
-  return { locale, messages: { ...ui.default, ...app.default } };
+  // Translated question titles ride along for lists and search; English reads them from the manifest.
+  const [app, ui, Content] = await Promise.all([
+    import(`../../messages/${locale}.json`),
+    import(`@fe-grind/ui/messages/${locale}.json`),
+    locale === routing.defaultLocale ? undefined : contentTitles(locale),
+  ]);
+  return { locale, messages: { ...ui.default, ...app.default, ...(Content && { Content }) } };
 });

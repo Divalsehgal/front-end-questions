@@ -4,6 +4,7 @@ import { buttonClass, Card, inline, Page, PageHeader, SectionTitle, Stat, useNow
 import { ArrowRight, RotateCcw, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ArchitectureWidget } from '../../architecture/ArchitectureWidget';
+import { useContentText } from '../../content/useContentText';
 import { Link } from '../../i18n/navigation';
 import { useProfile } from '../../state/profile';
 import { isDue, useProgress } from '../../state/progress';
@@ -12,6 +13,7 @@ import { weakTopics } from './weakTopics';
 
 export function Dashboard() {
   const t = useTranslations('Dashboard');
+  const ct = useContentText();
   const progress = useProgress();
   const attempted = ALL.filter((e) => progress[e.key]);
   const solved = attempted.filter((e) => progress[e.key].status === 'correct');
@@ -62,8 +64,8 @@ export function Dashboard() {
               {weak.map((w) => (
                 <li key={`${w.subject.slug}-${w.topic.slug}`}>
                   <Link href={hrefOf(w.first)} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-surface-muted">
-                    <span className="font-medium">{inline(w.topic.title)}</span>
-                    <span className="text-text-muted">· {w.subject.title}</span>
+                    <span className="font-medium">{inline(ct.topic(w.subject.slug, w.topic))}</span>
+                    <span className="text-text-muted">· {ct.subject(w.subject)}</span>
                     <span className="ml-auto rounded-full bg-error-soft px-2 py-0.5 text-xs font-medium text-error">{t('missed', { count: w.wrong })}</span>
                   </Link>
                 </li>

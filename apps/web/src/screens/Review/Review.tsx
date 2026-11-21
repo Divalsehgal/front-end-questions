@@ -3,6 +3,7 @@ import { hrefOf } from '@fe-grind/content/registry';
 import { Button, Card, EmptyState, inline, List, Page, PageHeader, SectionTitle, StatusDot, useNow } from '@fe-grind/ui';
 import { CalendarClock, PartyPopper, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useContentText } from '../../content/useContentText';
 import { Link, useRouter } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
 import { resetProgress, useProgress } from '../../state/progress';
@@ -11,6 +12,7 @@ import { reviewSchedule } from './schedule';
 
 export function Review() {
   const t = useTranslations('Review');
+  const ct = useContentText();
   const progress = useProgress();
   const router = useRouter();
   const now = useNow(60_000);
@@ -45,8 +47,8 @@ export function Review() {
                     <Link href={hrefOf(e.key)} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-surface-muted">
                       <StatusDot attempt={progress[e.key]} />
                       <Icon size={14} aria-hidden className="shrink-0 text-text-muted" />
-                      <span className="min-w-0 flex-1 truncate">{inline(e.q.title)}</span>
-                      <span className="shrink-0 text-xs text-text-muted">{e.subject.title}</span>
+                      <span className="min-w-0 flex-1 truncate">{inline(ct.question(e.key, e.q.title))}</span>
+                      <span className="shrink-0 text-xs text-text-muted">{ct.subject(e.subject)}</span>
                     </Link>
                   </li>
                 );

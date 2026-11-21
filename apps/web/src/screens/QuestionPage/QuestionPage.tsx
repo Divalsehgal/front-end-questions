@@ -6,6 +6,7 @@ import { Redirect } from '@fe-grind/ui/lib/Redirect';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
+import { useContentText } from '../../content/useContentText';
 import { useFullEntry } from '../../content/useSubject';
 import { useRouter } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
@@ -20,6 +21,7 @@ import { RelatedQuestions } from './RelatedQuestions';
 export function QuestionPage() {
   const t = useTranslations('Question');
   const tk = useTranslations('Kinds');
+  const ct = useContentText();
   const { subject, id } = useParams<{ subject: string; id: string }>();
   const key = keyOf(subject ?? '', id ?? '');
   const entry = getEntry(key);
@@ -80,7 +82,7 @@ export function QuestionPage() {
           <StatusDot attempt={progress[key]} withLabel />
         </p>
         <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight">
-          {inline(entry.q.title)}
+          {inline(ct.question(key, entry.q.title))}
         </h1>
       </header>
 

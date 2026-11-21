@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useContentText } from '../../content/useContentText';
 import { Link } from '../../i18n/navigation';
 import { KIND_ORDER, KIND_META } from '../../questions/kinds';
 import { kindSummary, subjectFaq, subjectIntro } from '../../seo';
@@ -34,6 +35,7 @@ function kindOptions(entries: Entry[], t: ReturnType<typeof useTranslations<'Sub
 export function SubjectPage() {
   const t = useTranslations('Subject');
   const tk = useTranslations('Kinds');
+  const ct = useContentText();
   const { subject: slug } = useParams<{ subject: string }>();
   const subject = getSubject(slug ?? '');
   const progress = useProgress();
@@ -49,11 +51,11 @@ export function SubjectPage() {
   return (
     <Page width="narrow">
       <PageHeader
-        title={t('title', { subject: subject.title })}
+        title={t('title', { subject: ct.subject(subject) })}
         description={
           <>
             <p>
-              {inline(subject.blurb)} {subjectIntro(subject)}
+              {inline(ct.blurb(subject))} {subjectIntro(subject)}
             </p>
             <p className="mt-2 text-sm">{t('solved', { solved, total: entries.length })}</p>
           </>
@@ -75,7 +77,7 @@ export function SubjectPage() {
           {subject.topics.map((topic) => (
             <li key={topic.slug}>
               <a href={`#topic-${topic.slug}`} className="font-medium text-brand-strong underline underline-offset-2">
-                {inline(topic.title)}
+                {inline(ct.topic(subject.slug, topic))}
               </a>
               <span className="text-text-muted"> · {kindSummary(topic.questions)}</span>
             </li>
@@ -99,7 +101,7 @@ export function SubjectPage() {
 
       <section aria-labelledby="faq" className="mt-12 border-t border-line pt-6">
         <h2 id="faq" className="mb-4 text-lg font-semibold">
-          {t('faq', { subject: subject.title })}
+          {t('faq', { subject: ct.subject(subject) })}
         </h2>
         <dl className="space-y-4">
           {subjectFaq(subject).map((f) => (
