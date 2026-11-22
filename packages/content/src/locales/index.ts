@@ -6,6 +6,10 @@ import type { SubjectOverrides } from '../localize';
 type Chunk = () => Promise<{ default: SubjectOverrides }>;
 
 export const LOCALE_CHUNKS: Record<string, Record<string, Chunk>> = {
+  es: {
+    javascript: () => import('./es/javascript.json'),
+    react: () => import('./es/react.json'),
+  },
   ru: {
     javascript: () => import('./ru/javascript.json'),
     react: () => import('./ru/react.json'),

@@ -3,11 +3,12 @@
 // Client code passes its own useTranslations() to the builders in ./faq instead.
 import { createTranslator } from 'next-intl';
 import en from '../../messages/en.json';
+import es from '../../messages/es.json';
 import ru from '../../messages/ru.json';
 import type { Translate } from './faq';
 import type { Locale } from 'next-intl';
 
-const MESSAGES: Record<Locale, typeof en> = { en, ru };
+const MESSAGES: Record<Locale, typeof en> = { en, ru, es };
 const cache = new Map<string, Translate>();
 
 export function seoText(locale: string): Translate {

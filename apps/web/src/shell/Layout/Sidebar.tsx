@@ -52,27 +52,31 @@ function ThemeToggle() {
   );
 }
 
-/** The same page in the other language. shortcut: assumes two locales; a third needs a menu. */
+/** The same page in each other language. shortcut: one link per locale; past three, use a menu. */
 function LanguageSwitch() {
   const t = useTranslations('Nav');
   const pathname = usePathname();
   const locale = useLocale();
-  const other = routing.locales.find((l) => l !== locale);
-  if (!other) return null;
-  const name = LOCALE_NAMES[other];
   return (
-    <Link
-      href={pathname}
-      locale={other}
-      hrefLang={other}
-      lang={other}
-      title={`${t('language')}: ${name}`}
-      aria-label={`${t('language')}: ${name}`}
-      className="flex items-center gap-1 rounded-lg p-1.5 text-xs font-medium text-text-muted hover:bg-surface-muted hover:text-text-main"
-    >
-      <Languages size={16} aria-hidden />
-      <span aria-hidden>{other.toUpperCase()}</span>
-    </Link>
+    <span role="group" aria-label={t('language')} className="flex items-center text-text-muted">
+      <Languages size={16} aria-hidden className="mx-1" />
+      {routing.locales
+        .filter((l) => l !== locale)
+        .map((other) => (
+          <Link
+            key={other}
+            href={pathname}
+            locale={other}
+            hrefLang={other}
+            lang={other}
+            title={LOCALE_NAMES[other]}
+            aria-label={LOCALE_NAMES[other]}
+            className="rounded-lg px-1 py-1.5 text-xs font-medium hover:bg-surface-muted hover:text-text-main"
+          >
+            <span aria-hidden>{other.toUpperCase()}</span>
+          </Link>
+        ))}
+    </span>
   );
 }
 

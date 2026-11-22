@@ -1,0 +1,24 @@
+{
+  "Common": {
+    "codeEditor": "Editor de código",
+    "loadingEditor": "Cargando editor…",
+    "resizeConsole": "Cambiar tamaño de la consola",
+    "console": "Consola ({count})",
+    "consoleErrors": "{count, plural, one {# error} other {# errores}}",
+    "clear": "Limpiar",
+    "noLogs": "Aún no hay registros.",
+    "updating": "Actualizando",
+    "reloadPreview": "Recargar vista previa",
+    "consoleLabel": "Consola de {title}",
+    "leak": "Vista previa detenida: su memoria creció {mb} MB, lo que suele indicar una fuga (un array o Map que solo crece, o temporizadores y listeners que nunca se limpian). Corrígelo y recarga.",
+    "notAttempted": "Sin intentar",
+    "solved": "Resuelta",
+    "needsReview": "Necesita repaso",
+    "dragResize": "Arrastra para cambiar el tamaño",
+    "dragResizeReset": "Arrastra para cambiar el tamaño · doble clic para restablecer",
+    "difficulty": "Dificultad: ",
+    "easy": "fácil",
+    "medium": "media",
+    "hard": "difícil"
+  }
+}
