@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { resetSidebarWidth, resizeSidebar, SIDEBAR_MAX, SIDEBAR_MIN, toggleSidebar, useSidebar } from '../../state/sidebar';
 import type { KeyboardEvent, PointerEvent } from 'react';
 
@@ -9,6 +10,7 @@ const STEP = 16;
  * limits, Enter hides.
  */
 export function SidebarResizer() {
+  const tx = useTranslations('Nav');
   const { width } = useSidebar();
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -48,14 +50,14 @@ export function SidebarResizer() {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize sidebar"
+      aria-label={tx('resizeSidebar')}
       aria-valuemin={SIDEBAR_MIN}
       aria-valuemax={SIDEBAR_MAX}
       aria-valuenow={width}
       // A focusable separator is an interactive window splitter (ARIA APG), so it takes focus.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      title="Drag to resize · double-click to reset"
+      title={tx('resizeHint')}
       onPointerDown={onPointerDown}
       onDoubleClick={resetSidebarWidth}
       onKeyDown={onKeyDown}

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { DISCLOSURE_LABEL } from '../shared';
+import en from '../../../messages/en.json';
 import { FlashcardView } from '.';
 import type { FlashcardQuestion } from '@fe-grind/content/types';
 
@@ -68,10 +68,10 @@ describe('FlashcardView', () => {
 
   it('has the back of the card in a disclosure that reveals like the button', async () => {
     const { onResult, user } = setup();
-    expect(screen.getByText(DISCLOSURE_LABEL).closest('details')).toHaveTextContent(/./);
-    await user.click(screen.getByText(DISCLOSURE_LABEL));
+    expect(screen.getByText(en.Answer.show).closest('details')).toHaveTextContent(/./);
+    await user.click(screen.getByText(en.Answer.show));
     expect(await screen.findByRole('region', { name: 'Answer' })).toBeInTheDocument();
-    expect(screen.queryByText(DISCLOSURE_LABEL)).not.toBeInTheDocument();
+    expect(screen.queryByText(en.Answer.show)).not.toBeInTheDocument();
     expect(onResult).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,504 @@
+{
+  "Arrays": {
+    "name": "Массивы",
+    "spot": "Подмассив — непрерывный фрагмент, порядок сохраняется. Подмножество — любая комбинация.",
+    "steps": ["Подмассивов у n элементов: n(n+1)/2", "Подмножеств у n элементов: 2^n (бэктрекинг, дерево решений)"]
+  },
+  "Arrays / Single Pass Tracking": {
+    "name": "Один проход с отслеживанием",
+    "memory": "Храни лучшее значение на данный момент и обновляй по ходу"
+  },
+  "Arrays / Single Pass Tracking / Best Time to Buy and Sell Stock": {
+    "memory": "Отслеживай минимальную цену, прибыль = price - min",
+    "steps": ["Один цикл, O(n)", "Нашёлся день с меньшей ценой: по старой, более высокой цене больше не покупаем"]
+  },
+  "Arrays / Single Pass Tracking / Find Closest Number to Zero": {
+    "memory": "Наименьший |x|, при равенстве берём большее число",
+    "steps": ["Как поиск наименьшего расстояния", "При равном расстоянии сравни с текущим выбором"]
+  },
+  "Arrays / Single Pass Tracking / Roman to Integer": {
+    "memory": "Текущая < следующей: вычитаем, иначе прибавляем",
+    "steps": ["MCMXCIV: +1000 -100 +1000 -10 +100 -1 +5"]
+  },
+  "Arrays / Prefix / Suffix": {
+    "name": "Префиксы / суффиксы",
+    "memory": "Предвычисли слева и справа, затем объедини"
+  },
+  "Arrays / Prefix / Suffix / Product of Array Except Self": {
+    "memory": "Произведения слева, затем умножаем на бегущее произведение справа",
+    "steps": ["Проход 1: ans[i] = произведение всего, что слева", "Проход 2: умножаем на бегущее произведение справа"]
+  },
+  "Arrays / Sort Then Sweep": {
+    "name": "Сортировка и проход",
+    "memory": "Сначала отсортируй, затем сравнивай с соседом / последним сохранённым"
+  },
+  "Arrays / Sort Then Sweep / Merge Intervals": {
+    "memory": "Сортируем по началу; пересечение, если start <= lastEnd",
+    "steps": ["Пересечение: lastEnd = max(lastEnd, end)", "Иначе добавляем как новый интервал"]
+  },
+  "Arrays / Sort Then Sweep / Rank Transform of an Array": {
+    "memory": "Отсортированная копия, ранги уникальных значений в map",
+    "steps": ["Копируем и сортируем", "Ранг присваиваем только новым уникальным значениям", "Заменяем каждый исходный элемент на map[value]"]
+  },
+  "Arrays / Sort Then Sweep / Longest Consecutive Sequence": {
+    "memory": "Сортируем, считаем подряд идущие, храним максимум",
+    "steps": ["Пропускаем дубликаты", "Оптимально O(n): Set, считаем только с тех элементов, где нет x-1"]
+  },
+  "Arrays / Matrix": {
+    "name": "Матрица",
+    "memory": "Сдвигай границы внутрь или преобразуй матрицу"
+  },
+  "Arrays / Matrix / Spiral Matrix": {
+    "memory": "Проходим сторону, затем сужаем эту границу",
+    "steps": [
+      "top++ верхняя строка пройдена",
+      "right-- правый столбец пройден",
+      "bottom-- нижняя строка пройдена",
+      "left++ левый столбец пройден",
+      "Останавливаемся, когда границы пересеклись"
+    ]
+  },
+  "Arrays / Matrix / Rotate Image": {
+    "memory": "Транспонируем, затем разворачиваем каждую строку"
+  },
+  "Two Pointers": {
+    "name": "Два указателя",
+    "steps": ["Парный указатель вперёд j = i + 1: ищем другой элемент впереди (пары, комбинации, перебор)"]
+  },
+  "Two Pointers / Opposite Ends": {
+    "name": "С противоположных концов",
+    "memory": "l = 0, r = n - 1, двигаемся внутрь",
+    "spot": "Ответ зависит от обоих концов / сужающийся диапазон"
+  },
+  "Two Pointers / Opposite Ends / Reverse String": {
+    "memory": "Меняем местами, l++, r--"
+  },
+  "Two Pointers / Opposite Ends / Valid Palindrome": {
+    "memory": "Очищаем строку, сравниваем концы, двигаемся внутрь"
+  },
+  "Two Pointers / Opposite Ends / Two Sum II - Sorted": {
+    "memory": "Сумма < target: l++, сумма > target: r--"
+  },
+  "Two Pointers / Opposite Ends / 3Sum": {
+    "memory": "Сортируем, фиксируем i, Two Sum II на остатке",
+    "steps": ["Сортируем массив", "Фиксируем i, запускаем указатели с концов на i+1..n-1", "Пропускаем, если значение равно предыдущему (дубликаты)"]
+  },
+  "Two Pointers / Opposite Ends / Container With Most Water": {
+    "memory": "Начинаем с максимальной ширины, двигаем меньшую стенку",
+    "steps": ["Площадь = min(h[l], h[r]) * (r - l)", "Меньшая стенка ограничивает площадь: отбрасываем её", "Перебор двумя циклами = TLE"]
+  },
+  "Two Pointers / Opposite Ends / Trapping Rain Water": {
+    "memory": "Вода = меньший из максимумов по сторонам - высота",
+    "steps": ["Отслеживаем maxL и maxR", "maxL < maxR: обрабатываем левую сторону, иначе правую", "На каждом шаге добавляем max - height"]
+  },
+  "Two Pointers / Same Direction": {
+    "name": "В одном направлении",
+    "memory": "По указателю на каждую последовательность, двигаем при совпадении"
+  },
+  "Two Pointers / Same Direction / Is Subsequence": {
+    "memory": "Указатель s двигаем при совпадении, указатель t — всегда"
+  },
+  "Two Pointers / Same Direction / Merge Strings Alternately": {
+    "memory": "Пока в одной из строк есть символы, берём по одному из каждой"
+  },
+  "Two Pointers / Same Direction / Longest Common Prefix": {
+    "memory": "Символ i первой строки должен совпадать во всех строках"
+  },
+  "Two Pointers / Same Direction / Summary Ranges": {
+    "memory": "Расширяем, пока числа идут подряд, сохраняем start->end, сбрасываем"
+  },
+  "Sliding Window": {
+    "name": "Скользящее окно",
+    "spot": "Подмассив / подстрока / непрерывный диапазон"
+  },
+  "Sliding Window / Fixed Size": {
+    "name": "Фиксированный размер",
+    "memory": "Один входит, один выходит"
+  },
+  "Sliding Window / Fixed Size / Maximum Average Subarray I": {
+    "memory": "sum += a[r] - a[r-k]"
+  },
+  "Sliding Window / Fixed Size / Permutation in String": {
+    "memory": "Окно длиной len(s1), сравниваем карты частот",
+    "steps": ["Перестановка = те же частоты", "Сдвиг: убираем левый (удаляем при 0), добавляем правый", "Карты равны -> true"]
+  },
+  "Sliding Window / Variable: Longest": {
+    "name": "Переменный размер: самое длинное",
+    "memory": "Расширяем вправо, сжимаем, пока окно невалидно, фиксируем максимум"
+  },
+  "Sliding Window / Variable: Longest / Longest Substring Without Repeating Characters": {
+    "memory": "Дубликат в окне -> сжимаем"
+  },
+  "Sliding Window / Variable: Longest / Max Consecutive Ones III": {
+    "memory": "zeroCount > k -> сжимаем"
+  },
+  "Sliding Window / Variable: Longest / Longest Repeating Character Replacement": {
+    "memory": "window - maxFreq > k -> сжимаем"
+  },
+  "Sliding Window / Variable: Shortest": {
+    "name": "Переменный размер: самое короткое",
+    "memory": "Расширяем до валидного окна, сжимаем, пока оно остаётся валидным, фиксируем минимум"
+  },
+  "Sliding Window / Variable: Shortest / Minimum Size Subarray Sum": {
+    "memory": "sum >= target -> фиксируем, сжимаем"
+  },
+  "HashMap / Set": {
+    "name": "Хеш-таблица / множество"
+  },
+  "HashMap / Set / Frequency Count": {
+    "name": "Подсчёт частот",
+    "memory": "Считаем символы, затем сравниваем / расходуем"
+  },
+  "HashMap / Set / Frequency Count / Valid Anagram": {
+    "memory": "+1 для s, -1 для t, ниже 0 -> false"
+  },
+  "HashMap / Set / Frequency Count / Maximum Number of Balloons": {
+    "memory": "min(count[c] / need[c]), для l и o нужно по 2"
+  },
+  "HashMap / Set / Frequency Count / Group Anagrams": {
+    "memory": "Ключ = отсортированное слово"
+  },
+  "HashMap / Set / Complement Lookup": {
+    "name": "Поиск дополнения",
+    "memory": "Уже встречалось? Сохраняем значение -> индекс"
+  },
+  "HashMap / Set / Complement Lookup / Two Sum": {
+    "memory": "В map есть target - x -> ответ найден",
+    "steps": ["Перебор: j = i + 1", "Оптимально: один проход с map"]
+  },
+  "HashMap / Set / Seen Sets": {
+    "name": "Множества увиденного",
+    "memory": "Одно множество на каждую группу"
+  },
+  "HashMap / Set / Seen Sets / Valid Sudoku": {
+    "memory": "Множества для строки, столбца, блока",
+    "steps": ["box = floor(i/3) * 3 + floor(j/3)"]
+  },
+  "Stack": {
+    "name": "Стек"
+  },
+  "Stack / Monotonic Stack": {
+    "name": "Монотонный стек",
+    "memory": "Будущий элемент разрешает прошлые"
+  },
+  "Stack / Monotonic Stack / Daily Temperatures": {
+    "memory": "Стек неразрешённых индексов, достаём, пока температура выше",
+    "steps": ["ans заполняем нулями", "Пока t[i] > t[top]: ans[top] = i - top, pop", "Кладём i"]
+  },
+  "Stack / Monotonic Stack / Next Greater Element I": {
+    "memory": "Как Daily Temperatures, но храним значение, а не расстояние",
+    "steps": ["Прогоняем стек по nums2, map[popped] = текущий", "Ответ для nums1 берём из map, по умолчанию -1"]
+  },
+  "Stack / Auxiliary Stack": {
+    "name": "Вспомогательный стек",
+    "memory": "Второй стек хранит дополнительную информацию"
+  },
+  "Stack / Auxiliary Stack / Min Stack": {
+    "memory": "Кладём в min, если <= вершины, достаём из min, если равно"
+  },
+  "Linked List": {
+    "name": "Связный список"
+  },
+  "Linked List / Pointer Rewiring": {
+    "name": "Перестановка указателей",
+    "memory": "Сохрани next до того, как разорвёшь связь"
+  },
+  "Linked List / Pointer Rewiring / Reverse Linked List": {
+    "memory": "temp = cur.next, cur.next = prev, prev = cur, cur = temp",
+    "steps": ["prev становится новой головой"]
+  },
+  "Linked List / Pointer Rewiring / Remove Duplicates from Sorted List": {
+    "memory": "Совпадает со следующим -> пропускаем его, возвращаем head"
+  },
+  "Linked List / Pointer Rewiring / Merge Two Sorted Lists": {
+    "memory": "Фиктивный узел, цепляем меньший, цепляем остаток",
+    "steps": ["Возвращаем dummy.next"]
+  },
+  "Linked List / Fast & Slow / Gap": {
+    "name": "Быстрый и медленный / отрыв",
+    "memory": "slow на 1 шаг, fast на 2 шага (или фиксированный отрыв)",
+    "spot": "Цикл, середина, n-й с конца"
+  },
+  "Linked List / Fast & Slow / Gap / Linked List Cycle": {
+    "memory": "Встретились -> есть цикл",
+    "steps": ["Set узлов: O(n) памяти", "Floyd: O(1) памяти"]
+  },
+  "Linked List / Fast & Slow / Gap / Middle of the Linked List": {
+    "memory": "fast в конце -> slow в середине"
+  },
+  "Linked List / Fast & Slow / Gap / Remove Nth Node From End of List": {
+    "memory": "Уходим вперёд на n шагов, двигаем оба, behind.next = behind.next.next"
+  },
+  "Linked List / Old -> New Map": {
+    "name": "Карта старый -> новый",
+    "memory": "Сопоставляем исходный узел его копии"
+  },
+  "Linked List / Old -> New Map / Copy List with Random Pointer": {
+    "memory": "Проход 1 создаём копии, проход 2 связываем next и random",
+    "steps": ["Возвращаем map.get(head)"]
+  },
+  "Linked List / HashMap + Doubly Linked List": {
+    "name": "HashMap + двусвязный список",
+    "memory": "Map для поиска за O(1), список для порядка за O(1)"
+  },
+  "Linked List / HashMap + Doubly Linked List / LRU Cache": {
+    "memory": "Обращение = в начало, переполнение = убираем хвост",
+    "steps": [
+      "get: нет ключа -> -1, иначе переносим узел в начало",
+      "put: обновляем или вставляем в начало, size > cap -> удаляем хвост и его ключ",
+      "Фиктивные head и tail избавляют от проверок на null",
+      "Приём для JS: Map хранит порядок вставки, delete + set = обращение, keys().next() = самый старый"
+    ]
+  },
+  "Binary Search": {
+    "name": "Бинарный поиск"
+  },
+  "Binary Search / Classic": {
+    "name": "Классический",
+    "memory": "l <= r, mid +- 1"
+  },
+  "Binary Search / Classic / Search Insert Position": {
+    "memory": "Не нашли -> возвращаем l"
+  },
+  "Binary Search / Classic / Valid Perfect Square": {
+    "memory": "Сравниваем mid * mid с num"
+  },
+  "Binary Search / Classic / Search a 2D Matrix": {
+    "memory": "Виртуальный плоский массив: row = floor(i / cols), col = i % cols"
+  },
+  "Binary Search / First True Boundary": {
+    "name": "Граница первого true",
+    "memory": "l < r, сохраняем mid через r = mid",
+    "spot": "F F F T T T: найти первый T"
+  },
+  "Binary Search / First True Boundary / First Bad Version": {
+    "memory": "Плохая -> r = mid, хорошая -> l = mid + 1"
+  },
+  "Binary Search / First True Boundary / Find Minimum in Rotated Sorted Array": {
+    "memory": "a[mid] > a[r] -> l = mid + 1, иначе r = mid"
+  },
+  "Binary Search / First True Boundary / Search in Rotated Sorted Array": {
+    "memory": "Находим индекс минимума, выбираем отсортированную половину, классический поиск"
+  },
+  "Binary Search / First True Boundary / Search in Rotated Sorted Array II": {
+    "memory": "Дубликаты: a[l] == a[mid] == a[r] -> l++, r--",
+    "steps": ["Иначе находим отсортированную половину и оставляем ту сторону, где цель", "В худшем случае O(n) из-за дубликатов"]
+  },
+  "Binary Search / First True Boundary / Find Peak Element": {
+    "memory": "a[mid] < a[mid+1] -> поднимаемся вправо, иначе r = mid",
+    "steps": ["На стороне подъёма всегда есть пик", "l < r, возвращаем l"]
+  },
+  "Binary Search / On Answer": {
+    "name": "По ответу",
+    "memory": "Ищем по диапазону ответов, проверяем осуществимость"
+  },
+  "Binary Search / On Answer / Koko Eating Bananas": {
+    "memory": "Первая подходящая скорость = First Bad Version",
+    "steps": ["k в диапазоне 1..max(piles)", "hours = сумма ceil(pile / k)", "hours <= h -> r = mid, иначе l = mid + 1"]
+  },
+  "Trees": {
+    "name": "Деревья",
+    "steps": ["DFS: рекурсия (pre, in, post) или стек", "BFS: очередь", "Сбалансированное: разница высот в каждом узле <= 1"]
+  },
+  "Trees / Postorder: Return Height": {
+    "name": "Обратный обход (postorder): возвращаем высоту",
+    "memory": "Сначала спрашиваем детей, возвращаем 1 + max(L, R)"
+  },
+  "Trees / Postorder: Return Height / Maximum Depth of Binary Tree": {
+    "memory": "null -> 0, 1 + max(L, R)",
+    "steps": ["Альтернатива через BFS: depth++ на каждый уровень"]
+  },
+  "Trees / Postorder: Return Height / Invert Binary Tree": {
+    "memory": "Меняем местами левого и правого в каждом узле"
+  },
+  "Trees / Postorder: Return Height / Balanced Binary Tree": {
+    "memory": "|L - R| > 1 -> возвращаем -1 наверх"
+  },
+  "Trees / Postorder: Return Height / Diameter of Binary Tree": {
+    "memory": "Глобальный максимум L + R, возвращаем max(L, R) + 1"
+  },
+  "Trees / Postorder: Return Height / Binary Tree Maximum Path Sum": {
+    "memory": "Глобальный максимум node + L + R, возвращаем node + max(L, R)",
+    "steps": ["Отбрасываем отрицательные пути: max(0, child)", "Полный путь идёт left -> node -> right", "Родителю передаётся только одна сторона"]
+  },
+  "Trees / Two Trees Together": {
+    "name": "Два дерева одновременно",
+    "memory": "Оба null — true, один null / различие — false, рекурсия через &&"
+  },
+  "Trees / Two Trees Together / Same Tree": {
+    "memory": "Сравниваем левое с левым, правое с правым"
+  },
+  "Trees / Two Trees Together / Symmetric Tree": {
+    "memory": "Внешняя пара L.left-R.right, внутренняя L.right-R.left"
+  },
+  "Trees / Two Trees Together / Subtree of Another Tree": {
+    "memory": "sameTree в любом узле (||)"
+  },
+  "Trees / Carry State Down": {
+    "name": "Передача состояния вниз",
+    "memory": "Передаём состояние детям, проверяем в листе"
+  },
+  "Trees / Carry State Down / Path Sum": {
+    "memory": "Передаём остаток суммы, лист -> remaining === val"
+  },
+  "Trees / BFS Levels": {
+    "name": "BFS по уровням",
+    "memory": "size = queue.length, обрабатываем ровно size"
+  },
+  "Trees / BFS Levels / Binary Tree Level Order Traversal": {
+    "memory": "Фиксируем size, собираем уровень, добавляем после цикла"
+  },
+  "Trees / BST Inorder = Sorted": {
+    "name": "Центрированный обход (inorder) в BST = отсортировано",
+    "memory": "Left -> Root -> Right даёт порядок по возрастанию"
+  },
+  "Trees / BST Inorder = Sorted / Kth Smallest Element in a BST": {
+    "memory": "count++ в корне, count === k"
+  },
+  "Trees / BST Inorder = Sorted / Minimum Absolute Difference in BST": {
+    "memory": "Отслеживаем prev, минимум из val - prev"
+  },
+  "Trees / BST Inorder = Sorted / Validate Binary Search Tree": {
+    "memory": "val <= prev -> false"
+  },
+  "Trees / BST Direction": {
+    "name": "Направление в BST",
+    "memory": "Меньшие слева, большие справа"
+  },
+  "Trees / BST Direction / Lowest Common Ancestor of a BST": {
+    "memory": "Оба меньше — влево, оба больше — вправо, иначе текущий"
+  },
+  "Trees / Build From Traversals": {
+    "name": "Построение по обходам",
+    "memory": "Прямой обход (preorder) даёт корень, центрированный (inorder) — размеры"
+  },
+  "Trees / Build From Traversals / Construct Binary Tree from Preorder and Inorder": {
+    "memory": "leftSize = индекс корня в inorder, делим preorder",
+    "steps": ["root = pre[0]", "leftPre = pre[1 .. 1+leftSize]", "rightPre = pre[1+leftSize ..]"]
+  },
+  "Trees / Trie": {
+    "name": "Trie (префиксное дерево)",
+    "memory": "Один узел на символ, помечаем конец слова"
+  },
+  "Trees / Trie / Implement Trie (Prefix Tree)": {
+    "memory": "search требует isEnd, startsWith — нет"
+  },
+  "Graph": {
+    "name": "Граф",
+    "steps": [
+      "Список смежности: graph[u] = [[v, w], ...]",
+      "BFS: кратчайшее число шагов (невзвешенный граф)",
+      "Dijkstra: кратчайший путь, неотрицательные веса"
+    ]
+  },
+  "Graph / Grid Flood Fill": {
+    "name": "Заливка сетки",
+    "memory": "Посещаем клетку, помечаем, распространяемся на 4 соседей",
+    "spot": "Двумерная сетка со связными областями"
+  },
+  "Graph / Grid Flood Fill / Number of Islands": {
+    "memory": "Каждая непосещённая суша запускает DFS, count++",
+    "steps": ["Посещённую сушу «топим» в \"0\" вместо множества посещённых"]
+  },
+  "Graph / Grid Flood Fill / Rotting Oranges": {
+    "memory": "BFS из нескольких источников: все гнилые в очереди, минуты = уровни",
+    "steps": ["Сначала считаем свежие", "На каждом уровне гноим соседей, fresh--", "fresh > 0 в конце -> -1"]
+  },
+  "Graph / Topological Sort": {
+    "name": "Топологическая сортировка",
+    "memory": "Сначала вершины со степенью захода 0 (Kahn, BFS)",
+    "spot": "Пререквизиты / порядок зависимостей / цикл в ориентированном графе"
+  },
+  "Graph / Topological Sort / Course Schedule": {
+    "memory": "Обработано вершин === n -> цикла нет",
+    "steps": ["Ребро: prereq -> course", "Course Schedule II: возвращаем сам порядок"]
+  },
+  "Graph / Dijkstra": {
+    "name": "Алгоритм Дейкстры",
+    "memory": "Достаём ближайшую, релаксируем соседей",
+    "spot": "Кратчайший путь / минимальная стоимость при весах >= 0"
+  },
+  "Graph / Dijkstra / Network Delay Time": {
+    "memory": "Dijkstra из k, ответ = максимальное dist",
+    "steps": ["Любая вершина всё ещё Infinity -> -1", "В JS нет кучи: на собеседовании хватит отсортированного массива"]
+  },
+  "Heap / Top K": {
+    "name": "Куча / K лучших (Top K)",
+    "steps": ["В JS нет кучи: на собеседовании напиши небольшой MinHeap или используй отсортированный массив"]
+  },
+  "Heap / Top K / Size-K Heap": {
+    "name": "Куча размера K",
+    "memory": "Min-куча размера k хранит k наибольших",
+    "spot": "K-й по величине / топ K / k ближайших"
+  },
+  "Heap / Top K / Size-K Heap / Kth Largest Element in an Array": {
+    "memory": "Кладём, достаём при size > k, вершина — ответ",
+    "steps": ["Альтернатива: quickselect, O(n) в среднем"]
+  },
+  "Heap / Top K / Size-K Heap / Top K Frequent Elements": {
+    "memory": "Считаем, затем раскладываем по корзинам частот",
+    "steps": ["bucket[freq] = [nums]", "Идём по корзинам от больших к меньшим, пока не наберём k"]
+  },
+  "Heap / Top K / K-Way Merge": {
+    "name": "K-путевое слияние",
+    "memory": "В куче лежит голова каждого списка"
+  },
+  "Heap / Top K / K-Way Merge / Merge k Sorted Lists": {
+    "memory": "Достаём наименьший, цепляем, кладём его next",
+    "steps": ["Без кучи: сливаем списки попарно (разделяй и властвуй)"]
+  },
+  "Backtracking": {
+    "name": "Бэктрекинг"
+  },
+  "Backtracking / Choose / Explore / Undo": {
+    "name": "Выбрать / исследовать / отменить",
+    "memory": "push, рекурсия, pop"
+  },
+  "Backtracking / Choose / Explore / Undo / Subsets": {
+    "memory": "Записываем каждый путь, рекурсия с i + 1",
+    "steps": ["Всего 2^n"]
+  },
+  "Backtracking / Choose / Explore / Undo / Combination Sum": {
+    "memory": "Рекурсия с i (повторное использование разрешено), стоп при sum > target"
+  },
+  "Backtracking / Choose / Explore / Undo / Permutations": {
+    "memory": "Берём любой неиспользованный элемент, массив used[]"
+  },
+  "Dynamic Programming": {
+    "name": "Динамическое программирование",
+    "steps": ["Состояние: что означает dp[i]", "Переход: строим dp[i] из меньших ответов", "Базовый случай, затем идём по порядку"]
+  },
+  "Dynamic Programming / 1D: Previous Steps": {
+    "name": "1D: предыдущие шаги",
+    "memory": "dp[i] из dp[i-1], dp[i-2]"
+  },
+  "Dynamic Programming / 1D: Previous Steps / Climbing Stairs": {
+    "memory": "dp[i] = dp[i-1] + dp[i-2]"
+  },
+  "Dynamic Programming / 1D: Previous Steps / House Robber": {
+    "memory": "dp[i] = max(dp[i-1], dp[i-2] + nums[i])"
+  },
+  "Dynamic Programming / Unbounded Choices": {
+    "name": "Неограниченный выбор",
+    "memory": "Для каждой суммы пробуем все варианты"
+  },
+  "Dynamic Programming / Unbounded Choices / Coin Change": {
+    "memory": "dp[a] = min(dp[a - coin] + 1)",
+    "steps": ["dp[0] = 0, остальные Infinity", "Infinity в конце -> -1"]
+  },
+  "Dynamic Programming / Unbounded Choices / Word Break": {
+    "memory": "dp[i] = существует j: dp[j] && s[j..i] есть в словаре",
+    "steps": ["dp[0] = true"]
+  },
+  "Dynamic Programming / Subsequence": {
+    "name": "Подпоследовательность",
+    "memory": "Совпало -> продлеваем, иначе лучшее из пропусков"
+  },
+  "Dynamic Programming / Subsequence / Longest Increasing Subsequence": {
+    "memory": "dp[i] = 1 + max dp[j], где a[j] < a[i]",
+    "steps": ["O(n log n): массив tails + бинарный поиск"]
+  },
+  "Dynamic Programming / Subsequence / Longest Common Subsequence": {
+    "memory": "Равны: 1 + dp[i-1][j-1], иначе max(сверху, слева)"
+  }
+}

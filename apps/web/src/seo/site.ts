@@ -1,3 +1,5 @@
+import { routing } from '../i18n/routing';
+
 // Public identity of the site. SITE_URL comes from next.config.ts (env SITE_URL at build time),
 // so canonical URLs, the sitemap and Open Graph tags all follow a domain change automatically.
 const FALLBACK = 'https://front-end-grind.vercel.app/';
@@ -38,7 +40,8 @@ function trimSlashes(s: string) {
   return s.slice(start, end);
 }
 
-/** Absolute URL for a router path, e.g. "/s/react" -> "https://…/s/react/". */
-export const absoluteUrl = (path: string) => SITE_URL + normalizePath(path).slice(1);
+/** Absolute URL for a router path in a locale, e.g. "/s/react" -> "https://…/s/react/" (English) or "https://…/fr/s/react/". */
+export const absoluteUrl = (path: string, locale: string = routing.defaultLocale) =>
+  SITE_URL + (locale === routing.defaultLocale ? '' : `${locale}/`) + normalizePath(path).slice(1);
 
 export const isNoindex = (path: string) => NOINDEX_ROUTES.some((r) => normalizePath(path) === `${r}/`);

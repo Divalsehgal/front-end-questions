@@ -3,18 +3,22 @@ import { getEntry, hrefOf } from '@fe-grind/content/registry';
 import { Button, Card, inline, List, Page, PageHeader, useNow } from '@fe-grind/ui';
 import { Redirect } from '@fe-grind/ui/lib/Redirect';
 import { Check, Minus, RotateCcw, Timer, X } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useContentText } from '../../content/useContentText';
+import { Link, useRouter } from '../../i18n/navigation';
 import { endSession, startSession, useSession } from '../../state/session';
 
 function ResultIcon({ result }: Readonly<{ result?: boolean }>) {
-  if (result === true) return <Check size={16} role="img" aria-label="Correct" className="shrink-0 text-success" />;
-  if (result === false) return <X size={16} role="img" aria-label="Missed" className="shrink-0 text-error" />;
-  return <Minus size={16} role="img" aria-label="Not answered" className="shrink-0 text-text-muted" />;
+  const t = useTranslations('Summary');
+  if (result === true) return <Check size={16} role="img" aria-label={t('correct')} className="shrink-0 text-success" />;
+  if (result === false) return <X size={16} role="img" aria-label={t('missed')} className="shrink-0 text-error" />;
+  return <Minus size={16} role="img" aria-label={t('notAnswered')} className="shrink-0 text-text-muted" />;
 }
 
 export function SessionSummary() {
+  const t = useTranslations('Summary');
+  const ct = useContentText();
   const session = useSession();
   const router = useRouter();
   const now = useNow();
@@ -29,24 +33,24 @@ export function SessionSummary() {
 
   return (
     <Page width="narrow">
-      <PageHeader title={session.kind === 'mock' ? 'Round complete' : 'Review complete'} />
+      <PageHeader title={session.kind === 'mock' ? t('mockDone') : t('reviewDone')} />
       <div className="grid grid-cols-2 gap-3">
         <Card className="p-5">
           <p className="text-3xl font-semibold">
             {right} <span className="text-lg text-text-muted">/ {session.keys.length}</span>
           </p>
-          <p className="text-sm text-text-muted">correct on the first try</p>
+          <p className="text-sm text-text-muted">{t('firstTry')}</p>
         </Card>
         <Card className="p-5">
           <p className="flex items-center gap-2 text-3xl font-semibold">
-            <Timer aria-hidden className="text-brand-strong" /> {mins}m
+            <Timer aria-hidden className="text-brand-strong" /> {t('minutes', { count: mins })}
           </p>
-          <p className="text-sm text-text-muted">total time</p>
+          <p className="text-sm text-text-muted">{t('totalTime')}</p>
         </Card>
       </div>
 
       <Card className="mt-6">
-        <List label="Questions in this round">
+        <List label={t('questions')}>
           {session.keys.map((k) => {
             const e = getEntry(k);
             if (!e) return null;
@@ -54,8 +58,8 @@ export function SessionSummary() {
               <li key={k}>
                 <Link href={hrefOf(k)} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-surface-muted">
                   <ResultIcon result={session.results[k]} />
-                  <span className="min-w-0 flex-1 truncate">{inline(e.q.title)}</span>
-                  <span className="shrink-0 text-xs text-text-muted">{e.subject.title}</span>
+                  <span className="min-w-0 flex-1 truncate">{inline(ct.question(k, e.q.title))}</span>
+                  <span className="shrink-0 text-xs text-text-muted">{ct.subject(e.subject)}</span>
                 </Link>
               </li>
             );
@@ -71,7 +75,7 @@ export function SessionSummary() {
               router.push(hrefOf(missed[0]));
             }}
           >
-            <RotateCcw size={16} aria-hidden /> Retry the {missed.length} I missed
+            <RotateCcw size={16} aria-hidden /> {t('retry', { count: missed.length })}
           </Button>
         )}
         <Button
@@ -83,7 +87,7 @@ export function SessionSummary() {
             router.push(to);
           }}
         >
-          {session.kind === 'mock' ? 'New round' : 'Back to dashboard'}
+          {session.kind === 'mock' ? t('newRound') : t('back')}
         </Button>
       </div>
     </Page>

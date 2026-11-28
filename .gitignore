@@ -24,3 +24,6 @@ packages/ui/src/generated/monaco-types.json
 
 # graphify knowledge graph (local only)
 graphify-out/
+
+# Playwright MCP session output
+.playwright-mcp/

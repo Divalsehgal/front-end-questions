@@ -18,7 +18,8 @@
     "./CodeEditor/monacoSetup": "./src/CodeEditor/monacoSetup.ts",
     "./LivePreview/previewDocument": "./src/LivePreview/previewDocument.ts",
     "./test/setup": "./src/test/setup.ts",
-    "./*": "./src/*/index.ts"
+    "./*": "./src/*/index.ts",
+    "./messages/*": "./messages/*"
   },
   "scripts": {
     "generate": "node scripts/monaco-types.mjs",
@@ -37,6 +38,7 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "next": "^16.4.6"
+    "next": "^16.4.6",
+    "next-intl": "^4.14.9"
   }
 }

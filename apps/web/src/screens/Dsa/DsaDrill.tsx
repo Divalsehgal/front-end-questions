@@ -1,12 +1,14 @@
 'use client';
-import { root } from '@fe-grind/dsa/data';
+import { root, localizeTree, type Node, type TreeText } from '@fe-grind/dsa/data';
 import { Button, Card, Kbd } from '@fe-grind/ui';
-import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useState } from 'react';
 
 // depth 1 = category, depth 2 = pattern, leaves = questions
-const cards = (root.children ?? []).flatMap((cat) =>
-  (cat.children ?? []).flatMap((pattern) => (pattern.children ?? []).filter((q) => q.url).map((q) => ({ q, pattern, cat }))),
-);
+const cardsOf = (tree: Node) =>
+  (tree.children ?? []).flatMap((cat) =>
+    (cat.children ?? []).flatMap((pattern) => (pattern.children ?? []).filter((q) => q.url).map((q) => ({ q, pattern, cat }))),
+  );
 
 const shuffle = <T,>(a: T[]) => {
   const b = [...a];
@@ -18,7 +20,10 @@ const shuffle = <T,>(a: T[]) => {
 };
 
 /** Flashcards: a question, you name its pattern, then reveal. Rendered in the browser only (the deck is random). */
-export function DsaDrill() {
+export function DsaDrill({ text }: Readonly<{ text?: TreeText }>) {
+  const tree = useMemo(() => localizeTree(root, text), [text]);
+  const tx = useTranslations('Dsa');
+  const cards = cardsOf(tree);
   const [deck, setDeck] = useState(() => shuffle(cards));
   const [shown, setShown] = useState(false);
   const [score, setScore] = useState({ got: 0, missed: 0 });
@@ -51,9 +56,9 @@ export function DsaDrill() {
     <div className="mx-auto max-w-xl">
       <dl className="mb-3.5 flex gap-7">
         {[
-          ['Got it', score.got],
-          ['Missed', score.missed],
-          ['Left', deck.length],
+          [tx('gotIt'), score.got],
+          [tx('missed'), score.missed],
+          [tx('left'), deck.length],
         ].map(([label, value]) => (
           <div key={label} className="flex flex-col-reverse">
             <dt className="text-xs text-text-muted">{label}</dt>
@@ -73,22 +78,22 @@ export function DsaDrill() {
               {card.q.memory && <p className="my-1 font-mono text-sm">{card.q.memory}</p>}
             </>
           ) : (
-            <p className="text-sm text-text-muted">Name the pattern and the key idea, then reveal.</p>
+            <p className="text-sm text-text-muted">{tx('drillPrompt')}</p>
           )}
         </div>
         <div className="mt-2 flex gap-2">
           {shown ? (
             <>
               <Button variant="secondary" onClick={() => next(false)}>
-                Missed <Kbd>1</Kbd>
+                {tx('missed')} <Kbd>1</Kbd>
               </Button>
               <Button onClick={() => next(true)}>
-                Got it <Kbd>2</Kbd>
+                {tx('gotIt')} <Kbd>2</Kbd>
               </Button>
             </>
           ) : (
             <Button onClick={() => setShown(true)}>
-              Reveal <Kbd>Space</Kbd>
+              {tx('reveal')} <Kbd>Space</Kbd>
             </Button>
           )}
         </div>

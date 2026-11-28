@@ -1,22 +1,23 @@
 'use client';
 import { cn } from '@fe-grind/ui/lib';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { Link, usePathname } from '../../i18n/navigation';
 
 export const DSA_VIEWS = [
-  { href: '/dsa/', label: 'Tree' },
-  { href: '/dsa/patterns/', label: 'Patterns' },
-  { href: '/dsa/drill/', label: 'Drill' },
-  { href: '/dsa/dry-run/', label: 'Dry run' },
+  { href: '/dsa/', label: 'tree' as const },
+  { href: '/dsa/patterns/', label: 'patterns' as const },
+  { href: '/dsa/drill/', label: 'drill' as const },
+  { href: '/dsa/dry-run/', label: 'dryRun' as const },
 ];
 
 const slash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 
 /** The four DSA views as links: same place on every view, so switching never moves the page. */
 export function DsaNav() {
+  const tx = useTranslations('Dsa');
   const path = slash(usePathname());
   return (
-    <nav aria-label="DSA views" className="flex w-fit gap-0.5 rounded-lg bg-surface-muted p-1">
+    <nav aria-label={tx('views')} className="flex w-fit gap-0.5 rounded-lg bg-surface-muted p-1">
       {DSA_VIEWS.map((v) => {
         const on = path === v.href;
         return (
@@ -29,7 +30,7 @@ export function DsaNav() {
               on ? 'bg-surface text-text-main shadow-sm' : 'text-text-muted hover:text-text-main',
             )}
           >
-            {v.label}
+            {tx(v.label)}
           </Link>
         );
       })}

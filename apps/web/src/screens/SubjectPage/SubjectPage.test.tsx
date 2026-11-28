@@ -2,7 +2,7 @@ import { ALL, hrefOf, subjectHref, SUBJECTS } from '@fe-grind/content/registry';
 import { act, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { KINDS } from '../../questions/registry';
-import { subjectFaq, subjectJsonLd } from '../../seo';
+import { seoText, subjectFaq, subjectJsonLd } from '../../seo';
 import { record, resetProgress } from '../../state/progress';
 import { location, renderWithRouter } from '../../test/render';
 import { SubjectPage } from '.';
@@ -37,12 +37,12 @@ describe('SubjectPage', () => {
     expect(within(topics).getAllByRole('link')[0]).toHaveAttribute('href', `#topic-${subject.topics[0].slug}`);
     expect(document.getElementById(`topic-${subject.topics[0].slug}`)).toBeInTheDocument();
     const faq = screen.getByRole('region', { name: /FAQ/ });
-    for (const f of subjectFaq(subject)) {
+    for (const f of subjectFaq(subject, seoText('en'))) {
       expect(within(faq).getByText(f.q)).toBeInTheDocument();
       expect(within(faq).getByText(f.a)).toBeInTheDocument();
     }
     const ld = subjectJsonLd(subject).find((d) => (d as { '@type': string })['@type'] === 'FAQPage') as { mainEntity: { name: string }[] };
-    expect(ld.mainEntity.map((m) => m.name)).toEqual(subjectFaq(subject).map((f) => f.q));
+    expect(ld.mainEntity.map((m) => m.name)).toEqual(subjectFaq(subject, seoText('en')).map((f) => f.q));
   });
 
   it('continues after the solved questions', async () => {

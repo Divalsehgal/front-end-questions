@@ -11,7 +11,8 @@
     "./bank": "./src/bank.ts",
     "./manifest": "./src/manifest.ts",
     "./dates": "./src/dates.ts",
-    "./files": "./src/files.ts"
+    "./files": "./src/files.ts",
+    "./localize": "./src/localize.ts"
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",

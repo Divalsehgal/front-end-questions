@@ -2,19 +2,18 @@
 import { ALL, hrefOf } from '@fe-grind/content/registry';
 import { buttonClass, Card, inline, Page, PageHeader, SectionTitle, Stat, useNow } from '@fe-grind/ui';
 import { ArrowRight, RotateCcw, Timer } from 'lucide-react';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { ArchitectureWidget } from '../../architecture/ArchitectureWidget';
+import { useContentText } from '../../content/useContentText';
+import { Link } from '../../i18n/navigation';
 import { useProfile } from '../../state/profile';
 import { isDue, useProgress } from '../../state/progress';
 import { SubjectStrip } from './SubjectRow';
 import { weakTopics } from './weakTopics';
 
-function greeting(started: boolean, name: string) {
-  if (started) return name ? `Keep the streak going, ${name}` : 'Keep the streak going';
-  return name ? `Let's get started, ${name}` : 'Front End Grind: frontend interview practice';
-}
-
 export function Dashboard() {
+  const t = useTranslations('Dashboard');
+  const ct = useContentText();
   const progress = useProgress();
   const attempted = ALL.filter((e) => progress[e.key]);
   const solved = attempted.filter((e) => progress[e.key].status === 'correct');
@@ -24,50 +23,50 @@ export function Dashboard() {
   const nextUp = ALL.find((e) => !progress[e.key]) ?? ALL.find((e) => progress[e.key]?.status === 'wrong');
   const weak = weakTopics(progress);
   const name = useProfile().name.trim();
+  const started = attempted.length > 0;
+  let greeting = started ? t('keepGoing') : t('start');
+  if (name) greeting = started ? t('keepGoingName', { name }) : t('startName', { name });
 
   return (
     <Page>
-      <PageHeader
-        title={greeting(attempted.length > 0, name)}
-        description="Front End Grind is free frontend interview practice with no login: JavaScript, TypeScript, React, Next.js, CSS, accessibility, DSA, system design, security, testing and Node.js. Output questions are marked by the real JS engine, coding drills by test suites, and anything you miss comes back in Review."
-      />
+      <PageHeader title={greeting} description={t('description')} />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Stat value={`${solved.length} / ${ALL.length}`} label="Solved" />
-        <Stat value={attempted.length ? `${Math.round((firstTry / attempted.length) * 100)}%` : '–'} label="First-try accuracy" />
-        <Stat value={due} label="Due for review" />
+        <Stat value={`${solved.length} / ${ALL.length}`} label={t('solved')} />
+        <Stat value={attempted.length ? `${Math.round((firstTry / attempted.length) * 100)}%` : '–'} label={t('accuracy')} />
+        <Stat value={due} label={t('due')} />
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">
         {nextUp && (
           <Link href={hrefOf(nextUp.key)} className={buttonClass('primary')}>
-            {attempted.length ? 'Continue where you left off' : 'Start with the first question'} <ArrowRight size={16} aria-hidden />
+            {attempted.length ? t('continue') : t('first')} <ArrowRight size={16} aria-hidden />
           </Link>
         )}
         {due > 0 && (
           <Link href="/review" className={buttonClass('secondary')}>
-            <RotateCcw size={16} aria-hidden /> Review {due} due
+            <RotateCcw size={16} aria-hidden /> {t('review', { count: due })}
           </Link>
         )}
         <Link href="/mock" className={buttonClass('secondary')}>
-          <Timer size={16} aria-hidden /> Mock round
+          <Timer size={16} aria-hidden /> {t('mock')}
         </Link>
       </div>
 
-      <SectionTitle id="subjects">Subjects</SectionTitle>
+      <SectionTitle id="subjects">{t('subjects')}</SectionTitle>
       <SubjectStrip progress={progress} labelledBy="subjects" />
 
       {weak.length > 0 && (
         <>
-          <SectionTitle id="weak-topics">Weakest topics</SectionTitle>
+          <SectionTitle id="weak-topics">{t('weakest')}</SectionTitle>
           <Card>
             <ul className="divide-y divide-line" aria-labelledby="weak-topics">
               {weak.map((w) => (
                 <li key={`${w.subject.slug}-${w.topic.slug}`}>
                   <Link href={hrefOf(w.first)} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-surface-muted">
-                    <span className="font-medium">{inline(w.topic.title)}</span>
-                    <span className="text-text-muted">· {w.subject.title}</span>
-                    <span className="ml-auto rounded-full bg-error-soft px-2 py-0.5 text-xs font-medium text-error">{w.wrong} missed</span>
+                    <span className="font-medium">{inline(ct.topic(w.subject.slug, w.topic))}</span>
+                    <span className="text-text-muted">· {ct.subject(w.subject)}</span>
+                    <span className="ml-auto rounded-full bg-error-soft px-2 py-0.5 text-xs font-medium text-error">{t('missed', { count: w.wrong })}</span>
                   </Link>
                 </li>
               ))}
@@ -76,7 +75,7 @@ export function Dashboard() {
         </>
       )}
 
-      <SectionTitle>Under the hood</SectionTitle>
+      <SectionTitle>{t('underTheHood')}</SectionTitle>
       <ArchitectureWidget />
     </Page>
   );

@@ -2,14 +2,17 @@
 import { hrefOf } from '@fe-grind/content/registry';
 import { Button, Card, EmptyState, inline, List, Page, PageHeader, SectionTitle, StatusDot, useNow } from '@fe-grind/ui';
 import { CalendarClock, PartyPopper, RotateCcw } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useContentText } from '../../content/useContentText';
+import { Link, useRouter } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
 import { resetProgress, useProgress } from '../../state/progress';
 import { startSession } from '../../state/session';
 import { reviewSchedule } from './schedule';
 
 export function Review() {
+  const t = useTranslations('Review');
+  const ct = useContentText();
   const progress = useProgress();
   const router = useRouter();
   const now = useNow(60_000);
@@ -25,21 +28,18 @@ export function Review() {
 
   return (
     <Page width="narrow">
-      <PageHeader
-        title="Review"
-        description="Spaced repetition: a miss comes back right away; each correct answer pushes a question further out (1, 3, 7, 14, 30 days)."
-      />
+      <PageHeader title={t('title')} description={t('description')} />
 
       {due.length ? (
         <Card className="overflow-hidden">
           <div className="flex items-center gap-4 px-5 py-4">
-            <p className="font-semibold">{due.length} due now</p>
+            <p className="font-semibold">{t('dueNow', { count: due.length })}</p>
             <Button className="ml-auto" onClick={start}>
-              <RotateCcw size={16} aria-hidden /> Start review
+              <RotateCcw size={16} aria-hidden /> {t('start')}
             </Button>
           </div>
           <div className="border-t border-line">
-            <List label="Due questions">
+            <List label={t('dueList')}>
               {due.map((e) => {
                 const Icon = KIND_META[e.q.kind].icon;
                 return (
@@ -47,8 +47,8 @@ export function Review() {
                     <Link href={hrefOf(e.key)} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-surface-muted">
                       <StatusDot attempt={progress[e.key]} />
                       <Icon size={14} aria-hidden className="shrink-0 text-text-muted" />
-                      <span className="min-w-0 flex-1 truncate">{inline(e.q.title)}</span>
-                      <span className="shrink-0 text-xs text-text-muted">{e.subject.title}</span>
+                      <span className="min-w-0 flex-1 truncate">{inline(ct.question(e.key, e.q.title))}</span>
+                      <span className="shrink-0 text-xs text-text-muted">{ct.subject(e.subject)}</span>
                     </Link>
                   </li>
                 );
@@ -57,17 +57,17 @@ export function Review() {
           </div>
         </Card>
       ) : (
-        <EmptyState icon={<PartyPopper />} title="All caught up">
-          Nothing is due. Do new questions, or run a mock round.
+        <EmptyState icon={<PartyPopper />} title={t('caughtUp')}>
+          {t('caughtUpText')}
         </EmptyState>
       )}
 
-      <SectionTitle icon={<CalendarClock size={14} />}>Coming up</SectionTitle>
+      <SectionTitle icon={<CalendarClock size={14} />}>{t('comingUp')}</SectionTitle>
       <div className="grid grid-cols-3 gap-3">
         {buckets.map((b) => (
           <Card key={b.label} className="p-4">
             <p className="text-xl font-semibold">{b.n}</p>
-            <p className="text-xs text-text-muted">{b.label}</p>
+            <p className="text-xs text-text-muted">{t(b.label)}</p>
           </Card>
         ))}
       </div>
@@ -76,10 +76,10 @@ export function Review() {
         <Button
           variant="ghost"
           onClick={() => {
-            if (window.confirm('Reset ALL progress? This cannot be undone.')) resetProgress();
+            if (window.confirm(t('resetConfirm'))) resetProgress();
           }}
         >
-          Reset all progress
+          {t('reset')}
         </Button>
       </div>
     </Page>

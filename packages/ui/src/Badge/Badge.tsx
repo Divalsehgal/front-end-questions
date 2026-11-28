@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { cn, TONES, type Tone } from '../lib';
 import type { ReactNode } from 'react';
 
@@ -16,11 +17,12 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 export const DIFFICULTY_TONE: Record<Difficulty, Tone> = { easy: 'success', medium: 'warn', hard: 'error' };
 
 export function DifficultyBadge({ difficulty }: Readonly<{ difficulty?: Difficulty }>) {
+  const t = useTranslations('Common');
   if (!difficulty) return null;
   return (
     <Badge tone={DIFFICULTY_TONE[difficulty]} className="capitalize">
-      <span className="sr-only">Difficulty: </span>
-      {difficulty}
+      <span className="sr-only">{t('difficulty')}</span>
+      {t(difficulty)}
     </Badge>
   );
 }

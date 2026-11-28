@@ -1,9 +1,10 @@
 import { Callout, Card, DifficultyBadge, SplitPane, TabPanel, Tabs, type TabItem } from '@fe-grind/ui';
 import { CodeBlock, CodeEditor, Prose } from '@fe-grind/ui/code';
 import { BookOpen, FileCode2, KeyRound } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 import { resetCodeSplit, setCodeSplit, SPLIT_MAX, SPLIT_MIN, useCodeSplit } from '../../state/split';
-import { confirmReveal, SolutionDisclosure, useDraft, useFirstVerdict, type ViewProps } from '../shared';
+import { useConfirmReveal, SolutionDisclosure, useDraft, useFirstVerdict, type ViewProps } from '../shared';
 import { EditorToolbar } from './EditorToolbar';
 import { TestResults } from './TestResults';
 import { TypeResults } from './TypeResults';
@@ -12,10 +13,10 @@ import type { CodeQuestion } from '@fe-grind/content/types';
 
 type Tab = 'problem' | 'tests' | 'solution';
 
-const drillTabs = (typeOnly: boolean, withSolution: boolean): TabItem<Tab>[] => [
-  { value: 'problem', label: 'Problem', icon: <BookOpen size={14} /> },
-  { value: 'tests', label: typeOnly ? 'Type tests' : 'Tests', icon: <FileCode2 size={14} /> },
-  ...(withSolution ? [{ value: 'solution' as const, label: 'Solution', icon: <KeyRound size={14} /> }] : []),
+const drillTabs = (t: (key: 'problem' | 'tests' | 'typeTests' | 'solution') => string, typeOnly: boolean, withSolution: boolean): TabItem<Tab>[] => [
+  { value: 'problem', label: t('problem'), icon: <BookOpen size={14} /> },
+  { value: 'tests', label: typeOnly ? t('typeTests') : t('tests'), icon: <FileCode2 size={14} /> },
+  ...(withSolution ? [{ value: 'solution' as const, label: t('solution'), icon: <KeyRound size={14} /> }] : []),
 ];
 
 export function CodeView({ q, subject, onResult }: Readonly<ViewProps<CodeQuestion>>) {
@@ -26,6 +27,8 @@ export function CodeView({ q, subject, onResult }: Readonly<ViewProps<CodeQuesti
   const [revealed, setRevealed] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const verdict = useFirstVerdict(onResult);
+  const confirmReveal = useConfirmReveal();
+  const t = useTranslations('Code');
   const split = useCodeSplit();
 
   const runner = useCodeRun(
@@ -51,11 +54,11 @@ export function CodeView({ q, subject, onResult }: Readonly<ViewProps<CodeQuesti
   };
 
   const canReveal = !!q.solution && !solved && !revealed;
-  const tabs = drillTabs(runner.typeOnly, !!q.solution && (solved || revealed));
+  const tabs = drillTabs(t, runner.typeOnly, !!q.solution && (solved || revealed));
 
   return (
     <SplitPane
-      label="Resize problem and editor"
+      label={t('resize')}
       value={split}
       min={SPLIT_MIN}
       max={SPLIT_MAX}
@@ -63,12 +66,12 @@ export function CodeView({ q, subject, onResult }: Readonly<ViewProps<CodeQuesti
       onReset={resetCodeSplit}
       left={
         <div className="min-w-0 space-y-4">
-          <Tabs id={tabsId} label="Drill" value={tab} onChange={setTab} tabs={tabs} trailing={<DifficultyBadge difficulty={q.difficulty} />} />
+          <Tabs id={tabsId} label={t('drill')} value={tab} onChange={setTab} tabs={tabs} trailing={<DifficultyBadge difficulty={q.difficulty} />} />
           <TabPanel id={tabsId} value={tab} className="space-y-4">
             {tab === 'tests' && <CodeBlock code={q.tests ?? q.typeTests ?? ''} />}
             {tab === 'solution' && q.solution && (
               <>
-                <Callout tone="neutral">Compare approaches, not just output: naming, edge cases, and complexity are what interviewers listen for.</Callout>
+                <Callout tone="neutral">{t('compareTip')}</Callout>
                 <CodeBlock code={q.solution} />
               </>
             )}
@@ -94,7 +97,7 @@ export function CodeView({ q, subject, onResult }: Readonly<ViewProps<CodeQuesti
           runner={runner}
           canReveal={canReveal}
           onReveal={revealSolution}
-          onReset={() => reset('Discard your code and start from the empty starter?') && runner.clear()}
+          onReset={() => reset(t('resetConfirm')) && runner.clear()}
         />
       }
     />
@@ -121,6 +124,7 @@ function DrillEditor({
   onReveal: () => void;
   onReset: () => void;
 }>) {
+  const t = useTranslations('Code');
   return (
     <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
       <Card className="overflow-hidden">
@@ -136,7 +140,7 @@ function DrillEditor({
         />
         <CodeEditor
           path={`file:///solution-${subject}-${q.id}.ts`}
-          label={`Your solution for ${q.title}`}
+          label={t('editorLabel', { title: q.title })}
           value={code}
           onChange={onCode}
           onRun={runner.runTests}

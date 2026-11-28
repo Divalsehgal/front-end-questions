@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import type { Question } from '@fe-grind/content/types';
 
@@ -16,7 +17,8 @@ export function useFirstVerdict(onResult: (correct: boolean) => void) {
   };
 }
 
-export const REVEAL_CONFIRM = 'Reveal the reference solution? It will count as a miss and come back in Review.';
-
-/** Asks before revealing a solution; returns false if the user backs out. Already-solved questions skip the prompt. */
-export const confirmReveal = (solved: boolean) => solved || window.confirm(REVEAL_CONFIRM);
+/** Asks before revealing a solution; the returned check is false if the user backs out. Already-solved questions skip the prompt. */
+export function useConfirmReveal() {
+  const t = useTranslations('Answer');
+  return (solved: boolean) => solved || window.confirm(t('revealConfirm'));
+}

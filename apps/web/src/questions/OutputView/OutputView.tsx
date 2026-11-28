@@ -2,8 +2,9 @@ import { expectedOutput } from '@fe-grind/runtime/sandbox';
 import { Button, Callout } from '@fe-grind/ui';
 import { CodeBlock, Prose } from '@fe-grind/ui/code';
 import { Lightbulb, RotateCcw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { AnswerDisclosure, confirmReveal, useFirstVerdict, type ViewProps } from '../shared';
+import { AnswerDisclosure, useConfirmReveal, useFirstVerdict, type ViewProps } from '../shared';
 import { AnswerForm } from './AnswerForm';
 import { allLinesMatch, toLines } from './lines';
 import { OutputResult, type Result } from './OutputResult';
@@ -15,6 +16,8 @@ export function OutputView({ q, onResult }: Readonly<ViewProps<OutputQuestion>>)
   const [lineCount, setLineCount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const verdict = useFirstVerdict(onResult);
+  const confirmReveal = useConfirmReveal();
+  const t = useTranslations('Output');
   const lang = q.lang ?? 'js';
 
   const finish = async (gaveUp: boolean) => {
@@ -50,9 +53,7 @@ export function OutputView({ q, onResult }: Readonly<ViewProps<OutputQuestion>>)
                 return true;
               }}
             >
-              <p className="text-sm text-text-muted">
-                The expected output comes from actually running the snippet; opening this shows it next to the explanation.
-              </p>
+              <p className="text-sm text-text-muted">{t('disclosure')}</p>
               <Prose text={q.why} />
             </AnswerDisclosure>
           )}
@@ -60,12 +61,12 @@ export function OutputView({ q, onResult }: Readonly<ViewProps<OutputQuestion>>)
       ) : (
         <>
           <OutputResult result={result} />
-          <Callout title="Why" icon={<Lightbulb size={16} aria-hidden />}>
+          <Callout title={t('why')} icon={<Lightbulb size={16} aria-hidden />}>
             <Prose text={q.why} />
           </Callout>
           {!result.correct && (
             <Button variant="secondary" onClick={() => setResult(null)}>
-              <RotateCcw size={16} aria-hidden /> Edit my answer and re-check
+              <RotateCcw size={16} aria-hidden /> {t('edit')}
             </Button>
           )}
         </>

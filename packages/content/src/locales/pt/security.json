@@ -1,0 +1,171 @@
+{
+  "title": "Segurança web",
+  "blurb": "XSS, armazenamento de tokens, IDOR, CSRF, cabeçalhos de segurança, SSRF e limitação de taxa (rate limiting): um ataque e uma defesa por camada.",
+  "topics": {
+    "layers": "O modelo em camadas",
+    "xss-injection": "XSS e injeção",
+    "auth": "Autenticação e autorização",
+    "csrf-headers": "CSRF e cabeçalhos de segurança",
+    "server-abuse": "SSRF e abuso"
+  },
+  "questions": {
+    "sec-o1": {
+      "title": "As camadas de segurança",
+      "prompt": "Ordene as camadas pelas quais uma requisição passa, da primeira à última.",
+      "why": "Cada camada existe porque a anterior pode falhar. Escapar a entrada não impede IDOR, e a autenticação não impede CSRF, então nenhum controle isolado é suficiente.",
+      "items": [
+        "Entrada",
+        "Autenticação",
+        "Autorização",
+        "Validação da requisição (CSRF)",
+        "Controles do navegador (cabeçalhos)",
+        "Serviços de backend (SSRF)",
+        "Prevenção de abuso"
+      ]
+    },
+    "sec-f1": {
+      "title": "Segurança web em uma resposta",
+      "front": "\"Como você protege uma aplicação web?\" Responda em menos de um minuto, camada por camada.",
+      "back": "| Camada | Ataque | Defesa |\n| --- | --- | --- |\n| Entrada | XSS, injeção de SQL | Escape, consultas parametrizadas |\n| Autenticação | Roubo de token | Access token em memória, refresh token em um cookie HttpOnly |\n| Autorização | IDOR | Verificação de propriedade no servidor |\n| Confiança na requisição | CSRF | Cookies SameSite, token CSRF |\n| Navegador | Clickjacking, MIME sniffing | Cabeçalhos de segurança |\n| Servidor | SSRF, configuração incorreta | Lista de hosts permitidos (allowlist), padrões seguros |\n| Sistema | Força bruta, pacotes ruins | Limitação de taxa (rate limiting), varredura de dependências |\n\nXSS vem primeiro porque, quando um atacante executa JavaScript na sua página, ele pode agir como o usuário, e a maioria das outras proteções do lado do cliente deixa de importar."
+    },
+    "sec-q1": {
+      "title": "Qual linha é insegura?",
+      "prompt": "`comment` vem de outro usuário. Quais linhas podem executar o script de um atacante?",
+      "why": "`innerHTML` e `dangerouslySetInnerHTML` entregam a string ao parser de HTML, então um payload como `<img src=x onerror=alert(1)>` cria um elemento cujo handler é executado. **Não é textContent:** ele define um nó de texto, o markup nunca é interpretado. **Não é o JSX {comment}:** o React escapa o valor e o renderiza como texto. Se você precisa renderizar HTML de usuário ou de CMS, sanitize-o antes com DOMPurify.",
+      "options": [
+        "`el.innerHTML = comment`",
+        "`el.textContent = comment`",
+        "`<p>{comment}</p>` in React",
+        "`<div dangerouslySetInnerHTML={{ __html: comment }} />`"
+      ]
+    },
+    "sec-q2": {
+      "title": "Corrigindo injeção de SQL",
+      "prompt": "Qual é a correção certa para esta consulta?",
+      "why": "Consultas parametrizadas enviam o SQL e os valores separadamente, então o driver nunca interpreta a entrada como SQL, quaisquer que sejam os caracteres. **Não é remover aspas:** listas de bloqueio (blacklists) deixam passar codificações, contextos numéricos e outros metacaracteres. **Não é validar no frontend:** o atacante chama a API diretamente e pula essa validação. **Não é try/catch:** ele só esconde erros; a consulta injetada continua sendo executada.",
+      "options": [
+        "Use uma consulta parametrizada: `db.query('SELECT * FROM users WHERE id = ?', [id])`",
+        "Remova as aspas de `id` com `replaceAll` antes de montar a string",
+        "Valide o id no frontend antes de enviá-lo",
+        "Envolva a consulta em um try/catch"
+      ]
+    },
+    "sec-q3": {
+      "title": "Para que serve a CSP",
+      "prompt": "Você adiciona `Content-Security-Policy: script-src 'self'`. O que isso faz?",
+      "why": "`script-src 'self'` diz ao navegador para executar apenas scripts carregados da sua própria origem, então `<script>` inline, handlers `onerror=` e scripts de terceiros são bloqueados; isso limita o estrago quando uma falha de XSS escapa. **Não é escapar a entrada:** a CSP nunca toca nos seus dados. **Não é corrigir o bug:** a injeção continua lá, a CSP só impede que ela seja executada. **Não é impedir CSRF:** CSRF não precisa de nenhum script na sua página.",
+      "options": [
+        "Bloqueia scripts inline e scripts de outras origens, então um `<script>` injetado normalmente não será executado",
+        "Escapa a entrada do usuário automaticamente",
+        "Corrige o bug de XSS no seu código",
+        "Impede ataques CSRF"
+      ]
+    },
+    "sec-c1": {
+      "title": "escapeHtml",
+      "prompt": "Escreva `escapeHtml(text)` de modo que o resultado seja seguro para colocar dentro de HTML ou de um atributo entre aspas. Substitua `&` `<` `>` `\"` `'` por `&amp;` `&lt;` `&gt;` `&quot;` `&#39;`. Garanta que nada seja escapado duas vezes."
+    },
+    "sec-q4": {
+      "title": "Onde guardar tokens",
+      "prompt": "Qual configuração é a recomendada para uma single-page app?",
+      "why": "Um access token de curta duração em memória some ao recarregar e fica inútil em minutos, e um cookie de refresh `HttpOnly; Secure; SameSite` não pode ser lido pelo JavaScript, então um payload de XSS não consegue exfiltrar nenhum dos dois a longo prazo. **Não é os dois no localStorage:** qualquer script, inclusive XSS, lê o localStorage. **Não é access no localStorage e refresh em memória:** expõe um token e perde o outro ao recarregar, o pior dos dois mundos. **Não é um cookie de longa duração legível por JS:** o XSS o lê e ele vale por muito tempo.",
+      "options": [
+        "Access token de curta duração em memória, refresh token em um cookie `HttpOnly; Secure; SameSite`",
+        "Os dois tokens no localStorage",
+        "Access token no localStorage, refresh token em memória",
+        "Um único token de longa duração em um cookie comum que o JavaScript pode ler"
+      ]
+    },
+    "sec-q5": {
+      "title": "Guardar em memória impede o XSS?",
+      "prompt": "Seu access token vive apenas no estado do React. Um atacante encontra uma falha de XSS. O que ele ainda pode fazer?",
+      "why": "O armazenamento em memória só impede que o token seja persistido ou facilmente exfiltrado; um script executando na sua página ainda pode chamar a sua API como o usuário enquanto a aba estiver aberta. **Não é ler o cookie HttpOnly:** HttpOnly bloqueia qualquer acesso via JS. **Não é nada:** o XSS ainda roda com a sessão do usuário na página. **Não é usá-lo por meses:** o access token expira em minutos. Prevenir o XSS é o que importa; tempos de vida curtos limitam o estrago.",
+      "options": [
+        "Enviar requisições como o usuário de dentro da página enquanto ela estiver aberta",
+        "Ler o cookie HttpOnly de refresh",
+        "Nada, porque o token não está em um armazenamento",
+        "Continuar usando o access token roubado por meses"
+      ]
+    },
+    "sec-q6": {
+      "title": "Identifique o IDOR",
+      "prompt": "Um usuário logado chama `GET /api/orders/124`, mas o pedido 124 pertence a outra pessoa. Qual handler é seguro?",
+      "why": "Só o primeiro handler compara o dono do registro com `req.user.id`, a identidade vinda da sessão ou do token verificado, que o atacante não consegue forjar. **Não é devolver o pedido porque a UI esconde os outros:** qualquer um chama a API diretamente com qualquer id. **Não é comparar com req.body.userId:** o atacante controla o body e pode colocar o id da vítima nele. **Não é esconder o id nem usar POST:** obscuridade e método HTTP não são controle de acesso.",
+      "options": [
+        "`const order = await db.getOrder(req.params.id); if (order.userId !== req.user.id) return res.status(403).end();`",
+        "`const order = await db.getOrder(req.params.id); res.json(order);` (a UI só mostra os seus próprios pedidos)",
+        "`if (req.body.userId !== order.userId) return res.status(403).end();`",
+        "Esconder o id do pedido na URL e usar um POST no lugar"
+      ]
+    },
+    "sec-f2": {
+      "title": "Autenticação vs autorização",
+      "front": "Qual é a diferença entre autenticação e autorização, e qual delas o IDOR quebra?",
+      "back": "- **Autenticação**: quem é você? (login, tokens, sessões)\n- **Autorização**: o que você tem permissão para fazer? (verificações de propriedade e de papel)\n\nIDOR é um bug de **autorização**. O usuário está logado corretamente, mas o servidor confia em um id da requisição (`/user/124`) sem verificar se ele pertence a quem pediu. A correção vai em todo endpoint da API, não na UI."
+    },
+    "sec-q7": {
+      "title": "Quem está exposto a CSRF?",
+      "prompt": "Quais apps ficam abertos a CSRF se não tiverem nenhuma outra proteção?",
+      "why": "CSRF funciona porque o navegador anexa cookies automaticamente, até em requisições iniciadas por evil.com, então qualquer autenticação baseada em cookie fica exposta, seja o cookie um id de sessão ou um JWT. **Não é o header Bearer vindo da memória:** o navegador nunca adiciona um header Authorization por conta própria, então uma requisição cross-site forjada chega sem autenticação. **Não é qualquer app com CORS:** o CORS controla a leitura de respostas; ele nem causa nem previne CSRF.",
+      "options": [
+        "Id de sessão em um cookie",
+        "JWT armazenado em um cookie",
+        "JWT enviado em um header `Authorization: Bearer` a partir da memória",
+        "Qualquer app com CORS habilitado"
+      ]
+    },
+    "sec-q8": {
+      "title": "CORS não é proteção contra CSRF",
+      "prompt": "\"Configuramos uma política de CORS estrita, então estamos protegidos contra CSRF.\" Por que isso está errado?",
+      "why": "O CORS decide se um script de outra origem pode LER a resposta; um ataque CSRF só precisa que a requisição seja ENVIADA com o cookie, e posts de formulário ou GETs de `<img>` saem sem nenhuma checagem de CORS. **Não é só Chrome:** todo navegador moderno aplica o CORS. **Não é só GET:** o CORS vale para todos os métodos, ele só não impede que requisições simples sejam enviadas. **Não é 'está certo':** a mudança de estado acontece mesmo que evil.com não consiga ler a resposta. Use cookies SameSite mais um token CSRF.",
+      "options": [
+        "O CORS controla quem pode LER a resposta; um ataque CSRF só precisa que a requisição seja ENVIADA",
+        "O CORS só funciona no Chrome",
+        "O CORS só se aplica a requisições GET",
+        "Não está errado: um CORS estrito bloqueia CSRF"
+      ]
+    },
+    "sec-q9": {
+      "title": "Associe o cabeçalho",
+      "prompt": "Qual cabeçalho impede que outro site carregue a sua página em um iframe (clickjacking)?",
+      "why": "`frame-ancestors 'none'` (ou o legado `X-Frame-Options: DENY`) diz ao navegador para não renderizar a sua página dentro de nenhum frame, que é o que o clickjacking precisa. **Não é nosniff:** impede a adivinhação do tipo MIME. **Não é HSTS:** força HTTPS nas próximas visitas. **Não é Referrer-Policy:** controla quanto da URL vaza para outros sites. Cabeçalhos desligam padrões inseguros do navegador; eles não corrigem bugs.",
+      "options": [
+        "`Content-Security-Policy: frame-ancestors 'none'` (ou o mais antigo `X-Frame-Options: DENY`)",
+        "`X-Content-Type-Options: nosniff`",
+        "`Strict-Transport-Security: max-age=31536000`",
+        "`Referrer-Policy: strict-origin-when-cross-origin`"
+      ]
+    },
+    "sec-f3": {
+      "title": "O pacote de cabeçalhos",
+      "front": "Cite os cinco cabeçalhos de segurança que você adicionaria a toda resposta e o que cada um faz.",
+      "back": "- **Content-Security-Policy**: quais scripts, estilos e frames podem ser carregados (`frame-ancestors 'none'` também impede o clickjacking)\n- **X-Content-Type-Options: nosniff**: o navegador confia no Content-Type declarado em vez de adivinhar\n- **Strict-Transport-Security**: sempre usar HTTPS neste site (e nos subdomínios), sem downgrade\n- **Referrer-Policy: strict-origin-when-cross-origin**: envia apenas a origem para outros sites, não a URL completa\n- **Permissions-Policy: camera=(), microphone=(), geolocation=()**: desliga as APIs de dispositivo que você não usa"
+    },
+    "sec-q10": {
+      "title": "Por que o SSRF é perigoso",
+      "prompt": "Seu servidor executa `await fetch(req.body.url)` para gerar prévias de links. Por que isso é perigoso?",
+      "why": "Com SSRF, seu servidor vira o proxy do atacante dentro da sua rede: ele alcança serviços internos e o endpoint de metadados da nuvem (`169.254.169.254`), que pode entregar credenciais. **Não é páginas mais lentas:** é uma questão de desempenho, não uma vulnerabilidade. **Não são os cookies dos usuários:** um fetch no servidor não carrega os cookies dos navegadores. **Não é só Windows:** independe do SO. Corrija com uma lista de hosts permitidos (allowlist) e bloqueando faixas privadas e localhost (depois da resolução de DNS).",
+      "options": [
+        "O servidor consegue alcançar serviços internos (bancos de dados, metadados de nuvem em `169.254.169.254`) que o atacante não alcança diretamente",
+        "Faz a página carregar mais devagar",
+        "O atacante consegue ler os cookies dos seus usuários",
+        "Só importa se o servidor rodar em Windows"
+      ]
+    },
+    "sec-c2": {
+      "title": "isSafeUrl (allowlist contra SSRF)",
+      "prompt": "Escreva `isSafeUrl(input)` para um servidor que busca URLs enviadas por usuários. Retorne true somente para URLs `https:` válidas cujo host seja exatamente um dos `ALLOWED_HOSTS`. Imitações como `api.stripe.com.evil.com` devem falhar. Dica: faça o parse com `new URL()` em vez de checar a string."
+    },
+    "sec-q11": {
+      "title": "Onde aplicar limitação de taxa",
+      "prompt": "Você tem um limite geral de 100 requisições a cada 15 minutos. Quais endpoints precisam de um limite mais estrito?",
+      "why": "Login, redefinição de senha e renovação de token verificam segredos, então são alvos de força bruta e de credential stuffing e merecem limites bem mais apertados (responda `429 Too Many Requests` e registre as falhas). **Não é a lista pública do blog:** são dados públicos somente de leitura, sem segredo para adivinhar; o limite geral basta.",
+      "options": ["Login", "Redefinição de senha", "Renovação de token", "Buscar a lista pública do blog"]
+    },
+    "sec-f4": {
+      "title": "A cadeia do XSS",
+      "front": "Por que se diz que o XSS é a vulnerabilidade de navegador mais importante de prevenir?",
+      "back": "Quando um atacante executa JavaScript na sua origem, ele:\n\n1. age como o usuário (chama a sua API com a sessão dele)\n2. passa por verificações do lado do cliente (botões escondidos, checagens de papel no frontend)\n3. lê qualquer coisa que a página consiga ler (DOM, localStorage, tokens em memória)\n\nCookies HttpOnly e tokens de curta duração apenas **limitam** o estrago. Eles não o impedem. Por isso você previne o XSS primeiro e usa a CSP como camada de reserva."
+    }
+  }
+}

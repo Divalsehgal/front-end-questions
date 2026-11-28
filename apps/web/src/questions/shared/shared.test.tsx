@@ -1,8 +1,9 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import en from '../../../messages/en.json';
 import { loadDraft } from '../../state/progress';
-import { AnswerDisclosure, confirmReveal, DISCLOSURE_LABEL, isTyping, REVEAL_CONFIRM, shuffle, useDraft, useFirstVerdict, useShortcuts } from '.';
+import { AnswerDisclosure, isTyping, shuffle, useConfirmReveal, useDraft, useFirstVerdict, useShortcuts } from '.';
 
 describe('useFirstVerdict', () => {
   it('reports only the first verdict, across re-renders', () => {
@@ -17,13 +18,14 @@ describe('useFirstVerdict', () => {
   });
 });
 
-describe('confirmReveal', () => {
+describe('useConfirmReveal', () => {
   it('skips the prompt once solved, otherwise asks', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const confirmReveal = renderHook(() => useConfirmReveal()).result.current;
     expect(confirmReveal(true)).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
     expect(confirmReveal(false)).toBe(false);
-    expect(confirm).toHaveBeenCalledWith(REVEAL_CONFIRM);
+    expect(confirm).toHaveBeenCalledWith(en.Answer.revealConfirm);
   });
 });
 
@@ -137,13 +139,13 @@ describe('AnswerDisclosure', () => {
         <p>The answer</p>
       </AnswerDisclosure>,
     );
-    const details = screen.getByText(DISCLOSURE_LABEL).closest('details')!;
+    const details = screen.getByText(en.Answer.show).closest('details')!;
     expect(details.open).toBe(false);
     expect(details).toHaveTextContent('The answer');
-    await userEvent.click(screen.getByText(DISCLOSURE_LABEL));
+    await userEvent.click(screen.getByText(en.Answer.show));
     await waitFor(() => expect(onOpen).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(details.open).toBe(false));
-    await userEvent.click(screen.getByText(DISCLOSURE_LABEL));
+    await userEvent.click(screen.getByText(en.Answer.show));
     await waitFor(() => expect(onOpen).toHaveBeenCalledTimes(2));
     expect(details.open).toBe(true);
   });

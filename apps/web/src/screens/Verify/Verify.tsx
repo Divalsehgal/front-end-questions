@@ -5,8 +5,8 @@ import { fullEntry, loadAllSubjects } from '@fe-grind/content/loader';
 import { ALL, hrefOf, SUBJECTS, type Entry, type FullEntry } from '@fe-grind/content/registry';
 import { Button, Card, Chips, List, Page, PageHeader } from '@fe-grind/ui';
 import { Check, Loader2, Play, X } from 'lucide-react';
-import Link from 'next/link';
 import { useState } from 'react';
+import { Link } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
 import { verify, type CheckResult } from './checks';
 

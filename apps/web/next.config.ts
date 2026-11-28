@@ -1,4 +1,8 @@
+import createNextIntlPlugin from 'next-intl/plugin';
 import type { NextConfig } from 'next';
+
+// Finds src/i18n/request.ts, which loads each locale's messages.
+const withNextIntl = createNextIntlPlugin();
 
 // The one place the public URL lives. Override at build time (SITE_URL=https://example.com/ npm run build);
 // the base path is derived from its pathname, so moving to a custom domain is a one-line change.
@@ -9,7 +13,7 @@ const basePath = siteUrl.pathname.replace(/\/$/, '');
 
 // Content regeneration while you edit is the content package's own `dev` task (turbo runs both).
 export default function config(): NextConfig {
-  return {
+  return withNextIntl({
     basePath,
     // Every page lives at <path>/ as it always has, so old links never redirect.
     trailingSlash: true,
@@ -25,5 +29,5 @@ export default function config(): NextConfig {
     reactCompiler: true,
     reactStrictMode: true,
     poweredByHeader: false,
-  };
+  });
 }

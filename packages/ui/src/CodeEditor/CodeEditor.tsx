@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Suspense, useEffect, useRef } from 'react';
 import { lazyComponent, useHydrated } from '../lib';
 import { useTheme } from '../theme/theme';
@@ -16,7 +17,7 @@ export function CodeEditor({
   onRun,
   onMonaco,
   readOnly,
-  label = 'Code editor',
+  label,
   className = 'h-[70vh] min-h-96',
 }: Readonly<{
   /** Determines the language: .ts / .tsx / .html */
@@ -31,6 +32,7 @@ export function CodeEditor({
   label?: string;
   className?: string;
 }>) {
+  const t = useTranslations('Common');
   const theme = useTheme();
   // Monaco loads from a CDN in the browser only; prerendered pages show the loading state until hydrated.
   const hydrated = useHydrated();
@@ -46,7 +48,7 @@ export function CodeEditor({
   const language = path.endsWith('.html') ? 'html' : 'typescript';
   const loading = (
     <output className="flex items-center gap-2 text-sm text-text-muted">
-      <Loader2 aria-hidden className="animate-spin" /> Loading editor…
+      <Loader2 aria-hidden className="animate-spin" /> {t('loadingEditor')}
     </output>
   );
   if (!hydrated) return <div className={className}>{loading}</div>;
@@ -64,7 +66,7 @@ export function CodeEditor({
           loading={loading}
           options={{
             readOnly,
-            ariaLabel: label,
+            ariaLabel: label ?? t('codeEditor'),
             fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
             fontSize: 14,
             minimap: { enabled: false },

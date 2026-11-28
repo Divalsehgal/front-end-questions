@@ -1,0 +1,113 @@
+{
+  "title": "Pruebas",
+  "blurb": "La pirámide de pruebas, los principios FIRST, buenos hábitos con React Testing Library, simulación (mocking) y tests E2E fiables con Playwright.",
+  "topics": {
+    "strategy": "Estrategia y principios",
+    "rtl": "React Testing Library",
+    "e2e": "End-to-end con Playwright"
+  },
+  "questions": {
+    "ts-o1": {
+      "title": "La pirámide de pruebas",
+      "prompt": "Ordena las capas de la pirámide de testing desde la BASE (más tests) hasta la CIMA (menos tests).",
+      "why": "Las capas inferiores son rápidas, baratas y precisas; las superiores son lentas y propensas a la inestabilidad, pero las más cercanas a la realidad. Muchos equipos usan en su lugar el «trofeo de pruebas (testing trophy)», que da más peso a los tests de integración, porque ahí es donde viven los bugs del frontend.",
+      "items": [
+        "Tests unitarios: lógica pura y componentes aislados",
+        "Tests de integración: componentes y servicios trabajando juntos",
+        "Tests end-to-end: recorridos críticos del usuario en un navegador real"
+      ]
+    },
+    "ts-q1": {
+      "title": "Principios FIRST de los tests unitarios",
+      "prompt": "En los principios FIRST, ¿qué significa la I y qué descarta?",
+      "why": "FIRST es Fast · Isolated · Repeatable · Self-validating · Timely; Isolated significa que ningún test depende de otro ni de estado mutable compartido, así que el orden y el paralelismo dan igual. **No Integrated:** llamar a APIs reales vuelve los tests lentos y no repetibles. **No Immutable:** los tests modifican el DOM constantemente, simplemente limpian después. **No Incremental tras publicar:** eso contradice Timely (se escriben junto al código).",
+      "options": [
+        "Isolated: los tests no dependen unos de otros ni de estado mutable compartido, así que pueden ejecutarse en cualquier orden o en paralelo",
+        "Integrated: cada test debería llamar a la API real",
+        "Immutable: los tests no pueden modificar el DOM",
+        "Incremental: escribir los tests después de publicar la funcionalidad"
+      ]
+    },
+    "ts-q2": {
+      "title": "shallow vs mount",
+      "prompt": "¿Por qué el ecosistema ha dejado atrás el renderizado `shallow()` de Enzyme?",
+      "why": "`shallow()` sustituye los componentes hijos por stubs, así que los tests verifican los internos del componente: se rompen con refactors inofensivos y aun así no detectan bugs en cómo se integran las partes. Testing Library renderiza el árbol completo en jsdom y prueba lo que ve el usuario. **No es demasiado lento:** shallow es en realidad más rápido. **No son los componentes de clase:** los renderiza sin problema. **No necesita un navegador real:** Enzyme se ejecuta en jsdom.",
+      "options": [
+        "El renderizado shallow prueba detalles de implementación (los componentes hijos son stubs), así que los tests se rompen con los refactors y aun así no detectan bugs reales de integración",
+        "Es demasiado lento",
+        "No puede renderizar componentes de clase",
+        "Requiere un navegador real"
+      ]
+    },
+    "ts-q3": {
+      "title": "Qué mockear",
+      "prompt": "En un test de integración de un formulario de checkout, ¿qué deberías mockear?",
+      "why": "Mockea los bordes que no controlas, aquí la red (los handlers de MSW interceptan `fetch`), y deja reales tus propios componentes y hooks para que el test ejercite cómo se integran. **No todos los componentes hijos:** entonces ya no es un test de integración. **No los hooks de estado de React:** mockear los internos de React no prueba nada real. **No la API de producción:** es lenta, inestable y podría crear pedidos reales.",
+      "options": [
+        "La frontera de red (p. ej., handlers de MSW), no tus propios componentes ni hooks",
+        "Todos los componentes hijos",
+        "Los hooks de estado de React",
+        "Nada; llamar siempre a la API de producción"
+      ]
+    },
+    "ts-f1": {
+      "title": "Tests mantenibles",
+      "front": "¿Qué hábitos mantienen mantenible una suite de tests?",
+      "back": "- Nombres de test descriptivos que se lean como requisitos; agrupa con `describe`.\n- Estructura **Preparar, actuar, verificar (Arrange, Act, Assert)**, un comportamiento por test.\n- Sin lógica compleja (bucles, condicionales) dentro de los tests.\n- Consulta como un usuario (rol, etiqueta, texto); usa `data-testid` solo como último recurso.\n- Controla el tiempo y la aleatoriedad (temporizadores simulados (fake timers), datos con semilla).\n- Elimina o arregla enseguida los tests inestables: una suite en la que nadie confía es peor que no tener ninguna."
+    },
+    "rtl-o1": {
+      "title": "Prioridad de las queries",
+      "prompt": "Ordena las consultas (queries) de Testing Library de la MÁS a la MENOS recomendada.",
+      "why": "Las queries por rol coinciden con cómo ve la página la tecnología de asistencia, así que sirven también como comprobación de accesibilidad. Las etiquetas van después para los campos de formulario, luego el texto visible. Los test ids son invisibles para los usuarios, por eso son el último recurso.",
+      "items": ["`getByRole` (con `name`)", "`getByLabelText`", "`getByText`", "`getByTestId`"]
+    },
+    "rtl-q1": {
+      "title": "getBy vs queryBy vs findBy",
+      "prompt": "Necesitas comprobar que un mensaje de error NO se muestra. ¿Qué query usas?",
+      "why": "`queryBy*` devuelve `null` cuando nada coincide, así que `expect(queryByText(...)).toBeNull()` (o `.not.toBeInTheDocument()`) comprueba la ausencia de forma limpia. **No getByText dentro de try/catch:** getBy lanza un error cuando no encuentra nada; capturarlo oculta errores reales y se lee mal. **No findByText:** espera y se rechaza cuando no existe, es lenta y está pensada para cosas que aparecen. **No getAllByText:** también lanza un error cuando hay cero coincidencias.",
+      "options": ["`queryByText(...)` y esperar que sea null", "`getByText(...)` dentro de un try/catch", "`findByText(...)`", "`getAllByText(...)`"]
+    },
+    "rtl-q2": {
+      "title": "user-event vs fireEvent",
+      "prompt": "¿Por qué es mejor `userEvent.type(input, 'hello')` que `fireEvent.change(input, { target: { value: 'hello' } })`?",
+      "why": "`userEvent` reproduce la secuencia real del navegador por cada carácter (focus, keydown, keypress, input, keyup) y respeta `maxlength`, `disabled` y pointer-events, así que detecta bugs que un único evento sintético se salta. **No es que fireEvent esté obsoleto:** sigue existiendo, solo que despacha un único evento. **No es que userEvent sea síncrono:** la v14 es asíncrona, haces `await user.type(...)` desde `userEvent.setup()`. **No es que fireEvent se salte los handlers de React:** el listener raíz de React sí lo recibe.",
+      "options": [
+        "userEvent simula interacciones reales (focus, keydown, input, keyup por cada carácter), y detecta bugs que fireEvent se salta",
+        "fireEvent está obsoleto",
+        "userEvent se ejecuta de forma síncrona",
+        "fireEvent no dispara los handlers de React"
+      ]
+    },
+    "rtl-f1": {
+      "title": "Testear UI asíncrona",
+      "front": "¿Cómo pruebas un componente que obtiene datos y luego los muestra?",
+      "back": "1. Mockea la red en la frontera (un handler de MSW que devuelva el fixture).\n2. `render(<Users />)` y comprueba el estado de carga.\n3. `expect(await screen.findByText(/ann/i)).toBeInTheDocument()`: findBy reintenta hasta que aparece. (Un `<li>` no obtiene nombre accesible a partir de su texto, así que `findByRole('listitem', { name })` no coincidiría.)\n4. Comprueba que el estado de carga ha desaparecido (`queryBy` → null).\n5. Prueba el camino de error sobrescribiendo el handler para que devuelva un 500.\n\nEvita esperas arbitrarias con `setTimeout`; los avisos de «not wrapped in act()» suelen indicar que se produjo una actualización después de que el test dejara de esperar."
+    },
+    "mock-fn": {
+      "title": "Construye jest.fn()",
+      "prompt": "Reimplementa el núcleo de `jest.fn()`: registrar llamadas y resultados (incluidos los errores lanzados), además de `mockImplementation`, `mockReturnValue(Once)`, `mockResolvedValue`, `mockClear` y `mockReset`, todo encadenable."
+    },
+    "e2e-q1": {
+      "title": "Qué cubrir en E2E",
+      "prompt": "Para un flujo crítico como el checkout, ¿qué escenarios pertenecen a los tests E2E?",
+      "why": "Los E2E deben cubrir el recorrido crítico y sus modos de fallo importantes: el camino feliz, los errores de validación y los fallos de red simulados de forma determinista con `page.route()`. **No todas las combinaciones de breakpoints de CSS:** la cobertura combinatoria es lenta y pertenece a tests unitarios, de componente o visuales, que son más baratos.",
+      "options": ["El camino feliz", "Errores de validación", "Fallos de red (simulados interceptando rutas)", "Todas las combinaciones de breakpoints de CSS"]
+    },
+    "e2e-q2": {
+      "title": "Evitar la inestabilidad",
+      "prompt": "¿Qué práctica hace que los tests de Playwright sean MENOS inestables?",
+      "why": "Las aserciones web-first (`await expect(locator).toBeEnabled()`) reintentan hasta que se cumple la condición, así que esperan exactamente lo necesario. **No waitForTimeout(3000):** las pausas fijas son lentas cuando la app es rápida y siguen siendo inestables cuando es lenta. **No los nombres de clase generados:** cambian en cada build. **No un estado de login compartido y mutable:** los tests quedan acoplados a los efectos secundarios de los demás; usa `storageState` por test y datos aislados.",
+      "options": [
+        "Aserciones web-first como `await expect(page.getByRole('button', { name: 'Pay' })).toBeEnabled()`, que esperan automáticamente",
+        "`await page.waitForTimeout(3000)` antes de cada paso",
+        "Seleccionar elementos por nombres de clase CSS generados",
+        "Compartir un único estado de navegador con sesión iniciada que todos los tests modifican"
+      ]
+    },
+    "e2e-f1": {
+      "title": "Anatomía de un test de Playwright",
+      "front": "Escribe un test mínimo de Playwright para iniciar sesión, siguiendo Arrange-Act-Assert.",
+      "back": "```\nimport { test, expect } from '@playwright/test';\n\ntest('user can log in', async ({ page }) => {\n  // Arrange\n  await page.goto('/login');\n  // Act\n  await page.getByLabel('Email').fill('ann@example.test');\n  await page.getByLabel('Password').fill(process.env.E2E_PASSWORD!);\n  await page.getByRole('button', { name: 'Log in' }).click();\n  // Assert\n  await expect(page).toHaveURL(/dashboard/);\n  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();\n});\n```\n\nInicia sesión una sola vez en un proyecto de setup y reutiliza `storageState` para mantener las suites rápidas."
+    }
+  }
+}

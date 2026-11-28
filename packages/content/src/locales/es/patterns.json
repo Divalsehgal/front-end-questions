@@ -1,0 +1,149 @@
+{
+  "title": "Patrones de diseño y principios",
+  "blurb": "Patrones GoF a la manera de JavaScript (creacionales, estructurales, de comportamiento), SOLID, DRY/KISS/YAGNI y un ejercicio de diseño de bajo nivel.",
+  "topics": {
+    "creational": "Patrones creacionales",
+    "structural-behavioral": "Patrones estructurales y de comportamiento",
+    "principles": "SOLID, DRY, KISS y YAGNI",
+    "lld": "Diseño de bajo nivel"
+  },
+  "questions": {
+    "pt-o1": {
+      "title": "Un singleton congelado",
+      "why": "Un constructor que DEVUELVE un objeto hace que `new` entregue ese objeto, así que el segundo `new` devuelve la instancia en caché. Como está congelada, añadir una propiedad lanza TypeError en modo estricto (en modo no estricto (sloppy) se ignoraría en silencio)."
+    },
+    "pt-o2": {
+      "title": "Patrón Prototype con Object.create",
+      "why": "Object.create enlaza bug a enemy como su prototipo: los métodos y valores por defecto se comparten, no se copian. `bug.hp -= 30` LEE 100 del prototipo y luego ESCRIBE una propiedad propia con 70; el prototipo conserva 100. Prefiere Object.create antes que setPrototypeOf, que desoptimiza los objetos en tiempo de ejecución."
+    },
+    "pt-q1": {
+      "title": "Factory vs Abstract Factory",
+      "prompt": "`vehicleFactory.createFactory('air').createVehicle('helicopter')`. ¿Qué patrón devuelve una familia completa de creadores relacionados?",
+      "why": "`createFactory('air')` devuelve otra factory, y esa factory crea una familia coherente (vehículos aéreos): una factory de factories es Abstract Factory. **No Factory Method:** un creador elige una clase concreta, no devuelve creadores. **No Builder:** construye un objeto complejo paso a paso. **No Prototype:** crea objetos clonando una instancia existente.",
+      "options": ["Abstract Factory (Fábrica abstracta)", "Factory Method (Método fábrica)", "Builder (Constructor)", "Prototype (Prototipo)"]
+    },
+    "pt-q2": {
+      "title": "Cuándo ayuda un Builder",
+      "prompt": "¿Qué situación pide el patrón Builder?",
+      "why": "Builder sustituye los constructores telescópicos (`new Query(a, b, undefined, undefined, c)`) por pasos encadenados legibles y un `build()` final que puede validar; piensa en los query builders de Knex/Prisma y en los builders de datos de prueba. **No exactamente una instancia:** eso es Singleton. **No interfaces incompatibles:** eso es Adapter. **No reaccionar a cambios:** eso es Observer.",
+      "options": [
+        "Un objeto con muchas partes opcionales, ensamblado paso a paso y validado al final (queries, peticiones HTTP, fixtures de test)",
+        "Necesitas exactamente una instancia en toda la app",
+        "Dos interfaces incompatibles deben trabajar juntas",
+        "Varios objetos deben reaccionar cuando uno cambia"
+      ]
+    },
+    "pt-f1": {
+      "title": "Singletons en JavaScript",
+      "front": "¿Cómo se hace un singleton en JS moderno y qué problemas tienen los singletons?",
+      "back": "Lo más simple: **un módulo ES que exporta una instancia**. Los módulos se evalúan una sola vez y se cachean, así que todos los que lo importan reciben el mismo objeto (`export const store = createStore()`). Una clase con un `getInstance()` estático añade creación perezosa.\n\nInconvenientes: estado global oculto, acoplamiento fuerte y tests que dependen del orden (el estado se filtra entre tests). Prefiere pasar las dependencias (inyección de dependencias) y reserva los singletons para servicios realmente globales a la app (un logger, una config, un cliente de API)."
+    },
+    "singleton": {
+      "title": "Singleton con getInstance",
+      "prompt": "Construye `Config.getInstance()` que siempre devuelva la misma instancia, bloquea `new Config()` desde fuera, guarda ajustes con get/set y añade `resetForTests()`. Después explica por qué lo necesitaste."
+    },
+    "query-builder": {
+      "title": "Constructor de consultas fluido (query builder)",
+      "prompt": "Patrón Builder: `new QueryBuilder('users').select(...).where(...).orderBy(...).limit(...).build()` produce la cadena SQL. Cada paso devuelve `this`, y `limit` valida su entrada."
+    },
+    "pt-o3": {
+      "title": "Un proxy que registra",
+      "why": "Solo se interceptan las lecturas. La escritura pasa directa al objetivo (no hay trap set), así que user.name también cambia. Leer userProxy.name registra \"get name\" primero, mientras console.log aún está evaluando sus argumentos."
+    },
+    "pt-o4": {
+      "title": "Observer: orden de las notificaciones",
+      "why": "Los suscriptores se ejecutan en el orden de suscripción. La función de cancelar suscripción se cierra sobre su propio listener. Copiar el array antes de iterar protege frente a listeners que se dan de baja durante una notificación."
+    },
+    "pt-q3": {
+      "title": "Nombra el patrón",
+      "prompt": "Los componentes de orden superior de React como `connect()(Component)` o `memo(Component)` son un ejemplo de ¿qué patrón?",
+      "why": "Un decorator envuelve algo para añadir comportamiento manteniendo la misma interfaz, y un HOC recibe un componente y devuelve un componente. **No Adapter:** un adapter cambia la interfaz para encajar con otra. **No Facade:** una facade oculta todo un subsistema tras una API más simple. **No Proxy:** un proxy controla el acceso al mismo objeto (carga perezosa, caché, validación) en lugar de apilar funcionalidades. Los middleware y `withLogging(fn)` también son decorators.",
+      "options": ["Decorator (Decorador)", "Adapter (Adaptador)", "Facade (Fachada)", "Proxy (Apoderado)"]
+    },
+    "pt-q4": {
+      "title": "Adapter vs Facade vs Proxy",
+      "prompt": "Empareja: \"hacer que la forma de la respuesta de una API antigua encaje con nuestros tipos\" · \"un único `startCar()` que llama a las comprobaciones de combustible, batería y motor\" · \"interceptar el acceso a propiedades para validar o cachear\".",
+      "why": "Remodelar una API antigua para que encaje con nuestros tipos convierte una interfaz (Adapter); un único `startCar()` sobre combustible, batería y motor simplifica un subsistema (Facade); interceptar el acceso a propiedades controla el acceso a un objeto (Proxy). **No Facade · Adapter · Proxy:** los dos primeros están intercambiados. **No Proxy · Facade · Adapter:** remodelar datos no es control de acceso, e interceptar no es convertir. **No Adapter · Proxy · Facade:** un único punto de entrada sobre muchas llamadas no es un objeto sustituto.",
+      "options": ["Adaptador · Fachada · Proxy", "Fachada · Adaptador · Proxy", "Proxy · Fachada · Adaptador", "Adaptador · Proxy · Fachada"]
+    },
+    "pt-q5": {
+      "title": "Observer en la práctica",
+      "prompt": "¿Cuáles de estos son el patrón Observer?",
+      "why": "Observer significa que un sujeto mantiene una lista de listeners y los notifica cuando cambia: `addEventListener` del DOM, `store.subscribe` de Redux, los Observables de RxJS e `IntersectionObserver` hacen exactamente eso. **No Array.prototype.map:** transforma un array una vez, de forma síncrona; nadie se suscribe ni recibe notificaciones. Acuérdate de cancelar la suscripción para evitar fugas.",
+      "options": ["`addEventListener`", "El `subscribe` de un store de Redux", "Observables de RxJS / `IntersectionObserver`", "`Array.prototype.map`"]
+    },
+    "pt-f2": {
+      "title": "Patrón Iterator",
+      "front": "¿Qué es el patrón Iterator y cómo lo incorpora JavaScript?",
+      "back": "Ofrece una forma uniforme de recorrer una colección sin exponer cómo está almacenada. JS lo integra mediante el **protocolo de iterador**: `[Symbol.iterator]()` que devuelve `{ next() → { value, done } }`. Los generadores lo implementan por ti.\n\nGracias a él, `for...of`, spread, la desestructuración y `Array.from` funcionan igual con arrays, Maps, Sets, strings, NodeLists y tus propios árboles o rangos."
+    },
+    "decorators-adapter": {
+      "title": "Decorator, adapter y facade",
+      "prompt": "Implementa `withLogging` y `withRetry` (decorators), `toMillionsAdapter` (adapter) y `startCar` (facade que se detiene en el primer paso que falla)."
+    },
+    "pr-q1": {
+      "title": "¿Qué principio SOLID?",
+      "prompt": "Un `<UserCard>` obtiene el usuario, formatea fechas, registra analíticas y renderiza la tarjeta. ¿Qué principio viola más?",
+      "why": "El componente tiene cuatro motivos para cambiar (obtención de datos, formato de fechas, analíticas, markup), que es la definición de violar el principio de responsabilidad única (Single Responsibility); divídelo en `useUser`, un formateador, un hook de analíticas y una tarjeta presentacional. **No Liskov:** no se está sustituyendo ningún subtipo. **No Interface Segregation:** eso trata de consumidores que dependen de más de lo que usan. **No Open/Closed:** eso trata de extender sin editar; también puede sufrirlo, pero el problema principal es SRP.",
+      "options": [
+        "Responsabilidad única (Single Responsibility)",
+        "Sustitución de Liskov (Liskov Substitution)",
+        "Segregación de interfaces (Interface Segregation)",
+        "Abierto/cerrado (Open/Closed)"
+      ]
+    },
+    "pr-q2": {
+      "title": "Abierto/cerrado en React",
+      "prompt": "¿Cómo añades un nuevo estilo de botón sin tener que editar cada vez los internos del componente `Button`?",
+      "why": "Open/Closed significa abierto a extensión, cerrado a modificación: un mapa de configuración de variantes o la composición (`icon`, `children`, `className`) permite enchufar estilos nuevos sin tocar internos ya probados. **No otra rama if:** eso es modificar cada vez. **No copiar y pegar PurpleButton:** duplica lógica que acabará divergiendo. **No !important global:** se salta el componente y rompe la cascada para todos.",
+      "options": [
+        "Aceptar una `variant` de un mapa de configuración, o composición (`icon`, `children`, `className`) para que el nuevo comportamiento se enchufe desde fuera",
+        "Añadir otra rama `if (props.isPurple)`",
+        "Copiar y pegar Button en PurpleButton",
+        "Usar !important en una hoja de estilos global"
+      ]
+    },
+    "pr-q3": {
+      "title": "Liskov y segregación de interfaces",
+      "prompt": "Un `ReadOnlyList` extiende `List` pero lanza una excepción en `add()`. Un `<Avatar>` exige un objeto `user` completo cuando solo usa `name` e `imageUrl`. ¿Qué principios se rompen?",
+      "why": "Un subtipo que lanza en `add()` no puede usarse donde se espera un `List` (Liskov Substitution), y obligar a `<Avatar>` a recibir un `user` entero cuando lee dos campos lo hace depender de lo que no usa (Interface Segregation). **No SRP/OCP:** ninguno describe un contrato de subtipo roto ni una entrada demasiado ancha. **No DIP y luego Liskov:** no se inyecta ninguna abstracción, y el orden está invertido. **No DRY/KISS:** nada está duplicado ni sobrecomplicado. Pasa `{ name, imageUrl }`.",
+      "options": [
+        "Sustitución de Liskov, y luego segregación de interfaces",
+        "Responsabilidad única, y luego abierto/cerrado",
+        "Inversión de dependencias, y luego Liskov",
+        "DRY, y luego KISS"
+      ]
+    },
+    "pr-q4": {
+      "title": "Inversión de dependencias",
+      "prompt": "¿Cuál es inversión de dependencias?",
+      "why": "En B la lógica de alto nivel recibe su dependencia (`api`) como parámetro, así que depende de una abstracción que se puede intercambiar (fetch, axios, GraphQL) o simular en los tests. **No A:** fija `fetch` y la URL en el código, así que la dependencia es concreta e inamovible. **No son equivalentes:** solo B se puede testear sin mockear globales. **No necesita un framework:** pasar un argumento ya es inyección de dependencias; Context y las props lo hacen en React.",
+      "options": [
+        "B: el código de alto nivel depende de una abstracción (`api`) que se le pasa, así que se puede intercambiar o mockear",
+        "A: usa la abstracción fetch del navegador",
+        "Ambos son equivalentes",
+        "Ninguno; la DI necesita un framework"
+      ]
+    },
+    "pr-q5": {
+      "title": "¿DRY, KISS o YAGNI?",
+      "prompt": "Construyes un sistema de plugins \"por si lo necesitamos más adelante\" para un formulario que hoy tiene exactamente un uso. ¿Qué principio dice que no lo hagas?",
+      "why": "YAGNI («no lo vas a necesitar», you aren't gonna need it) dice que no construyas flexibilidad especulativa para un requisito que no existe; construye para hoy y mantén el código fácil de cambiar. **No DRY:** no hay duplicación que eliminar. **No KISS:** está relacionado (lo simple es más simple), pero el síntoma concreto es construir para un futuro imaginado. **No SRP:** nada aquí tiene demasiadas responsabilidades.",
+      "options": ["YAGNI", "DRY", "KISS", "SRP"]
+    },
+    "pr-f1": {
+      "title": "SOLID en una línea cada uno (edición frontend)",
+      "front": "Enuncia los cinco principios SOLID con un ejemplo de React para cada uno.",
+      "back": "- **S**ingle responsibility (responsabilidad única): un solo motivo para cambiar → hooks propios para la lógica, componentes presentacionales pequeños\n- **O**pen/closed (abierto/cerrado): extender sin editar → variantes, composición, render props\n- **L**iskov substitution (sustitución de Liskov): los sustitutos deben respetar el contrato → un `<LinkButton>` debe comportarse como un `<Button>`\n- **I**nterface segregation (segregación de interfaces): sin dependencias sin usar → pasa los campos que un componente necesita, no objetos enteros\n- **D**ependency inversion (inversión de dependencias): depende de abstracciones → inyecta el cliente de API o los servicios mediante props/context"
+    },
+    "lld-f1": {
+      "title": "Cómo abordar una pregunta de LLD",
+      "front": "Explica cómo abordas \"diseña un parking\" en una entrevista.",
+      "back": "1. **Aclara** el alcance: ¿tipos de vehículo? ¿varias plantas? ¿reglas de precios? ¿pagos?\n2. **Sustantivos → clases**: ParkingLot, Level, Slot, Vehicle, Ticket; **verbos → métodos**: park, exit, findSlot.\n3. **Responsabilidades**: cada clase es dueña de su estado (un Slot sabe si está libre; el Lot asigna).\n4. **Puntos de extensión**: precios mediante una **Strategy**, creación de plazas/vehículos mediante una **Factory**, paneles de información mediante **Observer**.\n5. **Testabilidad**: inyecta el reloj y las dependencias; evita globales ocultas.\n6. Casos límite: parking lleno, doble aparcamiento, salidas inválidas, concurrencia."
+    },
+    "parking-lot": {
+      "title": "Diseña un parking",
+      "prompt": "Implementa `ParkingLot` con park, exit (tarifa por hora, redondeada hacia arriba, mínimo 1 hora), available y findSlot. El reloj se inyecta, de modo que los tests controlan el tiempo. Las operaciones inválidas lanzan una excepción."
+    }
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "title": "TypeScript",
+  "blurb": "O sistema de tipos que os entrevistadores cobram: unknown vs any vs never, generics, tipos utilitários e condicionais, narrowing e tipagem de React.",
+  "topics": {
+    "type-system": "Fundamentos do sistema de tipos",
+    "generics-utility": "Generics e tipos utilitários",
+    "narrowing": "Narrowing e type guards",
+    "react-typescript": "React com TypeScript"
+  },
+  "questions": {
+    "q-ts-1": {
+      "title": "unknown vs any",
+      "prompt": "O que você pode fazer com um valor do tipo `unknown` sem fazer o narrowing antes?",
+      "why": "`unknown` é o tipo topo seguro (top type): qualquer coisa pode ser atribuída A ele, mas ele só pode ser atribuído a `unknown`/`any` e aceita comparações de igualdade; acessar propriedades, chamar e fazer aritmética são erros até você fazer o narrowing (`typeof`, `instanceof`, `in`, um type guard). **Não 'qualquer coisa, como any':** isso é o `any`, que desliga a checagem e vaza. **Não 'chamar, mas não ler':** chamar também é erro. **Não 'nada':** você ainda pode passá-lo onde `unknown` é esperado e compará-lo.",
+      "options": [
+        "Só atribuir a unknown/any ou comparar com ===; acessar propriedades e chamar são erros",
+        "Qualquer coisa, como any",
+        "Chamar, mas não ler propriedades",
+        "Nada, nem mesmo passar para uma função"
+      ]
+    },
+    "q-ts-2": {
+      "title": "Onde never aparece",
+      "prompt": "Em um switch exaustivo sobre uma união discriminada, qual é o tipo do valor no ramo `default`?",
+      "why": "Cada `case` faz o narrowing de `s` pelo seu `kind`; quando os dois membros da união são tratados, não sobra nada, então no `default` o tipo é `never`. Escrever `const _exhaustive: never = s` transforma 'alguém adicionou um kind' em erro de compilação. **Não Shape:** o narrowing já removeu os dois membros. **Não unknown:** o narrowing remove tipos, nunca alarga até o tipo topo. **Não { kind: string }:** o TS não inventa um formato alargado para os casos não tratados.",
+      "options": ["`never`", "`Shape`", "`unknown`", "`{ kind: string }`"]
+    },
+    "q-ts-3": {
+      "title": "interface vs type",
+      "prompt": "O que SOMENTE uma interface consegue fazer?",
+      "why": "Só interfaces se mesclam: duas declarações `interface Window {}` se combinam, que é como as bibliotecas deixam você estender globais e módulos; um `type` duplicado é erro. **Não uniões:** só type aliases podem ser uniões. **Não mapped/conditional types:** também são exclusivos de type alias. **Não 'ser estendida por uma classe':** uma classe pode fazer `implements` de uma interface ou de um type alias com formato de objeto.",
+      "options": [
+        "Declaration merging (duas declarações com o mesmo nome se combinam)",
+        "Descrever uma união como \"a\" | \"b\"",
+        "Usar mapped ou conditional types",
+        "Ser estendida por uma classe"
+      ]
+    },
+    "q-ts-4": {
+      "title": "A surpresa da tipagem estrutural",
+      "prompt": "Isto compila?",
+      "why": "O TS é estrutural, então `raw` (que tem pelo menos `name: string`) é um `User` válido em (1); a checagem de propriedades em excesso só roda em object literals novos escritos diretamente na atribuição, então `password` dá erro em (2). **Não 'ambos compilam':** ignora a checagem de propriedades em excesso. **Não 'ambos dão erro':** propriedades extras em algo que não é literal são aceitas. **Não '(1) dá erro, (2) compila':** exatamente ao contrário.",
+      "options": [
+        "(1) compila, (2) dá erro (checagem de propriedades em excesso em object literals novos)",
+        "Ambos compilam",
+        "Ambos dão erro",
+        "(1) dá erro, (2) compila"
+      ]
+    },
+    "q-ts-10": {
+      "title": "Enums vs uniões",
+      "prompt": "Por que muitos times preferem `type Status = \"idle\" | \"loading\"` (ou um objeto `as const`) a `enum Status`?",
+      "why": "Uma união de string literals é apagada em tempo de compilação (zero código em runtime) e aceita strings simples, enquanto um `enum` emite um objeto em runtime, não funciona com a remoção de tipos que só apaga sintaxe (o type stripping nativo do Node, `--erasableSyntaxOnly`), e enums numéricos aceitam qualquer `number`. **Não 'está obsoleto':** enums continuam suportados. **Não 'é mais rápido em runtime':** ambos comparam strings ou números; a diferença é o código emitido. **Não 'não dá para usar em switch':** enums funcionam bem em switch. Um objeto const mais `typeof obj[keyof typeof obj]` entrega um valor e um tipo.",
+      "options": [
+        "Uniões são apagadas em tempo de compilação (zero código em runtime) e funcionam com strings simples; enums emitem objetos em runtime, e enums numéricos ainda aceitam qualquer valor do tipo `number`",
+        "Enums estão obsoletos no TypeScript 5",
+        "Uniões são mais rápidas em runtime",
+        "Enums não podem ser usados em instruções switch"
+      ]
+    },
+    "ts-o1": {
+      "title": "Enums numéricos têm mapeamento reverso",
+      "why": "Enums numéricos se autoincrementam a partir do primeiro valor E compilam para um objeto com mapeamento reverso (valor → nome), por isso Object.keys mostra os números também. Enums de string não têm mapeamento reverso. Enums são um dos poucos recursos do TS que emitem código em runtime."
+    },
+    "ts-o2": {
+      "title": "Type assertions não fazem nada em runtime",
+      "why": "Tipos são apagados: `as User` é uma promessa ao compilador, não uma checagem. age não existe em runtime, então .toFixed lança TypeError. Use um type guard ou um validador de schema (zod) para dados vindos da rede."
+    },
+    "ts-o3": {
+      "title": "Parâmetros opcionais vs padrão",
+      "why": "Um parâmetro opcional é simplesmente undefined quando omitido. Checar `if (divisor)` também trata 0 como ausente (muitas vezes um bug; prefira `divisor !== undefined`). Valores padrão só valem para undefined, nunca para null."
+    },
+    "ts-f1": {
+      "title": "any vs unknown vs never",
+      "front": "Explique `any`, `unknown` e `never` em uma frase cada, dizendo onde cada um aparece.",
+      "back": "- **any**: desliga a checagem de tipos para aquele valor e para tudo que ele toca. Uma saída de emergência.\n- **unknown**: o tipo topo seguro. Qualquer coisa pode ser atribuída a ele, mas você precisa fazer o **narrowing** (typeof / instanceof / um guard) antes de usá-lo. Certo para o resultado de `JSON.parse` e para `catch (e)`.\n- **never**: o tipo vazio, para valores que não podem existir. É o tipo de retorno de funções que sempre lançam erro ou nunca retornam, e o que sobra depois de um switch exaustivo.\n\nCaso de borda: `keyof any` é `string | number | symbol`, mas `keyof unknown` é `never`."
+    },
+    "ts-f2": {
+      "title": "Assertions vs guards",
+      "front": "Qual é a diferença entre uma type assertion (`as`) e um type guard?",
+      "back": "Uma **assertion** diz ao compilador \"confie em mim\" e não emite código em runtime. Se você estiver errado, falha depois em runtime com um erro confuso.\n\nUm **guard** é código real de runtime (`typeof`, `instanceof`, `in` ou uma função com predicado `x is T`) que o compilador também entende, então o tipo restringido é de fato verdadeiro.\n\nPrefira guards (ou validação de schema) nas fronteiras de confiança, e assertions só quando você sabe mais que o compilador (por exemplo, `document.getElementById('root')!`)."
+    },
+    "ts-f3": {
+      "title": "Por que generics",
+      "front": "Por que usar generics em vez de `any`? Dê um exemplo de uma linha.",
+      "back": "Generics mantêm a **relação** entre os tipos de entrada e saída sem perder a reutilização. `any` joga essa informação fora.\n\n`function first<T>(arr: T[]): T`: passe `number[]`, receba `number`; passe `string[]`, receba `string`. Com `any[] → any`, todo chamador perde autocomplete e checagem de tipos.\n\nAdicione **constraints** (`<T extends { id: string }>`) quando a função precisar usar algo de T."
+    },
+    "tsr-a1": {
+      "title": "Interseções conflitantes",
+      "prompt": "Em que `A` e `B` se reduzem?",
+      "why": "Uma interseção intersecta os tipos das propriedades em comum, então `A['id']` é `string & number` = `never` (nenhum valor de `A` pode existir, mas o tipo em si é mantido); quando a propriedade em conflito é um discriminante de tipo literal, o TS 3.9+ reduz o tipo de objeto inteiro para `never`, como em `B`. **Não 'ambos viram never':** só conflitos de discriminante colapsam o tipo todo. **Não string | number:** isso seria uma união, não uma interseção. **Não erros de compilação:** interseções conflitantes são válidas; só não dá para criar valores delas.",
+      "options": [
+        "`A` continua sendo um tipo de objeto cujo `id` é `never`; `B` se reduz inteiramente a `never`",
+        "Ambos viram `never`",
+        "`A['id']` é `string | number`; `B['kind']` é `'a' | 'b'`",
+        "Ambos são erros de compilação na declaração"
+      ]
+    },
+    "tsr-a2": {
+      "title": "O que T extends {} permite",
+      "prompt": "Um componente genérico `List<T extends {}>` restringe seus itens. Quais valores satisfazem `{}`?",
+      "why": "`{}` significa 'qualquer valor que não seja `null` nem `undefined`', então primitivos como `0` e `''` o satisfazem, assim como objetos; é a forma padrão de dizer 'não nulo', e `NonNullable<T>` é definido como `T & {}`. **Não null:** com `strictNullChecks`, `null` é excluído. **Não undefined:** também excluído. Use `object` se você realmente quer dizer não primitivo, ou `Record<string, unknown>` para um objeto simples.",
+      "options": ["`0` e `''`", "`{ id: 1 }`", "`null`", "`undefined`"]
+    },
+    "q-ts-5": {
+      "title": "Conditional types distributivos",
+      "prompt": "`type ToArray<T> = T extends any ? T[] : never` Qual é `ToArray<string | number>`?",
+      "why": "Um conditional type sobre um parâmetro de tipo \"nu\" se distribui sobre uma união: `ToArray<string | number>` vira `ToArray<string> | ToArray<number>` = `string[] | number[]`. **Não (string | number)[]:** isso é o que você obtém quando impede a distribuição com `[T] extends [any]`. **Não never:** ambos os membros satisfazem `extends any`. **Não any[]:** `T` mantém seu tipo real.",
+      "options": ["`string[] | number[]`", "`(string | number)[]`", "`never`", "`any[]`"]
+    },
+    "q-ts-6": {
+      "title": "satisfies",
+      "prompt": "O que `satisfies` oferece a mais que uma anotação de tipo?",
+      "why": "`satisfies` checa o valor contra o tipo, mas mantém o tipo inferido mais estreito, então `routes.home` continua sendo uma chave conhecida e `routes.nope` é erro. **Não 'faz cast como as':** `as` pula a checagem, `satisfies` a aplica. **Não readonly:** isso é `as const` ou `Readonly<>`. **Não 'um alias de :':** uma anotação alarga para `Record<string, string>`, perdendo as chaves literais.",
+      "options": [
+        "Checa o valor contra o tipo, mas mantém o tipo inferido mais estreito (routes.home continua conhecida como chave)",
+        "Faz cast do valor como `as`",
+        "Torna o objeto readonly",
+        "Nada; é um alias de `:`"
+      ]
+    },
+    "q-ts-8": {
+      "title": "Tipos utilitários",
+      "prompt": "Qual deles dá o tipo do valor com o qual uma função que retorna Promise é resolvida?",
+      "why": "`ReturnType<typeof getUser>` é `Promise<{ id: number; name: string }>`, e `Awaited<>` desembrulha a promise (recursivamente) até o valor resolvido. **Não ReturnType sozinho:** continua envolto em `Promise`. **Não Parameters:** dá a tupla de argumentos (`[]` aqui). **Não InstanceType:** só funciona em tipos de construtor.",
+      "options": ["`Awaited<ReturnType<typeof getUser>>`", "`ReturnType<typeof getUser>`", "`Parameters<typeof getUser>`", "`InstanceType<typeof getUser>`"]
+    },
+    "q-ts-9": {
+      "title": "Constraints de generics",
+      "prompt": "Por que isto dá erro e qual é a correção?",
+      "why": "`key: string` pode ser qualquer string, então não se sabe se `obj[key]` existe em `T`; restringir com `K extends keyof T` torna o acesso seguro e dá um retorno preciso `T[K]`. **Não 'use any':** generics conseguem indexar objetos depois de restringidos, e `any` descarta a segurança. **Não 'declare como object':** `object` também não tem chaves conhecidas. **Não obj.key:** isso lê uma propriedade literal chamada `key`.",
+      "options": [
+        "`key` pode ser qualquer string; use `<T, K extends keyof T>(obj: T, key: K): T[K]`",
+        "Generics não conseguem indexar objetos; use any",
+        "obj deve ser declarado como object",
+        "Você deve usar obj.key no lugar"
+      ]
+    },
+    "object-helpers": {
+      "title": "getProperty, update e pair tipados",
+      "prompt": "Faça estas funções corretas em runtime **e** com tipagem precisa, sem `any` nas assinaturas:\n\n- `getProperty(obj, key)`: a chave precisa existir em obj, e o tipo de retorno é o tipo dessa propriedade (`T[K]`)\n- `update(original, changes)`: changes só pode conter chaves conhecidas com os tipos certos (`Partial<T>`)\n- `pair(a, b)`: retorna uma tupla tipada `[A, B]`"
+    },
+    "typed-stack": {
+      "title": "Classe Stack genérica",
+      "prompt": "Construa `Stack<T>` com `push`, `pop` e `peek` (ambos `T | undefined`), um getter `size` e `isEmpty()`. Mantenha o armazenamento realmente privado (`#field`) e faça `push` aceitar somente `T`."
+    },
+    "typed-fetch": {
+      "title": "Wrapper de fetch tipado",
+      "prompt": "Escreva `fetchJson<T>(url, init?)`, que retorna `Promise<T>`, lança erro em status não OK (o fetch só rejeita em erros de rede) e repassa `init`. Depois explique por que o generic é uma promessa ao compilador, não uma checagem em runtime."
+    },
+    "my-pick": {
+      "title": "Desafio de tipos: MyPick",
+      "prompt": "Implemente `MyPick<T, K>` como o `Pick` nativo, sem usá-lo. Chaves que não estão em `T` devem ser erro de compilação. **Check types** é o teste."
+    },
+    "my-omit": {
+      "title": "Desafio de tipos: MyOmit",
+      "prompt": "Implemente `MyOmit<T, K>` sem `Omit`, `Pick` ou `Exclude`. Dica: key remapping em um mapped type (`as`), onde mapear uma chave para `never` a descarta."
+    },
+    "my-readonly": {
+      "title": "Desafio de tipos: Readonly e DeepReadonly",
+      "prompt": "Implemente `MyReadonly<T>` e depois `DeepReadonly<T>`, que torna readonly também objetos e arrays aninhados, mantendo funções chamáveis e primitivos inalterados."
+    },
+    "my-utilities": {
+      "title": "Desafio de tipos: Partial, Required, Exclude, Extract",
+      "prompt": "Reimplemente `Partial`, `Required` (dica: o modificador `-?`), `Exclude` e `Extract` (dica: conditional types se distribuem sobre uniões) e depois `PartialBy<T, K>`, que torna opcionais apenas as chaves `K`."
+    },
+    "infer-types": {
+      "title": "Desafio de tipos: infer",
+      "prompt": "Use `infer` para construir `Flatten<T>` (um nível de array), `MyReturnType`, `MyParameters` e um `MyAwaited` recursivo que desembrulha promises aninhadas."
+    },
+    "tuple-types": {
+      "title": "Desafio de tipos: tuplas",
+      "prompt": "Implemente `TupleToUnion`, `TupleToObject` (para arrays `as const`), `Last` (dica: variadic tuple + infer) e `Length`."
+    },
+    "tsr-a3": {
+      "title": "Inferência de literais por um generic identidade",
+      "prompt": "Quais são os tipos de `a`, `b` e `c`?",
+      "why": "`T` é inferido como o literal `'hello'` (ele aparece no nível superior do tipo de retorno, então o TS mantém o literal), dando `a: 'hello'`; o `let` alarga esse widening literal para `string`, para que `b` possa ser reatribuído; um `<string>` explícito pula a inferência por completo. **Não 'todos string':** a inferência mantém tipos literais aqui. **Não 'todos hello':** o `let` alarga e o argumento explícito vence. **Não b: 'hello':** um binding `let` mutável alarga literais novos.",
+      "options": ["`a: 'hello'`, `b: string`, `c: string`", "Os três são `string`", "Os três são `'hello'`", "`a: 'hello'`, `b: 'hello'`, `c: string`"]
+    },
+    "q-ts-7": {
+      "title": "Type guards",
+      "prompt": "O que faz `function isUser(x: unknown): x is User` ser diferente de retornar `boolean`?",
+      "why": "Um type predicate `x is User` diz ao compilador para fazer o narrowing de `x` para `User` no ramo verdadeiro, no ponto da chamada; um retorno `boolean` simples não dá narrowing. **Não é uma checagem em runtime:** o TS confia na sua implementação e não emite nada, então um guard errado mente em silêncio. **Não lança erro:** ele retorna true/false; lançar erro é uma assertion function (`asserts x is User`). **Não 'nada':** o narrowing é o ponto principal. Valide dados não confiáveis com um schema (zod).",
+      "options": [
+        "Quando retorna true, o TS faz o narrowing de x para User no ponto da chamada",
+        "O TS checa em runtime que x realmente é um User",
+        "Lança erro se x não for um User",
+        "Nada; o tipo de retorno continua sendo boolean"
+      ]
+    },
+    "ts-q-narrow": {
+      "title": "Quais narrowings funcionam?",
+      "prompt": "Dado `x: string | number | Date | { kind: 'a' } | null`, quais checagens fazem o narrowing do tipo?",
+      "why": "`typeof x === 'string'`, `x instanceof Date` e a cadeia `typeof ... 'object'` + `!== null` + `'kind' in x` são todos narrowings por control-flow que o TS entende. **Não x as Date:** uma assertion sobrescreve o tipo daquela expressão sem nenhuma checagem em runtime, e nunca faz o narrowing do próprio `x`.",
+      "options": ["`typeof x === 'string'`", "`x instanceof Date`", "`typeof x === 'object' && x !== null && 'kind' in x`", "`x as Date`"]
+    },
+    "type-guards": {
+      "title": "Type guard + switch exaustivo",
+      "prompt": "1. Escreva `isAdmin(user): user is Admin` para que o TypeScript faça o narrowing nos dois ramos.\n2. Escreva `area(shape)` sobre uma união discriminada, tornada **exaustiva** com `assertNever`, de modo que adicionar um novo tipo de shape vire erro de compilação.\n3. Tipe `assertNever(value: never): never` de forma que chamá-la com qualquer outra coisa não compile."
+    },
+    "rts-q1": {
+      "title": "Tipando um handler de change de input",
+      "prompt": "Você extrai o `onChange` de um `<input>` para uma função própria. Qual tipo o evento deve ter?",
+      "why": "O React tipa o `onChange` de um input como `ChangeEventHandler<HTMLInputElement>`, então a função extraída recebe `ChangeEvent<HTMLInputElement>` e `e.target.value` fica tipado. **Não Event:** o `Event` do DOM não é o synthetic event do React e `target` fica sem tipo. **Não MouseEvent:** esse é para cliques. **Não FormEvent<HTMLFormElement>:** esse é para o `onSubmit` de um form.",
+      "options": ["`ChangeEvent<HTMLInputElement>`", "`Event`", "`MouseEvent<HTMLInputElement>`", "`FormEvent<HTMLFormElement>`"]
+    },
+    "rts-q2": {
+      "title": "Estendendo as props nativas de button",
+      "prompt": "Como fazer um `<Button isLoading>` customizado aceitar também todos os atributos normais de um button (disabled, aria-*, onClick…)?",
+      "why": "`ComponentProps<'button'>` (ou `ComponentPropsWithoutRef<'button'>`) é exatamente o conjunto de props que o React aceita em `<button>`; faça a interseção com as suas e espalhe `...rest` no elemento. **Não listar à mão:** fica incompleto e se desencontra dos tipos do React. **Não any:** perde toda a checagem. **Não extends HTMLElement:** esse é o tipo do nó do DOM (métodos como `focus()`), não props de JSX.",
+      "options": [
+        "`type Props = ComponentProps<'button'> & { isLoading?: boolean }`",
+        "Listar cada atributo à mão",
+        "`type Props = any`",
+        "`interface Props extends HTMLElement`"
+      ]
+    },
+    "rts-q3": {
+      "title": "Componentes genéricos em .tsx",
+      "prompt": "Por que `const List = <T>(props: Props<T>) => …` quebra em um arquivo `.tsx` e qual é a correção?",
+      "why": "Em `.tsx`, `<T>` no começo de uma arrow function é interpretado como uma tag JSX de abertura; `<T,>` ou `<T extends unknown>` resolve a ambiguidade. **Não 'arrow functions não podem ser genéricas':** podem, em arquivos `.ts` e com a correção. **Não 'componentes não aceitam props genéricas':** componentes genéricos são comuns (`List<T>`). **Não React.FC<T>:** `FC` não consegue expressar um componente genérico. Declarações de função não têm essa ambiguidade.",
+      "options": [
+        "O parser lê `<T>` como uma tag JSX; escreva `<T,>` ou `<T extends unknown>`",
+        "Arrow functions não podem ser genéricas",
+        "Componentes JSX não aceitam props genéricas",
+        "Você precisa usar `React.FC<T>`"
+      ]
+    },
+    "rts-q4": {
+      "title": "Passando setState para baixo",
+      "prompt": "Qual é o tipo exato de um `setCount` vindo de `useState<number>` que você passa para um componente filho?",
+      "why": "`useState<number>` retorna um setter tipado como `Dispatch<SetStateAction<number>>`, em que `SetStateAction<number>` é `number | ((prev: number) => number)`, então o filho pode usar atualizações funcionais. **Não (n: number) => void:** compila para chamadas diretas, mas proíbe a forma com função atualizadora. **Não Function:** sem tipo, aceita qualquer coisa. **Não SetState<number>:** o React não exporta esse tipo.",
+      "options": ["`Dispatch<SetStateAction<number>>`", "`(n: number) => void`", "`Function`", "`SetState<number>`"]
+    },
+    "rts-q5": {
+      "title": "Trabalho assíncrono no useEffect",
+      "prompt": "Por que `useEffect(async () => { setData(await load()); }, [])` está errado e qual é a correção?",
+      "why": "O React trata o valor de retorno do efeito como seu cleanup, e uma função async sempre retorna uma Promise (o TypeScript também reclama); defina uma função async dentro do efeito, chame-a e retorne um cleanup de verdade que aborte ou ignore resultados tardios. **Não 'efeitos não podem chamar setState':** podem. **Não 'await não é permitido em .tsx':** é permitido dentro de funções async. **Não 'o React espera a promise':** o React a ignora, e uma resposta tardia não tratada pode atualizar o estado depois do unmount.",
+      "options": [
+        "Uma função async retorna uma Promise, mas o efeito deve retornar nada ou uma função de cleanup; defina uma função async dentro do efeito e chame-a",
+        "Efeitos não podem chamar setState",
+        "await não é permitido em arquivos .tsx",
+        "Está tudo certo; o React espera a promise"
+      ]
+    },
+    "rts-f1": {
+      "title": "Tipando um useState que começa vazio",
+      "front": "Como você tipa um estado para dados que ainda estão carregando?",
+      "back": "Informe o generic explicitamente com `null` (ou `undefined`) na união: `useState<User[] | null>(null)`, e depois faça o narrowing antes de renderizar (`if (!data) return <Spinner />`).\n\nSem o generic, o TS infere `null` e você nunca consegue definir dados reais. Para estados complexos com vários campos relacionados, prefira uma **união discriminada** (`{ status: 'loading' } | { status: 'done'; data: User[] }`) para que estados impossíveis não possam ser representados."
+    },
+    "rts-f2": {
+      "title": "Reducers tipados",
+      "explanation": "Um reducer recebe todas as ações que seu componente pode despachar, então seu tipo precisa descrever todas elas de uma vez. A ferramenta para isso é uma **união discriminada**: vários tipos de objeto que compartilham um campo literal (geralmente `type`), para que o TypeScript consiga diferenciá-los.\n\n```ts\ntype Action =\n  | { type: 'add'; todo: Todo }\n  | { type: 'toggle'; id: number }\n  | { type: 'clear' };\n\nfunction reducer(state: Todo[], action: Action): Todo[] {\n  switch (action.type) {\n    case 'add':\n      return [...state, action.todo]; // action.todo exists here\n    case 'toggle':\n      return state.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t));\n    case 'clear':\n      return [];\n  }\n}\n```\n\nDentro de cada `case`, o TypeScript faz o **narrowing** de `action` para o único membro com aquele `type`, então ler `action.id` no case `add` é erro. `useReducer(reducer, [])` infere o estado e o tipo de `dispatch` a partir do reducer, então uma chamada como `dispatch({ type: 'toggle' })` sem `id` não compila.\n\nErros comuns:\n\n- Tipar as ações como `{ type: string; payload?: any }`: o narrowing fica impossível e todo payload é `any`.\n- Esquecer a checagem de exaustividade. Um ramo `default` que passa `action` para uma função que recebe `never` transforma uma ação recém-adicionada e não tratada em erro de compilação.\n- Montar objetos de ação em variáveis sem `as const`, o que alarga `'add'` para `string`.",
+      "front": "Como tornar as ações do `useReducer` type-safe?",
+      "back": "Modele as ações como uma **união discriminada** em `type`:\n\n`type Action = { type: 'ADD'; payload: Todo } | { type: 'DELETE'; payload: number }`\n\nDentro de `switch (action.type)` o TS faz o narrowing de `payload` em cada case, e um `default: assertNever(action)` transforma um case esquecido em erro de compilação. `dispatch({ type: 'ADD', payload: 5 })` não compila."
+    },
+    "rts-f3": {
+      "title": "Decorators",
+      "front": "O que é um class decorator e como você usaria um para logar toda chamada de método?",
+      "back": "Um decorator é uma função aplicada com `@name` que recebe a classe (ou método/campo) e pode retornar uma substituta. Um class decorator pode retornar uma **subclasse** cujo construtor envolve cada método do prototype:\n\n```\nfunction LogMethodCalls<T extends new (...a: any[]) => {}>(Base: T) {\n  return class extends Base { /* wrap methods from Base.prototype */ };\n}\n```\n\nO TS 5 implementa os decorators padrão (stage 3); código mais antigo usa `experimentalDecorators`. Angular, NestJS e MobX dependem muito deles."
+    },
+    "tsr-q1": {
+      "title": "React.FC e children",
+      "prompt": "Com os tipos do React 18+, `<Card title=\"x\">hi</Card>` compila?",
+      "why": "Desde o `@types/react` 18, `FC<P>` é apenas `(props: P) => ReactNode`, então passar children para um componente cujas props não os declaram é erro; adicione `children: React.ReactNode` (ou envolva com `PropsWithChildren<P>`) quando o componente realmente os renderiza. **Não 'FC sempre inclui children implicitamente':** essa era a tipagem do React 17, removida porque deixava componentes aceitarem em silêncio children que ignoravam. **Não tipado como any:** não existe `children` implícito nenhum. **Não 'nunca recebem children':** podem receber, assim que `children` estiver no tipo das props.",
+      "options": [
+        "Não: `FC` não adiciona mais `children`; declare `children: React.ReactNode` (ou use `PropsWithChildren<P>`)",
+        "Sim: `FC` sempre inclui `children` implicitamente",
+        "Sim, mas `children` é tipado como `any`",
+        "Não: componentes de função nunca podem receber children em TypeScript"
+      ]
+    },
+    "tsr-q2": {
+      "title": "ReactNode vs JSX.Element para children",
+      "prompt": "Um `Layout` deve aceitar como `children` texto, `null`, um array de elementos ou um único elemento. Qual tipo de prop serve?",
+      "why": "`ReactNode` é tudo que o React consegue renderizar: elementos, strings, números, `null`/`undefined`/booleanos, iteráveis desses e (React 19) promises, então é o tipo certo para `children`. **Não React.JSX.Element:** isso é só o resultado de uma expressão JSX, então `null`, `'text'` e arrays são rejeitados. **Não React.ReactElement:** mesmo problema, é um único objeto de elemento. **Não string | React.JSX.Element:** ainda deixa de fora `null`, números e arrays. Os tipos do React 19 também removeram o namespace global `JSX`, então escreva `React.JSX.Element` quando realmente precisar dele.",
+      "options": ["`React.ReactNode`", "`React.JSX.Element`", "`React.ReactElement`", "`string | React.JSX.Element`"]
+    },
+    "tsr-q3": {
+      "title": "useRef para um nó do DOM (tipos do React 19)",
+      "prompt": "Nos tipos do React 19, qual é o tipo de `inputRef` e por que você escreve `inputRef.current?.focus()`?",
+      "why": "Passar `null` para `useRef<HTMLInputElement>` escolhe a overload `useRef<T>(initialValue: T | null): RefObject<T | null>`, então `current` é honestamente `HTMLInputElement | null` e precisa passar por narrowing; o React 19 também tornou `RefObject.current` mutável e deprecou `MutableRefObject`. **Não RefObject<HTMLInputElement> com current readonly:** essa era a tipagem do React 18 para essa chamada. **Não MutableRefObject<HTMLInputElement>:** está deprecado, e o nó realmente é `null` antes da montagem. **Não HTMLInputElement:** `useRef` sempre retorna uma caixa `{ current }`.",
+      "options": [
+        "`RefObject<HTMLInputElement | null>`: `current` é `null` até o React anexar o nó (e depois do unmount)",
+        "`RefObject<HTMLInputElement>` com um `current` readonly",
+        "`MutableRefObject<HTMLInputElement>`, então `?.` é desnecessário",
+        "`HTMLInputElement`: `useRef` retorna o nó diretamente"
+      ]
+    },
+    "tsr-q4": {
+      "title": "Uma ref que guarda o id de um timer",
+      "prompt": "Você guarda o id de um intervalo em uma ref para que um botão Stop possa limpá-lo. Qual declaração passa na checagem de tipos em um projeto que também tem `@types/node` instalado?",
+      "why": "Com `@types/node` carregado, o `setInterval` global retorna `NodeJS.Timeout` em vez de `number`, então `ReturnType<typeof setInterval>` continua correto qualquer que seja a tipagem que prevaleça (chamar `window.setInterval` explicitamente também dá `number`). A ref é um dado mutável, não um nó do DOM, então atribuir a `current` é justamente o objetivo. **Não number | null:** falha assim que as tipagens do Node sobrepõem as do DOM. **Não HTMLElement | null:** um id de timer não é um nó do DOM. **Não null:** a ref só poderia guardar `null`.",
+      "options": [
+        "`useRef<ReturnType<typeof setInterval> | null>(null)`",
+        "`useRef<number | null>(null)`",
+        "`useRef<HTMLElement | null>(null)`",
+        "`useRef<null>(null)`"
+      ]
+    },
+    "tsr-q5": {
+      "title": "Context tipado com um hook de guarda",
+      "prompt": "Qual é o tipo de retorno de `useUser()` e o que acontece se um componente o chamar fora de `<UserProvider>`?",
+      "why": "`useContext` retorna `UserCtx | undefined`, e o `throw` faz o narrowing, então o tipo de retorno inferido do hook é simplesmente `UserCtx` e os consumidores nunca escrevem `value?.user`; um provider ausente vira um erro barulhento em vez de um `undefined` silencioso. **Não UserCtx | undefined:** o `if (!ctx) throw` remove `undefined` por narrowing de control-flow. **Não 'retorna um objeto vazio':** isso é o hack `createContext({} as UserCtx)`, que mente ao compilador e quebra depois em `setUser`. **Não any:** `createContext<T>` mantém `T`.",
+      "options": [
+        "`UserCtx`; lança um erro claro em tempo de renderização",
+        "`UserCtx | undefined`; os chamadores ainda precisam de `?.`",
+        "`UserCtx`; retorna em silêncio um objeto vazio",
+        "`any`, porque `createContext` apaga o tipo"
+      ]
+    },
+    "tsr-q6": {
+      "title": "Sobrescrevendo uma prop nativa",
+      "prompt": "Um `<Input<T>>` genérico quer o seu próprio `value?: T`. Por que usar `Omit` no `value` nativo em vez de apenas fazer a interseção?",
+      "why": "Intersectar dois tipos de objeto intersecta os tipos de uma propriedade que eles compartilham, então `ComponentProps<'input'> & { value?: T }` exigiria um `value` que fosse ao mesmo tempo um valor nativo de input e um `T` (muitas vezes `never` na prática); `Omit` remove primeiro a chave nativa, para que a sua a substitua. **Não 'mais rápido em runtime':** tipos são apagados. **Não 'interseções não podem conter propriedades opcionais':** podem. **Não 'T seria inferido como any':** a inferência não é afetada; o problema é o tipo da propriedade.",
+      "options": [
+        "Uma interseção combinaria os dois tipos de `value` (`(string | number | readonly string[]) & T`) em vez de substituí-lo",
+        "`Omit` deixa o componente mais rápido em runtime",
+        "Interseções não podem conter propriedades opcionais",
+        "Sem `Omit`, `T` seria inferido como `any`"
+      ]
+    },
+    "tsr-q7": {
+      "title": "Prop polimórfica 'as'",
+      "prompt": "Quais destas linhas de JSX são erros de tipo?",
+      "why": "`E` é inferido a partir de `as`, e então `ComponentProps<E>` fornece exatamente as props daquele elemento: (2) falha porque `'p1'` não é uma chave de `JSX.IntrinsicElements` (então quebra a constraint `E extends ElementType`), e (3) falha porque `href` não é uma prop de `label`. **Não (1):** `htmlFor` é uma prop válida de `label`. **Não (4):** `href` é uma prop de âncora e `size` vem das props próprias, que o `Omit` impede de colidir com qualquer `size` nativo.",
+      "options": ["(1)", "(2)", "(3)", "(4)"]
+    },
+    "tsr-q8": {
+      "title": "Props mutuamente exclusivas precisam de never",
+      "prompt": "Sem nenhum membro `?: never`, isto compila?",
+      "why": "O literal é atribuível ao primeiro membro estruturalmente, e a checagem de propriedades em excesso contra uma união só sinaliza chaves que não aparecem em nenhum dos membros, então `zero` passa; dar a cada membro as outras flags como `?: never` faz qualquer segunda flag ser erro de tipo, que é como se codifica 'exatamente um de'. **Não 'precisa casar com exatamente um membro':** uniões não são exclusivas. **Não 'zero é uma propriedade em excesso':** `zero` existe em um membro, então não é excesso. **Não 'literais true resolveriam':** o tipo da flag é irrelevante; o problema são as chaves `never` ausentes.",
+      "options": [
+        "Sim: em uma união, uma propriedade só é \"em excesso\" se nenhum membro a declara; adicione `isNegative?: never; zero?: never` etc. para proibir a mistura",
+        "Não: um valor de união precisa casar com exatamente um membro",
+        "Não: `zero` é reportada como propriedade em excesso",
+        "Sim, mas só porque `boolean` é amplo demais; literais `true` resolveriam"
+      ]
+    },
+    "tsr-q9": {
+      "title": "List genérica infere T a partir dos items",
+      "prompt": "Qual é o tipo de `item` dentro de `onClick`?",
+      "why": "Props de JSX são inferidas como argumentos de função: `items` dá `T = { id: number; first: string }` e o parâmetro de `onClick` é então tipado contextualmente a partir de `T`, então um único componente genérico serve para strings, números e objetos. **Não unknown:** isso só acontece quando nada restringe `T`. **Não any:** generics mantêm o tipo. **Não o tipo literal:** propriedades de object literals são alargadas (`1` para `number`) a menos que você use `as const`.",
+      "options": ["`{ id: number; first: string }`", "`unknown`", "`any`", "`{ id: 1; first: \"Bruce\" }`"]
+    },
+    "tsr-q10": {
+      "title": "Posições de toast com template literal",
+      "prompt": "Quais valores são atribuíveis a `ToastPosition`?",
+      "why": "Um template literal type sobre duas uniões produz o produto cartesiano (`3 × 3 = 9` strings), `Exclude` descarta `'center-center'` e `| 'center'` adiciona o atalho, então `'left-top'` e `'center'` são permitidos. **Não 'top-left':** o padrão é horizontal primeiro, e template literal types são ordenados. **Não 'center-center':** `Exclude` o removeu.",
+      "options": ["`'left-top'`", "`'center'`", "`'top-left'`", "`'center-center'`"]
+    },
+    "tsr-q11": {
+      "title": "Campo state de um componente de classe",
+      "prompt": "Por que `this.state.label` dá erro aqui mesmo que `CounterState` declare `label`?",
+      "why": "Um campo de classe sem anotação recebe o tipo do seu inicializador, não o da classe base, então `state` estreita para `{ count: number }` (ainda atribuível a `Readonly<CounterState>`, então sem erro na declaração) e `label` desaparece; anotar `state: CounterState` mantém o formato completo. `this.props` e `setState` ainda usam os generics. **Não 'os generics estão trocados':** a ordem é `Component<Props, State>`. **Não 'campos opcionais não são permitidos':** são permitidos. **Não 'precisa ser definido no construtor':** um campo de classe é a forma idiomática; só precisa da anotação.",
+      "options": [
+        "O campo `state` é tipado a partir do inicializador (`{ count: number }`), o que redeclara o tipo herdado; anote-o: `state: CounterState = { count: 0 }`",
+        "`Component` recebe `<State, Props>`, então os generics estão trocados",
+        "Campos opcionais não são permitidos no state de componentes de classe",
+        "`state` precisa ser definido no construtor, nunca como campo de classe"
+      ]
+    },
+    "tsr-q12": {
+      "title": "currentTarget vs target",
+      "prompt": "Neste handler, qual linha é um erro de tipo?",
+      "why": "O generic do elemento tipa `currentTarget`, o elemento ao qual o handler está anexado, enquanto `target` é o que de fato foi clicado (talvez um `<span>` filho), então o React o tipa como um `EventTarget` simples. **Não (1):** `currentTarget` é `HTMLButtonElement`. **Não ambos:** só `target` é frouxo. **Não nenhum:** `EventTarget` não tem `disabled`. Da mesma forma, um `ChangeEvent` sem generic assume `Element`, então `e.target.value` falha até você escrever `ChangeEvent<HTMLInputElement>`.",
+      "options": ["(2): `target` é apenas `EventTarget`", "(1): `currentTarget` é apenas `EventTarget`", "Ambos", "Nenhum"]
+    },
+    "tsr-q13": {
+      "title": "Passando um componente como prop",
+      "prompt": "Uma rota `<Private component={Profile} />` renderiza `<Component name=\"settings\" />` quando o usuário está logado. Como a prop `component` deve ser tipada?",
+      "why": "`ComponentType<P>` é um componente de função ou de classe que aceita props `P`, então a rota pode renderizá-lo como `<Component {...props} />` e o TS checa as props que você passa. **Não React.ReactNode:** isso é uma saída já renderizada (`<Profile />`), à qual você não pode dar novas props. **Não React.JSX.Element:** o mesmo, um elemento e não um componente. **Não () => void:** um componente retorna algo renderizável e recebe props.",
+      "options": ["`React.ComponentType<ProfileProps>`", "`React.ReactNode`", "`React.JSX.Element`", "`() => void`"]
+    },
+    "tsr-q14": {
+      "title": "forwardRef engole generics",
+      "prompt": "Em `onPick`, `v` sai como `unknown`. Qual é a correção no React 19?",
+      "why": "`forwardRef` retorna um `ForwardRefExoticComponent<P>` não genérico, então `T` é fixado uma única vez (em `unknown`) quando ele é chamado; no React 19, componentes de função recebem `ref` como uma prop comum, então uma função genérica simples mantém a inferência a cada uso. **Não forwardRef<number>:** isso fixa um único tipo para todo uso e os generics dele são `<Element, Props>` de qualquer forma. **Não as any:** remove toda a checagem. **Não T extends {}:** a constraint não impede que o generic seja apagado.",
+      "options": [
+        "Abandone o `forwardRef` e receba `ref` como prop normal: `function Input<T>({ ref, ...props }: Props<T> & { ref?: Ref<HTMLInputElement> })`",
+        "Escreva `forwardRef<number>` no ponto de uso",
+        "Faça cast do resultado: `forwardRef(...) as any`",
+        "Adicione `T extends {}` à função interna"
+      ]
+    },
+    "tsr-f1": {
+      "title": "A receita do context tipado",
+      "front": "Como você tipa um context do React para que os consumidores nunca precisem lidar com `undefined`?",
+      "back": "1. Tipe o valor e use `undefined` como padrão: `createContext<Ctx | undefined>(undefined)`.\n2. Exporte um hook que faz o narrowing lançando erro:\n\n```\nexport function useAuth() {\n  const ctx = useContext(AuthContext);\n  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');\n  return ctx; // Ctx\n}\n```\n\n3. Tipe os setters de `useState` como `Dispatch<SetStateAction<T>>`.\n\nEvite `createContext({} as Ctx)`: compila, mas transforma um provider ausente em um crash em runtime. Se o context tem um padrão sensato (um objeto de tema), passe-o e deixe a inferência tipar o context."
+    },
+    "tsr-f2": {
+      "title": "ReactNode vs ReactElement vs JSX.Element",
+      "front": "Quando usar `ReactNode`, `ReactElement` e `JSX.Element`?",
+      "back": "- **ReactNode**: qualquer coisa renderizável (elementos, strings, números, `null`, booleanos, arrays, promises no React 19). Use para `children` e props de \"slot\".\n- **ReactElement<P>**: um único objeto de elemento (`<X />`), com o tipo das suas props. Use quando precisar de `cloneElement` ou ler `props`.\n- **JSX.Element**: `ReactElement<any, any>`, o tipo que uma expressão JSX produz. Raramente necessário em anotações.\n\nOs tipos do React 19 removeram o namespace global `JSX`: escreva `React.JSX.Element`. Componentes podem retornar qualquer `ReactNode`, então você raramente anota tipos de retorno."
+    },
+    "tsr-f3": {
+      "title": "Receita de componente polimórfico",
+      "front": "Como você tipa um componente polimórfico `<Box as=\"a\" href=\"…\">`?",
+      "back": "Faça do elemento um generic inferido a partir de `as` e depois mescle suas próprias props por cima das props desse elemento:\n\n```\ntype Props<E extends React.ElementType, Own> = Own & { as?: E } &\n  Omit<React.ComponentPropsWithoutRef<E>, keyof Own | 'as'>;\n\nfunction Box<E extends React.ElementType = 'div'>({ as, tone, ...rest }: Props<E, BoxOwnProps>) {\n  const Tag: React.ElementType = as ?? 'div'; // TS can't relate the generic rest to E\n  return <Tag data-tone={tone} {...rest} />;\n}\n```\n\n`Omit` permite que suas próprias props substituam as nativas que colidem; desestruture-as para que não sejam espalhadas no DOM. Anotar `Tag` como `ElementType` é a saída usual dentro do corpo, enquanto os chamadores continuam totalmente checados. No React 19, adicione `ref` usando `ComponentProps<E>`, já que `ref` é uma prop normal."
+    },
+    "tsr-toast-position": {
+      "title": "Desafio de tipos: posições de toast",
+      "prompt": "Use template literal types para construir `ToastPosition` (todo par `horizontal-vertical` exceto `'center-center'`, mais `'center'`) e `CssLength` (um número seguido de `px`, `rem` ou `%`). **Check types** é o teste."
+    },
+    "tsr-exclusive-props": {
+      "title": "Desafio de tipos: exatamente uma prop de flag",
+      "prompt": "Construa `ExclusiveFlags<K>` para que `<Sign value={n} isPositive />` aceite **exatamente uma** entre `isPositive`, `isNegative`, `isZero`: nenhuma ou duas devem ser erro de compilação. Dica: um membro de união por chave, com as outras chaves tipadas como `?: never`."
+    },
+    "tsr-polymorphic-props": {
+      "title": "Desafio de tipos: props polimórficas 'as'",
+      "prompt": "Implemente `PolymorphicProps<E, Own>` para um componente `<Text as=\"a\" href=\"…\">`: as props nativas seguem a tag passada em `as`, e as suas próprias props **substituem** as props nativas com o mesmo nome (o `size` numérico de um `input` deve dar lugar a `'sm' | 'md' | 'lg'`). Um pequeno mapa `IntrinsicProps` faz o papel de `JSX.IntrinsicElements`."
+    },
+    "tsr-handler-props": {
+      "title": "Desafio de tipos: props de handlers on*",
+      "prompt": "Escreva `HandlerProps<Events>`, que transforma `{ click: MouseEvent; keyDown: KeyboardEvent }` em props de handler opcionais `onClick` / `onKeyDown`. Dica: key remapping (`as`), um template literal e `Capitalize`."
+    }
+  }
+}

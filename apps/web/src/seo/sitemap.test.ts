@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { ALL, hrefOf, SUBJECTS } from '@fe-grind/content/registry';
 import { describe, expect, it } from 'vitest';
+import { pageLocales } from './locales';
 import { absoluteUrl, SITE_URL } from './site';
 import { buildSitemaps, prerenderPaths, robotsTxt, SITEMAP_INDEX, sitemapFile } from './sitemap';
 
@@ -28,8 +29,12 @@ describe('sitemaps', () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it('lists exactly the prerendered pages', () => {
-    expect([...urls].sort()).toEqual(prerenderPaths().map(absoluteUrl).sort());
+  it('lists exactly the prerendered pages, in each language they exist in', () => {
+    expect([...urls].sort()).toEqual(
+      prerenderPaths()
+        .flatMap((p) => pageLocales(p).map((l) => absoluteUrl(p, l)))
+        .sort(),
+    );
     expect(prerenderPaths()).toHaveLength(2 + SUBJECTS.length + ALL.length);
   });
 
@@ -76,5 +81,14 @@ describe('robots.txt', () => {
     expect(txt).toMatch(/^User-agent: \*\nAllow: \//);
     for (const r of ['review', 'mock', 'session', 'settings', 'architecture', 'verify']) expect(txt).toContain(`Disallow: ${base}${r}\n`);
     expect(txt).toContain(`Sitemap: ${SITE_URL}sitemap.xml`);
+  });
+});
+
+describe('hreflang in sitemaps', () => {
+  it('lists the Russian home page with links to both languages', () => {
+    const pages = files[sitemapFile('pages')];
+    expect(pages).toContain(`<loc>${SITE_URL}ru/</loc>`);
+    expect(pages).toContain(`hreflang="ru" href="${SITE_URL}ru/"`);
+    expect(pages).toContain(`hreflang="x-default" href="${SITE_URL}"`);
   });
 });

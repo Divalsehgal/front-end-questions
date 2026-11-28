@@ -3,9 +3,12 @@ import { ALL, getEntry, hrefOf, keyOf, subjectHref } from '@fe-grind/content/reg
 import { Badge, inline, Page, StatusDot } from '@fe-grind/ui';
 import { Prose } from '@fe-grind/ui/code';
 import { Redirect } from '@fe-grind/ui/lib/Redirect';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
+import { useContentText } from '../../content/useContentText';
 import { useFullEntry } from '../../content/useSubject';
+import { useRouter } from '../../i18n/navigation';
 import { KIND_META } from '../../questions/kinds';
 import { QuestionView } from '../../questions/registry';
 import { AnswerDisclosure } from '../../questions/shared';
@@ -15,16 +18,10 @@ import { QuestionLoading } from './QuestionLoading';
 import { QuestionNav } from './QuestionNav';
 import { RelatedQuestions } from './RelatedQuestions';
 
-const DEEP_DIVE_LABEL = 'Deep dive (read after you answer)';
-
-/** Where "Next" goes: the next question, the session summary, or back to the subject. */
-function nextStep(next: string | undefined, inSession: boolean, subject: string) {
-  if (next) return { label: 'Next', href: hrefOf(next) };
-  if (inSession) return { label: 'Finish', href: '/session' };
-  return { label: 'Done', href: subjectHref(subject) };
-}
-
 export function QuestionPage() {
+  const t = useTranslations('Question');
+  const tk = useTranslations('Kinds');
+  const ct = useContentText();
   const { subject, id } = useParams<{ subject: string; id: string }>();
   const key = keyOf(subject ?? '', id ?? '');
   const entry = getEntry(key);
@@ -57,7 +54,10 @@ export function QuestionPage() {
     recordInSession(key, correct);
   };
 
-  const step = nextStep(next, !!inSession, entry.subject.slug);
+  // Where "Next" goes: the next question, the session summary, or back to the subject.
+  let step = { label: t('done'), href: subjectHref(entry.subject.slug) };
+  if (inSession) step = { label: t('finish'), href: '/session' };
+  if (next) step = { label: t('next'), href: hrefOf(next) };
 
   return (
     <Page width="wide">
@@ -77,12 +77,12 @@ export function QuestionPage() {
       <header className="mb-5">
         <p className="mb-1.5 flex items-center gap-3">
           <Badge tone="brand">
-            <KindIcon size={12} aria-hidden /> {kind.label}
+            <KindIcon size={12} aria-hidden /> {tk(entry.q.kind)}
           </Badge>
           <StatusDot attempt={progress[key]} withLabel />
         </p>
         <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight">
-          {inline(entry.q.title)}
+          {inline(ct.question(key, entry.q.title))}
         </h1>
       </header>
 
@@ -90,7 +90,7 @@ export function QuestionPage() {
       {full?.q.explanation && (
         <div className="mt-6">
           {/* Not a reveal: opening it records nothing, the label just asks people to answer first. */}
-          <AnswerDisclosure label={DEEP_DIVE_LABEL} onOpen={() => true}>
+          <AnswerDisclosure label={t('deepDive')} onOpen={() => true}>
             <Prose text={full.q.explanation} />
           </AnswerDisclosure>
         </div>

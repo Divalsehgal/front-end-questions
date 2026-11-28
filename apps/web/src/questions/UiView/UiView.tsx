@@ -1,17 +1,12 @@
 import { Badge, Callout, cn, DifficultyBadge, IconButton, TabPanel, Tabs } from '@fe-grind/ui';
 import { Prose } from '@fe-grind/ui/code';
 import { BookOpen, KeyRound, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { confirmReveal, SolutionDisclosure, useDraft, useFirstVerdict, type ViewProps } from '../shared';
+import { useConfirmReveal, SolutionDisclosure, useDraft, useFirstVerdict, type ViewProps } from '../shared';
 import { Requirements } from './Requirements';
 import { Workspace, type Pane } from './Workspace';
 import type { UiQuestion } from '@fe-grind/content/types';
-
-const PREVIEW_NOTE = {
-  react:
-    "Preview: React 19 with Tailwind v4 (including tokens like bg-surface and text-text-muted); bare npm imports such as lucide-react load from esm.sh. Add .ts / .tsx files in the file tree and import them relatively; App.tsx's default export is what renders.",
-  vanilla: 'Preview: your HTML document as-is. localStorage and IndexedDB reset when the preview reloads.',
-};
 
 export function UiView({ q, subject, onResult }: Readonly<ViewProps<UiQuestion>>) {
   const tabsId = useId();
@@ -23,6 +18,8 @@ export function UiView({ q, subject, onResult }: Readonly<ViewProps<UiQuestion>>
   const [submitted, setSubmitted] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const verdict = useFirstVerdict(onResult);
+  const confirmReveal = useConfirmReveal();
+  const t = useTranslations('Ui');
 
   const toggle = (i: number) => setDone((cur) => new Set(cur.has(i) ? [...cur].filter((x) => x !== i) : [...cur, i]));
 
@@ -49,12 +46,12 @@ export function UiView({ q, subject, onResult }: Readonly<ViewProps<UiQuestion>>
       <div hidden={!briefOpen} className="min-w-0 space-y-4">
         <Tabs
           id={tabsId}
-          label="Brief"
+          label={t('brief')}
           value={left}
           onChange={setLeft}
           tabs={[
-            { value: 'problem', label: 'Problem', icon: <BookOpen size={14} /> },
-            ...(q.solution && unlocked ? [{ value: 'solution' as const, label: 'Solution', icon: <KeyRound size={14} /> }] : []),
+            { value: 'problem', label: t('problem'), icon: <BookOpen size={14} /> },
+            ...(q.solution && unlocked ? [{ value: 'solution' as const, label: t('solution'), icon: <KeyRound size={14} /> }] : []),
           ]}
           trailing={
             <>
@@ -65,14 +62,11 @@ export function UiView({ q, subject, onResult }: Readonly<ViewProps<UiQuestion>>
         />
         <TabPanel id={tabsId} value={left} className="space-y-4">
           {left === 'solution' && q.solution ? (
-            <Callout tone="neutral">
-              The reference implementation is open on the right under <strong>Reference</strong>. Compare structure, state shape and accessibility, not only
-              looks.
-            </Callout>
+            <Callout tone="neutral">{t.rich('referenceOpen', { b: (chunks) => <strong>{chunks}</strong> })}</Callout>
           ) : (
             <>
               <Prose text={q.prompt} />
-              <p className="text-xs text-text-muted">{PREVIEW_NOTE[q.framework]}</p>
+              <p className="text-xs text-text-muted">{q.framework === 'react' ? t('previewReact') : t('previewVanilla')}</p>
               <Requirements items={q.requirements} done={done} onToggle={toggle} submitted={submitted} onSubmit={submit} />
               {!unlocked && <SolutionDisclosure code={q.solution} lang={q.framework === 'react' ? 'tsx' : 'markup'} onOpen={revealSolution} />}
             </>
@@ -91,7 +85,7 @@ export function UiView({ q, subject, onResult }: Readonly<ViewProps<UiQuestion>>
           showReference={unlocked && !!q.solution}
           canReveal={!!q.solution && !unlocked}
           onReveal={revealSolution}
-          onReset={() => reset('Discard your code and start from the starter?')}
+          onReset={() => reset(t('resetConfirm'))}
           leading={<BriefToggle open={briefOpen} onToggle={() => setBriefOpen((o) => !o)} />}
         />
       </div>
@@ -101,8 +95,9 @@ export function UiView({ q, subject, onResult }: Readonly<ViewProps<UiQuestion>>
 
 /** Collapses the problem column so the workspace gets the full width. */
 function BriefToggle({ open, onToggle }: Readonly<{ open: boolean; onToggle: () => void }>) {
+  const t = useTranslations('Ui');
   return (
-    <IconButton label={open ? 'Hide problem' : 'Show problem'} onClick={onToggle} className="border-0 p-1.5">
+    <IconButton label={open ? t('hideProblem') : t('showProblem')} onClick={onToggle} className="border-0 p-1.5">
       {open ? <PanelLeftClose size={16} aria-hidden /> : <PanelLeftOpen size={16} aria-hidden />}
     </IconButton>
   );

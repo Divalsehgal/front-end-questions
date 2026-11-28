@@ -3,7 +3,7 @@ import { checkTypes } from '@fe-grind/runtime/typecheck';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { REVEAL_CONFIRM } from '../shared';
+import en from '../../../messages/en.json';
 import { CodeView } from '.';
 import type { CodeQuestion } from '@fe-grind/content/types';
 
@@ -120,7 +120,7 @@ describe('CodeView', () => {
     vi.mocked(runCodeTests).mockResolvedValue(PASS);
     const { user, onResult } = setup();
     await user.click(screen.getByRole('button', { name: 'Solution' }));
-    expect(confirm).toHaveBeenCalledWith(REVEAL_CONFIRM);
+    expect(confirm).toHaveBeenCalledWith(en.Answer.revealConfirm);
     expect(screen.queryByRole('tab', { name: 'Solution' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Solution' }));
     expect(onResult).toHaveBeenCalledWith(false);

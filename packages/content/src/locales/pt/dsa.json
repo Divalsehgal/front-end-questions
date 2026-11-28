@@ -1,0 +1,190 @@
+{
+  "title": "Estruturas de dados e algoritmos",
+  "blurb": "Arrays, dois ponteiros, hashing, pilhas, listas ligadas, busca binária, ordenação, árvores, heaps, grafos, backtracking e programação dinâmica, tudo com testes que também pegam as soluções lentas.",
+  "topics": {
+    "complexity": "Complexidade e escolha da estrutura",
+    "arrays-strings": "Arrays e strings",
+    "two-pointers-hashing": "Dois ponteiros e hashing",
+    "stacks-lists": "Pilhas, filas e listas ligadas",
+    "search-sort": "Busca e ordenação",
+    "trees-heaps-graphs": "Árvores, heaps e grafos",
+    "backtracking-dp": "Backtracking e programação dinâmica"
+  },
+  "questions": {
+    "cx-o1": {
+      "title": "Ordene as taxas de crescimento",
+      "prompt": "Ordene da que cresce MAIS RÁPIDO para a que cresce MAIS DEVAGAR (da melhor para a pior, para n grande).",
+      "why": "Com n = 1.000.000: log n ≈ 20, n log n ≈ 20M, n² = 10¹². O crescimento exponencial é inviável a partir de n ≈ 40, e é por isso que a recursão ingênua de fib/canSum precisa de memoização.",
+      "items": ["O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)"]
+    },
+    "cx-q1": {
+      "title": "Escolhendo a estrutura de dados",
+      "prompt": "Você precisa obter repetidamente o menor elemento de uma coleção que muda (inserir + remover o mínimo). Qual estrutura usar?",
+      "why": "Um heap binário mantém o mínimo na raiz e restaura a ordem em O(log n) após uma inserção ou remoção do mínimo, que é exatamente essa carga de trabalho (agendamento, Dijkstra, top-k, mesclagem de k listas). **Não é array ordenado:** ler o mínimo é O(1), mas cada inserção desloca elementos, O(n). **Não é hash map:** não há ordem nenhuma, achar o mínimo é uma varredura O(n). **Não é lista ligada:** desordenada, achar o mínimo é O(n); mantida ordenada, inserir é O(n).",
+      "options": [
+        "Um heap binário (fila de prioridade): inserção e remoção do mínimo em O(log n)",
+        "Um array ordenado: mínimo em O(1), mas inserção em O(n)",
+        "Um hash map",
+        "Uma lista ligada"
+      ]
+    },
+    "cx-q2": {
+      "title": "Custos de um hash map",
+      "prompt": "Qual é o tempo de busca médio e no pior caso de um hash map?",
+      "why": "Um bom hash espalha as chaves entre os buckets, então a busca é O(1) em média; se todas as chaves colidirem no mesmo bucket, ela degrada para varrer esse bucket, O(n). **Não é sempre O(log n):** isso é uma árvore balanceada, não uma tabela hash. **Não é sempre O(1):** colisões tornam o pior caso linear (por isso alguns runtimes randomizam a semente do hash). **Não é O(n) em média:** só o caso patológico é linear. `Map`/`Set` do JS também preservam a ordem de inserção.",
+      "options": ["O(1) em média, O(n) no pior caso (tudo colide)", "Sempre O(log n)", "Sempre O(1)", "O(n) em média"]
+    },
+    "cx-q3": {
+      "title": "Memoização vs tabulação",
+      "prompt": "Quais afirmações sobre programação dinâmica são verdadeiras?",
+      "why": "DP serve para problemas com subproblemas sobrepostos e subestrutura ótima; memoização é a recursão top-down mais um cache, tabulação preenche uma tabela bottom-up, e a forma com laço evita limites de profundidade da pilha e muitas vezes precisa só da última linha ou das duas últimas (fib, house robber em espaço O(1)). **Nem sempre O(n²) de memória:** a memória depende do espaço de estados; muitas DPs são O(n) ou O(1). Receita: recursão de força bruta, identifique argumentos repetidos, faça cache deles e, se quiser, converta em laço.",
+      "options": [
+        "Aplica-se quando o problema tem subproblemas sobrepostos e subestrutura ótima",
+        "Memoização é recursão top-down mais um cache; tabulação preenche uma tabela bottom-up",
+        "A tabulação evita limites de profundidade de recursão e muitas vezes permite variáveis rolantes com espaço O(1)",
+        "DP sempre precisa de O(n²) de memória"
+      ]
+    },
+    "cx-q4": {
+      "title": "Trade-offs da ordenação",
+      "prompt": "Qual ordenação garante O(n log n) no pior caso E é estável?",
+      "why": "A ordenação por mesclagem (merge sort) sempre divide ao meio e mescla em tempo linear, então é O(n log n) no pior caso, e a mesclagem pega da metade esquerda nos empates, então é estável (custo: O(n) de espaço extra). **Não é quick sort:** O(n²) no pior caso com pivôs ruins, e não é estável. **Não é selection sort:** sempre O(n²) e não é estável. **Não é heap sort:** O(n log n) no pior caso, mas as operações do heap reordenam chaves iguais, então não é estável. O V8 usa TimSort; desde o ES2019 `Array.prototype.sort` precisa ser estável.",
+      "options": ["Merge sort", "Quick sort", "Selection sort", "Heap sort"]
+    },
+    "cx-f1": {
+      "title": "Reconhecimento de padrões",
+      "front": "Para qual técnica estes sinais apontam: \"array ordenado\", \"subarray contíguo\", \"próximo maior\", \"todas as combinações\", \"menor caminho em uma grade não ponderada\", \"top k\"?",
+      "back": "- **array ordenado** → busca binária ou dois ponteiros\n- **subarray contíguo / janela** → janela deslizante, ou somas de prefixo + hash map (quando há negativos)\n- **próximo maior / anterior menor** → pilha monotônica\n- **todas as combinações / permutações** → backtracking\n- **menor caminho, não ponderado** → BFS (ponderado → Dijkstra com heap)\n- **top k / k-ésimo maior** → heap de tamanho k\n- **contagem / \"já vi antes\"** → hash map ou set\n- **\"número de maneiras\" / mín-máx sobre escolhas** → programação dinâmica"
+    },
+    "all-subarrays": {
+      "title": "Todos os subarrays",
+      "prompt": "Liste todos os subarrays contíguos, ordenados pelo índice inicial e depois pelo tamanho. Quantos existem para n elementos?"
+    },
+    "rotate-array": {
+      "title": "Rotacione um array in place",
+      "prompt": "Rotacione para a direita `k` posições **in place** com O(1) de espaço extra (sem slice/splice). Dica: três inversões."
+    },
+    "longest-common-prefix": {
+      "title": "Maior prefixo comum",
+      "prompt": "Retorne o maior prefixo compartilhado por todas as strings (string vazia se não houver)."
+    },
+    "merge-intervals": {
+      "title": "Mesclar intervalos",
+      "prompt": "Mescle todos os intervalos que se sobrepõem (ou se tocam) e retorne-os ordenados pelo início, sem mutar a entrada."
+    },
+    "min-difference": {
+      "title": "Menor diferença entre k notas",
+      "prompt": "Escolha quaisquer `k` notas de modo que (maior − menor) seja a menor possível. Dica: ordene e depois deslize uma janela de tamanho k."
+    },
+    "pivot-index": {
+      "title": "Índice pivô",
+      "prompt": "Encontre o índice mais à esquerda em que a soma à esquerda é igual à soma à direita, ou -1. Deve funcionar com números negativos (um atalho de \"metade do total\" quebra com negativos)."
+    },
+    "shuffle": {
+      "title": "Embaralhamento de Fisher–Yates",
+      "prompt": "Embaralhe in place de modo que toda permutação seja igualmente provável. O teste mede a distribuição, então `sort(() => Math.random() - 0.5)` e outras abordagens enviesadas falham."
+    },
+    "spiral-matrix": {
+      "title": "Matriz espiral",
+      "prompt": "Gere uma espiral n×n preenchida com 1..n² e leia qualquer matriz m×n em ordem espiral (cuidado com formatos não quadrados)."
+    },
+    "subarray-sum": {
+      "title": "Subarray com uma soma dada (negativos permitidos)",
+      "prompt": "Retorne o primeiro subarray contíguo cuja soma seja `target`. Os números podem ser negativos, então uma janela deslizante quebra. Tentar todos os inícios é O(n²) e serve; bônus: somas de prefixo + um hash map deixam em O(n)."
+    },
+    "string-basics": {
+      "title": "Title case, MDC de strings, permutação de palíndromo",
+      "prompt": "Três aquecimentos: `titleCase`, `gcdOfStrings` (dica: o tamanho da resposta divide os dois tamanhos) e `isPalindromePermutation` (dica: no máximo uma contagem ímpar)."
+    },
+    "farthest-seat": {
+      "title": "Maximize a distância até a pessoa mais próxima",
+      "prompt": "Dados assentos (1 ocupado, 0 vazio), retorne a maior distância possível até a pessoa mais próxima. Vãos nas pontas contam inteiros; vãos entre pessoas contam pela metade."
+    },
+    "two-pointer": {
+      "title": "Aquecimentos de dois ponteiros",
+      "prompt": "`removeElement`, `removeDuplicates`, `moveZeroes` (todos in place), `isPalindrome` (somente alfanuméricos) e `maxArea` (recipiente com mais água)."
+    },
+    "three-sum": {
+      "title": "3Sum",
+      "prompt": "Encontre todas as triplas únicas que somam zero, cada uma ordenada, em ordem lexicográfica. O(n²): ordene, fixe um número, use dois ponteiros no resto e pule duplicatas."
+    },
+    "hashing": {
+      "title": "Anagramas e duplicatas próximas",
+      "prompt": "`isAnagram`, `groupAnagrams` (grupos na ordem em que aparecem pela primeira vez) e `containsNearbyDuplicate` (um set com janela deslizante)."
+    },
+    "stacks": {
+      "title": "Problemas de pilha",
+      "prompt": "`isValidParentheses`, `nextGreaterElement` e `dailyTemperatures`. Os dois últimos usam o padrão de pilha monotônica e devem ser O(n)."
+    },
+    "queue-two-stacks": {
+      "title": "Fila com duas pilhas",
+      "prompt": "Implemente uma fila FIFO usando dois arrays como pilhas (apenas push/pop; `shift` está desabilitado porque é O(n)). Explique o O(1) amortizado."
+    },
+    "linked-list": {
+      "title": "Lista duplamente ligada + inversão",
+      "prompt": "Construa uma lista duplamente ligada com adição/remoção em O(1) nas duas pontas e `toArray`, depois inverta uma lista simplesmente ligada de forma iterativa."
+    },
+    "binary-search": {
+      "title": "Busca binária (3 formas)",
+      "prompt": "Busca binária iterativa e recursiva, mais `lowerBound` (primeiro índice ≥ target). O teste conta as leituras para garantir que seja O(log n)."
+    },
+    "elementary-sorts": {
+      "title": "Bubble, selection e insertion sort",
+      "prompt": "Implemente as três ordenações O(n²) sem `Array.prototype.sort`, retornando novos arrays. Qual delas é rápida com entrada quase ordenada, e por quê?"
+    },
+    "merge-sort": {
+      "title": "Merge sort",
+      "prompt": "Escreva `mergeSorted` (mescla dois arrays ordenados) e, em cima dele, um `mergeSort` estável em O(n log n)."
+    },
+    "quick-sort": {
+      "title": "Quick sort",
+      "prompt": "Quicksort in place com um esquema de partição. Ele não pode cair em O(n²) nem estourar a pilha com entrada já ordenada: escolha bem o pivô."
+    },
+    "tg-f1": {
+      "title": "Percursos de árvore",
+      "front": "Cite os quatro percursos de árvore e para que cada um serve.",
+      "back": "- **In-order** (esquerda, nó, direita): uma BST em ordem crescente\n- **Pre-order** (nó, esquerda, direita): copiar ou serializar uma árvore\n- **Post-order** (esquerda, direita, nó): apagar ou liberar, calcular alturas/tamanhos de baixo para cima\n- **Level-order** (BFS com fila): nível por nível, por exemplo a menor profundidade ou renderizar uma árvore por linhas\n\nDFS usa recursão ou uma pilha (espaço O(h)); BFS usa uma fila (O(largura))."
+    },
+    "tg-f2": {
+      "title": "O que faz um heap",
+      "front": "Quais são as duas propriedades de um heap binário e como ele é armazenado?",
+      "back": "1. **Forma**: uma árvore binária *completa* (todos os níveis cheios, o último preenchido da esquerda para a direita), então a altura é O(log n).\n2. **Ordem**: todo pai ≤ seus filhos (min-heap) ou ≥ (max-heap). Irmãos não têm ordem entre si.\n\nArmazenado em um array sem buracos: filhos de i em 2i+1 e 2i+2, pai em (i−1)>>1. Push = adiciona no fim + sobe (bubble up); pop = move a última folha para a raiz + desce (sink down)."
+    },
+    "bst": {
+      "title": "Árvore binária de busca",
+      "prompt": "Implemente insert, has, min/max, percursos in-/pre-/level-order, altura e delete (incluindo o caso de dois filhos usando o sucessor in-order)."
+    },
+    "heap": {
+      "title": "Fila de prioridade (heap binário)",
+      "prompt": "Heap binário baseado em array com comparador (min-heap por padrão): push, pop, peek, size, todos em O(log n). O teste ordena 50 mil itens com heap, com `splice`/`shift`/`sort` desabilitados, então precisa ser um heap de verdade."
+    },
+    "graph": {
+      "title": "Grafo: lista de adjacência, DFS, BFS, menor caminho",
+      "prompt": "Classe de grafo não direcionado (adicionar/remover arestas e vértices, hasEdge), ordens de DFS e BFS, menor caminho com BFS, além de montar uma lista de adjacência direcionada a partir de itens e conexões."
+    },
+    "grid-search": {
+      "title": "DFS em grade: word search e ilhas",
+      "prompt": "Word Search (backtracking, cada célula usada uma vez) e Number of Islands (flood fill), ambos em grades com 4 direções, sem mutar a entrada."
+    },
+    "backtracking": {
+      "title": "Subconjuntos e permutações",
+      "prompt": "Gere o conjunto das partes (iterativamente) e todas as permutações (escolher → explorar → desfazer). Informe as duas complexidades."
+    },
+    "dp-fib-grid": {
+      "title": "Fibonacci e grid traveler",
+      "prompt": "Fibonacci com memoização e com tabulação, e `gridTraveler(m, n)`. A recursão ingênua estoura o tempo, então os testes obrigam você a usar cache."
+    },
+    "dp-target-sum": {
+      "title": "canSum, howSum, bestSum",
+      "prompt": "O trio clássico de decisão → construção → otimização sobre números reutilizáveis. Memoize sobre o alvo restante."
+    },
+    "dp-construct": {
+      "title": "canConstruct, countConstruct, allConstruct",
+      "prompt": "Construa uma string alvo a partir de palavras reutilizáveis: é possível, de quantas maneiras, e liste todas as maneiras. Só ramifique nas palavras que são prefixos."
+    },
+    "dp-classics": {
+      "title": "House robber, stock, coin change, LIS",
+      "prompt": "Quatro clássicos de entrevista: `rob` (maior soma sem elementos adjacentes), `maxProfit` (uma transação), `coinChange` (menos moedas, tabulação) e `lengthOfLIS` (bônus: O(n log n))."
+    }
+  }
+}

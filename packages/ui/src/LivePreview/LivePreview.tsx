@@ -1,4 +1,5 @@
 import { Loader2, RefreshCw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { IconButton } from '../IconButton';
 import { cn } from '../lib';
@@ -9,10 +10,8 @@ const MAX_LOGS = 500;
 // A preview whose heap grows this much past its first reading is almost certainly leaking
 // (an ever-growing array or Map, timers or listeners never cleared); it gets unloaded before it takes the tab down.
 const MEMORY_LIMIT = 300 * 1024 * 1024;
-const leakMessage = (grew: number) =>
-  `Preview stopped: its memory grew by ${Math.round(grew / 1024 / 1024)} MB, which usually means a leak (an array or Map that only grows, or timers and listeners that are never cleared). Fix it, then reload.`;
 /** What a message from the preview means for the console and the memory watchdog. */
-function readMessage(type: unknown, message: unknown, baseHeap: { current: number | null }) {
+function readMessage(type: unknown, message: unknown, baseHeap: { current: number | null }, leakMessage: (mb: number) => string) {
   if (type === 'console-clear') return { clear: true };
   if (type === 'error') return { log: { level: 'error', text: String(message) } };
   if (type === 'console') {
@@ -22,7 +21,7 @@ function readMessage(type: unknown, message: unknown, baseHeap: { current: numbe
   if (type === 'memory' && typeof message === 'number') {
     baseHeap.current ??= message;
     if (message - baseHeap.current > MEMORY_LIMIT) {
-      const text = leakMessage(message - baseHeap.current);
+      const text = leakMessage(Math.round((message - baseHeap.current) / 1024 / 1024));
       return { stop: text, log: { level: 'error', text } };
     }
   }
@@ -68,6 +67,7 @@ function promoted(f: Frames, id?: number): Frames {
  * so editing never flashes a blank preview.
  */
 export function LivePreview({ framework, code, title }: Readonly<{ framework: 'react' | 'vanilla'; code: string; title: string }>) {
+  const tc = useTranslations('Common');
   const [frames, setFrames] = useState<Frames>(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [logs, setLogs] = useState<Log[]>([]);
@@ -122,7 +122,7 @@ export function LivePreview({ framework, code, title }: Readonly<{ framework: 'r
       // While a run is buffered, the outgoing frame no longer speaks for the console.
       if (!fromNext && !(e.source === shown?.contentWindow && !next)) return;
       if (fromNext && (e.data.type === 'rendered' || e.data.type === 'error')) setFrames((f) => promoted(f));
-      const { log, stop, clear } = readMessage(e.data.type, e.data.message, baseHeap);
+      const { log, stop, clear } = readMessage(e.data.type, e.data.message, baseHeap, (mb) => tc('leak', { mb }));
       if (clear) setLogs([]);
       if (stop) {
         setStopped(stop);
@@ -135,7 +135,7 @@ export function LivePreview({ framework, code, title }: Readonly<{ framework: 'r
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, []);
+  }, [tc]);
 
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-surface">
@@ -145,20 +145,26 @@ export function LivePreview({ framework, code, title }: Readonly<{ framework: 'r
         </pre>
       )}
       <PreviewBar title={title} busy={pendingId !== undefined} onReload={() => run(lastDoc.current)} />
-      {stopped ? (
-        <p role="alert" className="flex-1 p-4 text-sm text-error">
-          {stopped}
-        </p>
-      ) : (
-        <PreviewFrames frames={frames} title={title} slotEls={slotEls} />
-      )}
-      <ConsoleBar logs={logs} label={`${title} console`} onClear={() => setLogs([])} />
+      <PreviewFrames frames={frames} title={title} slotEls={slotEls} stopped={stopped} />
+      <ConsoleBar logs={logs} label={tc('consoleLabel', { title })} onClear={() => setLogs([])} />
     </div>
   );
 }
 
 /** Both slots, always in the same DOM position: the active one on top, the other loading underneath it. */
-function PreviewFrames({ frames, title, slotEls }: Readonly<{ frames: Frames; title: string; slotEls: RefObject<(HTMLIFrameElement | null)[]> }>) {
+function PreviewFrames({
+  frames,
+  title,
+  slotEls,
+  stopped,
+}: Readonly<{ frames: Frames; title: string; slotEls: RefObject<(HTMLIFrameElement | null)[]>; stopped: string | null }>) {
+  // A preview unloaded by the memory watchdog shows why instead of its frames.
+  if (stopped)
+    return (
+      <p role="alert" className="flex-1 p-4 text-sm text-error">
+        {stopped}
+      </p>
+    );
   return (
     <div className="relative min-h-0 flex-1">
       {frames.slots.map((frame, i) => {
@@ -186,11 +192,12 @@ function PreviewFrames({ frames, title, slotEls }: Readonly<{ frames: Frames; ti
 
 /** The preview's own browser-style bar: what is running, and a reload. */
 function PreviewBar({ title, busy, onReload }: Readonly<{ title: string; busy: boolean; onReload: () => void }>) {
+  const t = useTranslations('Common');
   return (
     <div className="flex items-center gap-2 border-b border-line bg-surface-muted px-3 py-1 text-xs text-text-muted">
       <span className="min-w-0 flex-1 truncate">{title}</span>
-      {busy && <Loader2 size={12} aria-label="Updating" className="animate-spin" />}
-      <IconButton label="Reload preview" className="border-0 bg-transparent p-1" onClick={onReload}>
+      {busy && <Loader2 size={12} aria-label={t('updating')} className="animate-spin" />}
+      <IconButton label={t('reloadPreview')} className="border-0 bg-transparent p-1" onClick={onReload}>
         <RefreshCw size={14} aria-hidden />
       </IconButton>
     </div>
