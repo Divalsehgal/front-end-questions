@@ -1,0 +1,231 @@
+{
+  "title": "Next.js",
+  "blurb": "Server Components e hidratación, layouts del App Router, Server Actions, caché (HTTP, Data Cache, Full Route Cache, Router Cache) y decisiones de renderizado por componente.",
+  "topics": {
+    "rendering": "Server Components e hidratación",
+    "routing-state": "Layouts, enrutamiento y estado",
+    "mutations": "Server Actions y Route Handlers",
+    "caching": "Caché y revalidación",
+    "architecture": "Arquitectura y el caso de estudio de la PDP"
+  },
+  "questions": {
+    "nx-r1": {
+      "title": "Causas de un desajuste de hidratación",
+      "prompt": "¿Cuáles de estas causan un desajuste de hidratación (hydration mismatch)?",
+      "why": "La hidratación espera que el primer render del cliente produzca exactamente el HTML del servidor: `Date.now()`/`Math.random()` difieren entre ambas ejecuciones, `window`/`localStorage` no existen en el servidor, así que las ramas divergen, y el anidamiento inválido (`<p>` dentro de `<p>`) lo «arregla» en silencio el parser del navegador, de modo que el DOM ya no coincide con el árbol de React. **No hacer fetch en un Server Component:** es el camino normal de datos; el resultado se serializa en el payload, así que ambos lados ven los mismos datos.",
+      "options": [
+        "Renderizar `Date.now()` o `Math.random()` directamente",
+        "Leer `window` / `localStorage` durante el primer render",
+        "Anidamiento inválido, como un `<p>` dentro de un `<p>` o un `<div>` dentro de un `<p>`",
+        "Obtener datos en un Server Component"
+      ]
+    },
+    "nx-r2": {
+      "title": "Arreglar un valor solo del cliente",
+      "prompt": "Necesitas mostrar la hora local del usuario sin un error de hidratación. ¿Cuál es la mejor solución?",
+      "why": "Los efectos se ejecutan solo en el cliente después de la hidratación, así que renderiza un placeholder que coincida con el HTML del servidor y luego establece la hora real en `useEffect` (renderizado en dos pasadas). **No 'use server':** eso marca Server Actions, no hace que el renderizado sea solo de cliente. **No Suspense:** nada se suspende; el valor que no coincide se sigue renderizando en ambos lados. **No useMemo:** sigue ejecutándose durante el render tanto en el servidor como en el cliente, y da cadenas distintas. Alternativas: `dynamic(..., { ssr: false })`, o `suppressHydrationWarning` para un desajuste intencionado e inofensivo.",
+      "options": [
+        "Renderizar primero un placeholder y luego establecer la hora en `useEffect` (renderizado en dos pasadas)",
+        "Añadir `\"use server\"` al archivo",
+        "Envolverlo en `Suspense`",
+        "Llamar a `toLocaleTimeString()` dentro de `useMemo`"
+      ]
+    },
+    "nx-r3": {
+      "title": "Dónde poner \"use client\"",
+      "prompt": "Una tarjeta de producto es estática salvo por un botón de «me gusta». ¿Dónde debe ir `\"use client\"`?",
+      "why": "Todo lo que queda bajo un límite `\"use client\"` envía JS y se hidrata, así que pon el límite en la hoja: la tarjeta sigue siendo un Server Component (cero JS) y renderiza el Client Component `LikeButton` con props serializables. **No en ProductCard:** toda la tarjeta estática se enviaría y se hidrataría por un solo botón. **No en la página:** aún más parte del árbol se convierte en JS de cliente. **No en layout.tsx:** convierte cada página en un bundle de cliente y pierde la mayoría de los beneficios de RSC.",
+      "options": [
+        "Solo en `LikeButton`, renderizado dentro de una tarjeta que es un Server Component",
+        "En `ProductCard`",
+        "En la página",
+        "En `layout.tsx`, para que todas las páginas sean interactivas"
+      ]
+    },
+    "nx-f1": {
+      "title": "¿Qué es el payload RSC?",
+      "front": "¿Qué es el payload RSC (Flight) y por qué importa para el rendimiento?",
+      "back": "Una serialización compacta y en **streaming** del árbol renderizado de Server Components: la salida de los componentes de servidor, los **huecos** donde van los componentes de cliente y las **props** serializables de esos componentes de cliente.\n\nEl navegador nunca descarga JS de los componentes solo de servidor, y como va en streaming, partes de la página aparecen mientras las más lentas (dentro de Suspense) todavía se cargan. Mantén pequeñas las props que pasas a los componentes de cliente."
+    },
+    "nx-f2": {
+      "title": "SSR vs CSR vs hidratación",
+      "front": "Compara CSR y SSR, y define la hidratación.",
+      "back": "**CSR**: el servidor envía un `<div id=\"root\">` vacío. No se ve nada hasta que el JS se descarga, se ejecuta y renderiza: primer pintado tardío, peor SEO.\n**SSR**: el servidor envía el HTML completo, así que el usuario ve el contenido de inmediato; el JS se carga después.\n**Hidratación**: React recorre el DOM existente del servidor, le asocia los manejadores de eventos y el estado, y «toma el control», sin volver a crear el DOM. Hasta que termina, la página se ve pero no es interactiva."
+    },
+    "nx-r4": {
+      "title": "ssr: false",
+      "prompt": "¿A qué renuncias con `dynamic(() => import('./Chart'), { ssr: false })`?",
+      "why": "`ssr: false` omite el renderizado en el servidor para ese componente, así que su marcado no está en el HTML inicial: los crawlers no lo ven y se pinta solo cuando carga su JS. **No la interactividad:** es un Client Component normal una vez cargado. **No las APIs del navegador:** ser solo de cliente es justo la razón para usarlo con código de window/canvas. **No el code splitting:** `dynamic(import())` es code splitting.",
+      "options": [
+        "El gráfico no está en el HTML del servidor: no hay SEO para él y esa parte se pinta más tarde",
+        "La interactividad en el cliente",
+        "La posibilidad de usar APIs del navegador",
+        "El code splitting"
+      ]
+    },
+    "nx-l1": {
+      "title": "Layout vs template",
+      "prompt": "Navegas entre dos páginas que comparten un `layout.tsx` con una barra lateral que contiene un input de búsqueda. ¿Qué pasa con el texto del input?",
+      "why": "Un `layout.tsx` permanece montado entre navegaciones dentro de su segmento; solo cambia el segmento de página que hay debajo, así que el estado de cliente del input sobrevive. **No «cada navegación vuelve a montar el layout»:** esa es justo la diferencia definitoria con los templates. **No «se reinicia salvo que uses template.tsx»:** al revés, `template.tsx` es lo que se vuelve a montar en cada navegación. **No una recarga completa:** la navegación del App Router es del lado del cliente.",
+      "options": [
+        "Se conserva: los layouts no se vuelven a montar; solo cambia el segmento de página",
+        "Se reinicia: cada navegación vuelve a montar el layout",
+        "Se reinicia a menos que uses `template.tsx`",
+        "Se recarga todo el documento"
+      ]
+    },
+    "nx-l2": {
+      "title": "Dónde debe vivir el estado de los filtros",
+      "prompt": "Filtros de productos (categoría, orden, página): ¿Context o search params de la URL?",
+      "why": "Los filtros cambian qué datos se muestran, así que pertenecen a la URL: se pueden compartir, sobreviven a un refresco, funcionan con atrás/adelante, son rastreables, y `page.tsx` puede leer `searchParams` en el servidor para obtener los datos filtrados. **No Context:** se pierde al refrescar y es invisible para el servidor y para los enlaces. **No localStorage:** no se puede compartir, el servidor no lo puede leer y provoca desajustes de hidratación. **No un slice de Redux:** los mismos problemas que Context con más boilerplate. Context encaja con el estado global de la app que no debería estar en la URL (carrito, autenticación).",
+      "options": [
+        "Search params de la URL: se pueden compartir, sobreviven a un refresco, funcionan con atrás/adelante, son rastreables y la página del servidor puede leerlos",
+        "Context, porque es global",
+        "localStorage",
+        "Un slice de Redux"
+      ]
+    },
+    "nx-l3": {
+      "title": "Fetch en los layouts",
+      "prompt": "¿Por qué evitar obtener datos que cambian con frecuencia en `layout.tsx`?",
+      "why": "Los layouts persisten y no se vuelven a renderizar en la navegación de cliente dentro de su segmento, así que los datos que obtuvieron pueden quedarse obsoletos mientras las páginas hijas cambian; obtén los datos volátiles en la página o en un componente dentro de ella. **No «los layouts no pueden ser async»:** los layouts pueden ser Server Components async. **No «solo cliente»:** son Server Components por defecto. **No errores de hidratación:** los datos obsoletos no son un desajuste entre servidor y cliente.",
+      "options": [
+        "Los layouts no se vuelven a renderizar en la navegación de cliente dentro de su segmento, así que los datos pueden quedar obsoletos",
+        "Los layouts no pueden ser async",
+        "Los layouts se ejecutan solo en el cliente",
+        "Provoca un error de hidratación"
+      ]
+    },
+    "nx-l4": {
+      "title": "Actualizar los search params",
+      "prompt": "En un Client Component, ¿cómo estableces `?category=shoes` sin perder los otros params, y cómo lo lee la página en Next 15+?",
+      "why": "Copia los params actuales (`new URLSearchParams(useSearchParams())`) para que los demás filtros sobrevivan, haz `set` del que necesitas y luego `router.push` (o `replace`) a `pathname?params`; desde Next 15, la prop `searchParams` de la página es una Promise a la que haces `await`. **No window.location.search:** provoca una recarga completa de la página. **No Context:** la página del servidor no puede leer Context y la URL no se actualiza. **No router.push('?category=shoes') + lectura síncrona:** descarta los otros params, y el acceso síncrono a `searchParams` es la API anterior a la 15.",
+      "options": [
+        "`const params = new URLSearchParams(useSearchParams()); params.set('category', 'shoes'); router.push(`${usePathname()}?${params}`)`; la página hace `await` de su prop `searchParams` (es una Promise en Next 15)",
+        "`window.location.search = 'category=shoes'`, y la página lee `window.location`",
+        "Guardarlo en Context y leerlo con `useContext` en la página",
+        "`router.push('?category=shoes')`, y la página lee `props.searchParams.category` de forma síncrona"
+      ]
+    },
+    "nx-l5": {
+      "title": "Prefetch de Link y metadata",
+      "prompt": "¿Qué afirmaciones sobre `<Link>` y la Metadata API son verdaderas?",
+      "why": "En producción, `<Link>` hace prefetch de las rutas cuando entran en el viewport (las estáticas por completo, las dinámicas hasta el `loading.js` más cercano), y los Server Components pueden exportar `metadata`/`generateMetadata` para que las etiquetas estén en el HTML del servidor sin JS de cliente. **No «Link es obligatorio para sitios externos»:** usa un `<a>` normal para enlaces externos. **No document.title en un efecto:** eso solo se ejecuta en el cliente, demasiado tarde para los crawlers y las vistas previas de enlaces.",
+      "options": [
+        "En producción, `<Link>` hace prefetch de las rutas a medida que entran en la vista al hacer scroll, así que la navegación se siente instantánea",
+        "Los Server Components pueden exportar `metadata` (o `generateMetadata`) para definir el título y las etiquetas Open Graph sin JS de cliente",
+        "`<Link>` es obligatorio para cualquier ancla, incluidos los sitios externos",
+        "La metadata debe establecerse con `document.title` en un efecto"
+      ]
+    },
+    "nx-lf1": {
+      "title": "Reglas para ubicar el estado",
+      "front": "En una app de Next.js, ¿cómo decides dónde vive un dato de estado?",
+      "back": "1. **Primero el servidor**: si se puede calcular en el servidor a partir de la petición (params, cookies, BD), no lo conviertas en estado.\n2. **URL** para todo lo que cambia lo que se muestra y debería poder compartirse (filtros, pestañas, paginación).\n3. **Estado local del componente** para la interacción solo de UI (abierto/cerrado, borradores de inputs), en el componente más bajo que lo necesite.\n4. **Context en el layout raíz** solo para el estado verdaderamente global e interactivo (carrito, autenticación, tema)."
+    },
+    "nx-m1": {
+      "title": "¿Server Action o Route Handler?",
+      "prompt": "Una app móvil necesita crear pedidos a través de tu backend de Next.js. ¿Qué deberías construir?",
+      "why": "Un cliente externo como una app móvil necesita un endpoint HTTP real con URL estable, métodos, códigos de estado y cabeceras, que es lo que es un Route Handler (`app/api/orders/route.ts`). **No una Server Action:** su id de endpoint se genera en cada build y está pensado para que lo llame tu propia UI de React. **No un Server Component:** renderiza UI, no puede aceptar un POST. **No un Client Component con fetch:** eso es quien llama, y aún necesita un endpoint al que llamar.",
+      "options": ["Un Route Handler (`app/api/orders/route.ts`)", "Una Server Action", "Un Server Component", "Un Client Component con fetch"]
+    },
+    "nx-m2": {
+      "title": "Ventajas de las Server Actions",
+      "prompt": "¿Cuáles son ventajas reales de las Server Actions para formularios dentro de la app?",
+      "why": "Las Server Actions dan mejora progresiva (`<form action={action}>` envía antes de que cargue el JS), eliminan el código de fetch/endpoint escrito a mano y se integran con `revalidatePath`/`revalidateTag` para refrescar los datos en caché tras una mutación. **No «no hacen falta comprobaciones de autenticación»:** una action es por debajo un endpoint POST público, así que cualquiera puede llamarla con entradas manipuladas; autentica, autoriza y valida dentro de cada action.",
+      "options": [
+        "Mejora progresiva: `<form action={action}>` funciona antes de que cargue el JS",
+        "Sin código manual de fetch/endpoint",
+        "Integración integrada con `revalidatePath` / `revalidateTag`",
+        "Ya no necesitas comprobar la autenticación dentro de ellas"
+      ]
+    },
+    "nx-mf2": {
+      "title": "Webhook de revalidación bajo demanda",
+      "front": "Tu CMS debe refrescar las páginas de producto en caché cuando un editor publica. Esboza el endpoint.",
+      "back": "Un Route Handler al que llama el CMS, protegido con un secreto compartido:\n\n```\n// app/api/revalidate/route.ts\nimport { revalidateTag } from 'next/cache';\n\nexport async function POST(req: Request) {\n  const { tag, secret } = await req.json();\n  if (secret !== process.env.REVALIDATION_SECRET) return Response.json({ error: 'Invalid secret' }, { status: 401 });\n  if (!tag) return Response.json({ error: 'tag is required' }, { status: 400 });\n  revalidateTag(tag);\n  return Response.json({ revalidated: true });\n}\n```\n\nPrefiere enviar el secreto en una cabecera y compáralo en tiempo constante. Usa tags granulares (`product-123`)."
+    },
+    "nx-mf1": {
+      "title": "Una Server Action de principio a fin",
+      "front": "Escribe una Server Action que guarde un formulario y refresque los datos de la página, y explica cómo mostrar un estado pendiente.",
+      "back": "```\n'use server';\nimport { revalidatePath } from 'next/cache';\n\nexport async function submitFeedback(prevState: unknown, formData: FormData) {\n  const feedback = formData.get('feedback');\n  if (!feedback) return { error: 'Feedback is required' };\n  await db.feedback.create({ data: { feedback: String(feedback) } });\n  revalidatePath('/product/[slug]', 'page');\n  return { success: true };\n}\n```\n\nComo devuelve un resultado, conéctala con `useActionState`: `const [state, formAction, isPending] = useActionState(submitFeedback, null)`, luego `<form action={formAction}>` y renderiza `state?.error`. (Un `<form action={fn}>` normal descarta el valor devuelto.) Para un botón de envío con estado pendiente, usa `useFormStatus()` en un componente hijo."
+    },
+    "nx-c1": {
+      "title": "Las capas de caché",
+      "prompt": "Ordena las capas de caché por las que pasa una petición, desde la más cercana al usuario hasta la fuente de verdad.",
+      "why": "Cada capa puede atender la petición e impedir que llegue a la siguiente. La invalidación tiene que apuntar a la capa correcta: revalidateTag purga el data cache, y las cabeceras HTTP controlan el comportamiento del navegador/CDN.",
+      "items": [
+        "Caché del navegador (Cache-Control max-age)",
+        "Caché de CDN / Edge (s-maxage)",
+        "Full Route Cache de Next.js (HTML prerenderizado + payload RSC, `revalidate`)",
+        "Data Cache de Next.js (opt-in desde Next 15: `force-cache`, `next.revalidate`, tags)",
+        "Base de datos / API upstream"
+      ]
+    },
+    "nx-c2": {
+      "title": "Elige la estrategia",
+      "prompt": "Un administrador cambia el precio de un producto y debe verse de inmediato. ¿Cuál usas?",
+      "why": "Etiqueta el fetch en caché y llama a `revalidateTag('product-123')` tras la actualización: la invalidación dirigida por eventos es instantánea y solo purga las entradas con ese tag. **No revalidate: 1:** sigue pudiendo estar obsoleto hasta un segundo, y se regenera constantemente para cada visitante. **No revalidate = 3600:** hasta una hora de datos obsoletos. **No max-age=0 en la página:** controla la caché del navegador, no el Data/Full Route Cache de Next.js que guarda el precio antiguo. Usa tags granulares; en Next 16, `updateTag()` en una Server Action da read-your-own-writes.",
+      "options": [
+        "Cachear el fetch con un tag (`cache: 'force-cache', next: { tags: ['product-123'] }`) y llamar a `revalidateTag('product-123')` tras la actualización",
+        "Bajar `revalidate` a 1 segundo",
+        "`export const revalidate = 3600`",
+        "Añadir `Cache-Control: max-age=0` a la página"
+      ]
+    },
+    "nx-c3": {
+      "title": "Leer Cache-Control",
+      "prompt": "¿Qué hace `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`?",
+      "why": "`s-maxage=60` se aplica a las cachés compartidas (CDN) durante 60 s, y `stale-while-revalidate=300` les permite servir la copia obsoleta hasta 300 s más mientras vuelven a pedirla en segundo plano, así que los usuarios nunca esperan por una nueva petición. **No navegador 60 s / CDN 300 s:** los navegadores usan `max-age`, que no está definido, y 300 es la ventana de obsolescencia, no un tiempo de frescura. **No «no se cachea nada»:** `public` + `s-maxage` permiten explícitamente el cacheo. **No «el navegador revalida cada 60 s»:** s-maxage no se aplica al navegador.",
+      "options": [
+        "Los CDN lo cachean 60 s; durante 300 s más pueden servir la copia obsoleta mientras la vuelven a pedir en segundo plano",
+        "Los navegadores lo cachean 60 s y los CDN 300 s",
+        "No se cachea nada; solo establece un timeout",
+        "El navegador debe revalidar cada 60 s"
+      ]
+    },
+    "nx-c4": {
+      "title": "Datos en tiempo real",
+      "prompt": "El stock en la página de un producto debe estar siempre al día. ¿Qué opción de fetch usas?",
+      "why": "`cache: 'no-store'` excluye la petición del Data Cache y hace que la ruta se renderice en cada petición, así que cada visita ve el stock actual. **No revalidate: 300:** hasta cinco minutos de datos obsoletos. **No tags:** los tags permiten la invalidación bajo demanda de un valor cacheado; sigue en caché hasta que algo lo invalide. **No «nunca se cachea»:** Next 15 no cachea fetch por defecto, pero en una ruta por lo demás estática el resultado queda fijado en el build, así que sé explícito. Para actualizaciones por segundo, haz polling en el cliente (SWR/TanStack Query).",
+      "options": ["`cache: 'no-store'`", "`next: { revalidate: 300 }`", "`next: { tags: ['stock'] }`", "Ninguna opción: fetch nunca se cachea"]
+    },
+    "nx-c5": {
+      "title": "Memoización de peticiones y Router Cache",
+      "prompt": "¿Qué afirmaciones sobre el cacheo en Next.js son verdaderas?",
+      "why": "Las llamadas `fetch` idénticas dentro de un mismo render de servidor se deduplican (memoización de peticiones), el Router Cache del cliente conserva los segmentos visitados y con prefetch para un atrás/adelante instantáneo, y `router.refresh()` vuelve a pedir el payload de servidor de la ruta actual conservando el estado del cliente. **No se comparte entre usuarios:** la memoización vive solo durante una pasada de render de una petición; el cacheo entre peticiones es el Data Cache. Para fuentes de datos que no usan fetch, envuelve la función en `cache()` de React.",
+      "options": [
+        "Las llamadas `fetch` idénticas (misma URL y opciones) durante un mismo render de servidor se deduplican: memoización de peticiones",
+        "El Router Cache del cliente conserva en memoria los segmentos de ruta visitados y con prefetch para atrás/adelante y navegación instantánea",
+        "`router.refresh()` vuelve a pedir la ruta actual al servidor sin perder el estado del cliente",
+        "La memoización de peticiones comparte resultados entre las peticiones de distintos usuarios"
+      ]
+    },
+    "nx-cf1": {
+      "title": "Marco de decisión de caché",
+      "front": "Asocia cada necesidad con una herramienta de caché: caché de CDN, caché de página completa, control de datos granular, actualizaciones instantáneas, tiempo real.",
+      "back": "- Caché global/CDN para una API → cabeceras **Cache-Control** (s-maxage, stale-while-revalidate)\n- La página entera cambia poco → **export const revalidate = 3600** (ISR)\n- Partes de la página con distinta frescura → **fetch(..., { next: { revalidate } })**\n- Debe actualizarse justo tras un cambio del admin → **tags + revalidateTag**\n- Debe estar siempre al día → **cache: 'no-store'** (o polling en el cliente)\n\nNext 15+: fetch no se cachea por defecto, así que el cacheo es opt-in (`force-cache`, `revalidate`, o `'use cache'` + `cacheLife`).\n\nErrores comunes: depender solo de revalidate (datos obsoletos), solo de las cabeceras (las cachés propias de Next siguen sirviendo datos obsoletos), TTL que no coinciden (UI inconsistente)."
+    },
+    "nx-a1": {
+      "title": "Renderizado por componente en una PDP",
+      "prompt": "En una página de detalle de producto, ¿qué combinación es la correcta?",
+      "why": "Elige por componente según su volatilidad: la descripción cambia poco (ISR), el precio y el stock deben estar al día (no-store), las reseñas son lentas y no críticas (en streaming dentro de Suspense para que no bloqueen el primer pintado), las recomendaciones son personalizadas (en el cliente, para que el shell siga siendo cacheable). **No todo no-store:** cada petición paga el coste completo de renderizar contenido mayormente estático. **No todo ISR a 10 min:** el precio y el stock se quedan obsoletos. **No descripción en cliente, precio ISR, reseñas no-store:** cada elección está invertida respecto a lo que necesitan sus datos.",
+      "options": [
+        "Descripción: ISR · Precio/stock: no-store · Reseñas: en streaming dentro de Suspense · Recomendaciones: en el cliente",
+        "Todo: no-store, por si acaso",
+        "Todo: ISR con revalidate de 10 minutos",
+        "Descripción: en el cliente · Precio: ISR · Reseñas: no-store"
+      ]
+    },
+    "nx-af1": {
+      "title": "Container / presentacional en el servidor",
+      "front": "¿Cómo encaja el patrón container–presentational con los Server Components?",
+      "back": "Los **containers** son Server Components async que obtienen datos, los transforman y toman decisiones (p. ej. `ReviewsContainer` hace `await` de un servicio).\nLos componentes **presentacionales** solo renderizan props: son fáciles de testear y reutilizables.\n\nPon el acceso a datos en **funciones de servicio** async normales (`getProduct(slug)`), no en «hooks de servidor». Envuelve los containers lentos en **Suspense** para que lleguen en streaming en paralelo. Los servicios son para lecturas, las Server Actions para mutaciones y los Route Handlers para APIs externas."
+    },
+    "nx-af2": {
+      "title": "Runtime Edge vs Node",
+      "front": "¿Cuándo elegirías el runtime Edge en lugar de Node.js para una ruta?",
+      "back": "**Edge**: cómputo ligero y de baja latencia cerca del usuario, para redirecciones, rewrites, autenticación y comprobaciones de geolocalización. APIs limitadas: sin módulos integrados de Node y muchos drivers de BD no funcionan. (Las páginas cacheables se sirven desde el CDN sea cual sea el runtime. Next 16 sustituye el middleware por `proxy.ts` en Node, y Node es el predeterminado para la mayoría de las rutas.)\n\n**Node.js**: todo el ecosistema. Úsalo para la lógica de negocio, el acceso directo a la base de datos, las APIs protegidas por autenticación, las mutaciones y el trabajo en segundo plano.\n\nY recuerda el event loop de Node: el trabajo intensivo de CPU en un Server Component bloquea a todos los usuarios de esa instancia."
+    }
+  }
+}

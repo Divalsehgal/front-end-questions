@@ -1,0 +1,718 @@
+{
+  "title": "Construcción de UI",
+  "blurb": "Construye interfaces reales contra una lista de requisitos con vista previa en vivo: widgets de React, formularios, datos asíncronos, arquitectura de estado e interfaces algorítmicas, además de proyectos en JS vanilla. Cada uno tiene una solución de referencia.",
+  "topics": {
+    "widgets": "Widgets de UI (React)",
+    "forms": "Formularios (React)",
+    "data": "Obtención de datos y asincronía (React)",
+    "state": "Arquitectura de estado (React)",
+    "algorithmic": "UIs algorítmicas (React)",
+    "vanilla": "Proyectos en JS vanilla",
+    "follow-ups": "Preguntas de seguimiento sobre construcción de UI",
+    "dom-coordinates": "Geometría del DOM e imágenes"
+  },
+  "questions": {
+    "all-checkboxes": {
+      "title": "Checkboxes de «seleccionar todo» con estado indeterminado",
+      "prompt": "Renderiza una lista de checkboxes con un checkbox «Seleccionar todo» arriba.",
+      "requirements": [
+        "Al marcar un elemento solo se actualiza ese elemento (de forma inmutable)",
+        "«Seleccionar todo» marca todos los elementos, o los desmarca todos si ya estaban todos marcados",
+        "El estado del padre se DERIVA de los hijos, no se guarda por separado",
+        "Cuando algunos (no todos) están marcados, el padre muestra el guion de indeterminado (pon `.indeterminate` en el nodo del DOM mediante una ref)",
+        "Muestra el número de elementos seleccionados"
+      ]
+    },
+    "image-carousel": {
+      "title": "Carrusel de imágenes con reproducción automática",
+      "prompt": "Construye un carrusel con las imágenes dadas, con controles anterior/siguiente, puntos y reproducción automática.",
+      "requirements": [
+        "Anterior/siguiente dan la vuelta (aritmética modular)",
+        "Los puntos muestran la diapositiva activa y saltan a una diapositiva al hacer clic",
+        "Avanza solo cada pocos segundos; el intervalo se limpia al desmontar y se pausa al pasar el cursor por encima",
+        "Muestra un estado de carga hasta que cada imagen se haya cargado",
+        "Las diapositivas se mueven con `transform` (apto para GPU), no con `left`",
+        "Los botones tienen etiquetas accesibles"
+      ]
+    },
+    "lights": {
+      "title": "Celdas de cuadrícula brillantes",
+      "prompt": "Una cuadrícula de 5×5 donde al hacer clic en una celda se enciende y se vuelve a apagar gradualmente tras un retraso.",
+      "requirements": [
+        "Al hacer clic en una celda se enciende de inmediato",
+        "Cada celda encendida se apaga sola tras ~1 s, independientemente de las demás",
+        "Las actualizaciones de estado usan la forma funcional para que los temporizadores solapados no se sobrescriban entre sí",
+        "Un botón de reinicio apaga todo",
+        "El estado de la cuadrícula se crea con `Array.from` (sin referencias de fila compartidas)"
+      ]
+    },
+    "modal": {
+      "title": "Modal con portal",
+      "prompt": "Construye un diálogo modal reutilizable renderizado con `createPortal` y abierto desde un botón.",
+      "requirements": [
+        "Se renderiza en `document.body` con `createPortal` (evita las trampas de overflow y z-index)",
+        "Se cierra con Esc, con el botón de cierre y al hacer clic en el fondo, pero NO al hacer clic dentro del diálogo",
+        "Están definidos `role=\"dialog\"`, `aria-modal`, `aria-labelledby` y `aria-describedby`",
+        "El foco se mueve al diálogo al abrirse",
+        "Los event listeners se limpian al cerrarse"
+      ]
+    },
+    "overlapping-circles": {
+      "title": "Círculos que se solapan",
+      "prompt": "Haz clic y arrastra sobre el área del canvas para dibujar círculos; los círculos que se solapan con cualquier otro cambian de color.",
+      "requirements": [
+        "Mouse down fija el centro; arrastrar fija el radio; mouse up confirma el círculo",
+        "Comprobación de solapamiento: distancia entre centros < r1 + r2 (Pitágoras)",
+        "Todo círculo que se solapa con otro se resalta, recalculado a medida que se añaden círculos",
+        "Las coordenadas son relativas al contenedor (`getBoundingClientRect`)",
+        "Un botón de limpiar elimina todos los círculos"
+      ]
+    },
+    "progress-bars": {
+      "title": "Barras de progreso: cuatro modos de planificación",
+      "prompt": "Un botón «Añadir» añade barras de progreso que se llenan en ~2 segundos. Soporta cuatro modos: normal (todas se llenan de forma independiente), auto-pop (se eliminan al llegar al 100 %), secuencial (una a la vez) y concurrente (como máximo 3 a la vez).",
+      "requirements": [
+        "Un único intervalo mueve todas las barras (no un intervalo por barra)",
+        "Normal: cada barra se llena de forma independiente",
+        "Auto-pop: las barras desaparecen al llenarse",
+        "Secuencial: solo se llena la primera barra incompleta",
+        "Concurrente: solo se llenan las tres primeras barras incompletas",
+        "Cambiar de modo reinicia las barras; el intervalo se detiene cuando no se está llenando nada",
+        "Las barras exponen `role=\"progressbar\"` con `aria-valuenow`"
+      ]
+    },
+    "tabs": {
+      "title": "Pestañas con soporte de teclado",
+      "prompt": "Construye un componente de pestañas (puedes usar `@base-ui/react/tabs`, como hace la referencia, o hacerlo tú mismo).",
+      "requirements": [
+        "Las pestañas se generan a partir de un array de configuración de `{ label, content }`",
+        "Las flechas del teclado mueven entre pestañas; la pestaña activa se indica visualmente y con `aria-selected`",
+        "Los paneles están vinculados a las pestañas (`aria-controls` / `aria-labelledby`)",
+        "Comenta el montaje diferido (lazy) de los paneles frente a mantenerlos montados y ocultos"
+      ]
+    },
+    "tic-tac-toe": {
+      "title": "Tres en raya",
+      "prompt": "Tres en raya para dos jugadores en un tablero de 3×3 con detección de ganador y reinicio.",
+      "requirements": [
+        "El tablero se crea con `Array.from` anidado (NO con `Array(3).fill(Array(3)...)`, que comparte las filas)",
+        "Los movimientos se ignoran en celdas ocupadas y una vez ganada la partida",
+        "El ganador se encuentra comprobando las 8 líneas ganadoras sobre un tablero aplanado",
+        "Muestra de quién es el turno, el ganador o un empate",
+        "El estado se actualiza de forma inmutable; Reiniciar restaura el tablero inicial"
+      ]
+    },
+    "stopwatch": {
+      "title": "Cronómetro con vueltas",
+      "prompt": "Un cronómetro con iniciar/pausar, reiniciar y vueltas, que muestra mm:ss.cs.",
+      "requirements": [
+        "El tiempo transcurrido se calcula con `Date.now() - start` (sin deriva), no contando ticks",
+        "Pausar y reanudar continúan desde el tiempo en pausa",
+        "Vuelta registra el tiempo actual; las vueltas se listan de la más reciente a la más antigua",
+        "Reiniciar borra el tiempo y las vueltas",
+        "El intervalo se limpia al pausar y al desmontar"
+      ]
+    },
+    "typewriter": {
+      "title": "Efecto máquina de escribir con controles",
+      "prompt": "Escribe el código de ejemplo en pantalla carácter a carácter, con pausar/reanudar y reiniciar.",
+      "requirements": [
+        "Los caracteres aparecen uno a uno a velocidad constante",
+        "Pausar detiene la escritura; reanudar continúa desde el mismo carácter (guarda el índice en una ref)",
+        "Reiniciar empieza de nuevo",
+        "Un cursor parpadeante sigue al texto",
+        "El temporizador se limpia al desmontar y al pausar"
+      ]
+    },
+    "traffic-light": {
+      "title": "Semáforo (máquina de estados)",
+      "prompt": "Construye un semáforo que cicla rojo → verde → amarillo → rojo, donde cada luz tiene su propia duración, con pausar/reanudar.",
+      "requirements": [
+        "Los estados y las duraciones viven en un único objeto de configuración (`{ red: { duration, next } … }`): una máquina de estados finita",
+        "Un `setTimeout` por estado, basado en la duración del estado ACTUAL (setInterval no puede variar el retraso)",
+        "El temporizador se limpia en cada transición, al pausar y al desmontar",
+        "Pausar se detiene en la luz actual; reanudar continúa desde esa luz (reiniciar su temporizador es aceptable)",
+        "El estado actual se expone a las tecnologías de asistencia (p. ej. `aria-label` / una región live), no solo mediante el color"
+      ]
+    },
+    "whack-a-mole": {
+      "title": "Whack-a-mole (atrapa al topo)",
+      "prompt": "Un juego de 15 segundos: los topos asoman en agujeros al azar; al hacer clic en uno se suma un punto.",
+      "requirements": [
+        "Una cuenta atrás desde 15 segundos termina el juego",
+        "Los topos aparecen al azar en un intervalo y se ocultan solos tras un timeout más corto",
+        "Hacer clic en un topo visible suma y lo oculta de inmediato",
+        "Todos los intervalos y timeouts se limpian cuando se acaba el tiempo y al desmontar",
+        "Un botón de reinicio restablece la puntuación y el temporizador"
+      ]
+    },
+    "action-form": {
+      "title": "Formulario con useActionState",
+      "prompt": "Construye un formulario de nombre + email usando el `<form action>` de React 19 y `useActionState`, con un estado pendiente mientras se «envía» (simula 1 s de latencia).",
+      "requirements": [
+        "Usa `useActionState(submitAction, initialState)`; lee los campos desde `FormData`",
+        "El botón de envío muestra «Enviando…» y está deshabilitado mientras está pendiente",
+        "Tras el envío, se muestra el estado devuelto",
+        "Los inputs son no controlados (`name` + `defaultValue`)"
+      ]
+    },
+    "form-validation": {
+      "title": "Formulario de registro con validación",
+      "prompt": "Un formulario de registro (usuario, email, contraseña, confirmar contraseña) con validación en tiempo real y un medidor de fortaleza de la contraseña.",
+      "requirements": [
+        "Los errores aparecen después de que se toque un campo o al enviar, no antes",
+        "El email se comprueba con una regex; las contraseñas deben coincidir",
+        "Un indicador de fortaleza de la contraseña se actualiza mientras escribes",
+        "El envío se bloquea mientras haya errores; el éxito muestra un estado «Cuenta creada»",
+        "Los errores están vinculados a los inputs (`aria-invalid`, `aria-describedby`)"
+      ]
+    },
+    "otp-input": {
+      "title": "Input de OTP",
+      "prompt": "Construye un input de código de un solo uso de 6 dígitos formado por casillas separadas.",
+      "requirements": [
+        "El estado es un array de dígitos; solo se aceptan números",
+        "Al escribir, el foco pasa a la siguiente casilla; Backspace en una casilla vacía pasa a la anterior",
+        "Las flechas del teclado mueven entre casillas",
+        "Pegar un código completo rellena todas las casillas",
+        "Muestra un estado de completo/verificado cuando se han introducido todos los dígitos",
+        "`inputMode=\"numeric\"` y `autoComplete=\"one-time-code\"` para móvil"
+      ]
+    },
+    "mention-box": {
+      "title": "Caja de @menciones",
+      "prompt": "Un input donde al escribir una palabra que empieza por `@` se abre una lista de usuarios coincidentes. Al elegir uno, la palabra se reemplaza por `@first_name`.",
+      "requirements": [
+        "Cuando la última palabra empieza por `@`, muestra los usuarios cuyo nombre o apellido contiene el texto que viene después",
+        "Al hacer clic en un usuario se reemplaza la palabra con `@` por `@first_name ` y se devuelve el foco al input",
+        "La lista se cierra con Escape, o cuando la última palabra ya no empieza por `@`",
+        "Extra: soporta menciones en mitad del texto usando `selectionStart`"
+      ]
+    },
+    "comment-reply-box": {
+      "title": "Publicaciones, comentarios y respuestas",
+      "prompt": "Un pequeño muro social: crear publicaciones, comentar en ellas y responder a los comentarios, mostrando marcas de tiempo relativas.",
+      "requirements": [
+        "Las publicaciones nuevas aparecen arriba",
+        "Cada publicación puede recibir comentarios; cada comentario puede recibir respuestas (actualizaciones inmutables anidadas)",
+        "Las marcas de tiempo se muestran de forma relativa («hace 5 min»)",
+        "Los envíos vacíos se ignoran",
+        "Las áreas de respuestas se pueden expandir y contraer"
+      ]
+    },
+    "auto-complete": {
+      "title": "Autocompletado con debounce",
+      "prompt": "Un cuadro de búsqueda que obtiene sugerencias mientras escribes. El código de partida (starter) incluye `mockFetch`, una API simulada con latencia aleatoria que respeta `AbortSignal`.",
+      "requirements": [
+        "Las peticiones llevan debounce (~300 ms)",
+        "Las peticiones obsoletas se cancelan con `AbortController`, de modo que las respuestas desordenadas no puedan ganar",
+        "Las coincidencias por prefijo se ordenan antes que las demás",
+        "Estados de carga, vacío («sin resultados») y error",
+        "Una consulta vacía limpia los resultados sin hacer una petición",
+        "Al enviar el formulario se usa la consulta actual"
+      ]
+    },
+    "user-list": {
+      "title": "Obtener una lista de usuarios de forma segura",
+      "prompt": "Obtén usuarios desde `https://jsonplaceholder.typicode.com/users` y renderízalos, con estados de carga y error.",
+      "requirements": [
+        "La carga, los datos y el error viven juntos en un único objeto de estado",
+        "La petición se aborta al desmontar (`AbortController`) y se ignora AbortError",
+        "Un estado HTTP no OK se trata como error",
+        "Cada usuario muestra nombre y email, con la key por id"
+      ]
+    },
+    "hacker-news": {
+      "title": "Lector de Hacker News",
+      "prompt": "Muestra las historias principales de la API pública de Hacker News (`/v0/topstories.json`, luego `/v0/item/{id}.json`), cargando más bajo demanda.",
+      "requirements": [
+        "Obtén la lista de ids una sola vez y luego las historias de una página en paralelo con `Promise.all`",
+        "«Cargar más» añade la página siguiente sin volver a pedir las anteriores",
+        "Muestra título, dominio, puntos y autor; los enlaces se abren en una pestaña nueva de forma segura (`rel=\"noopener\"`)",
+        "Estados de carga y error; el botón está deshabilitado mientras carga"
+      ]
+    },
+    "infinite-scroll": {
+      "title": "Scroll infinito",
+      "prompt": "Una lista de usuarios con scroll infinito desde `https://randomuser.me/api/?page=N&results=20&seed=...`.",
+      "requirements": [
+        "Un `IntersectionObserver` sobre el último elemento (o un centinela) carga la página siguiente",
+        "Protégete de peticiones concurrentes duplicadas (una bandera de carga)",
+        "Los resultados se añaden con una actualización funcional",
+        "El observer se desconecta y se vuelve a crear cuando cambia el último elemento (callback ref)",
+        "Un mensaje de error con un botón de reintentar, y un botón de «volver arriba»"
+      ]
+    },
+    "fetch-with-retry": {
+      "title": "Hook useFetchWithRetry",
+      "prompt": "Escribe un hook genérico `useFetchWithRetry<T>({ url, retries, delay })` que devuelva `{ data, loading, error }`, y una pequeña demo usando la API inestable proporcionada.",
+      "requirements": [
+        "Trata un estado HTTP no OK como un fallo (`fetch` solo rechaza ante errores de red)",
+        "Reintenta hasta `retries` veces con `delay` entre intentos y luego reporta el error",
+        "Aborta la petición en curso Y cancela un reintento programado en la limpieza del efecto",
+        "Ignora AbortError (sin estado de error tras desmontar o cambiar la url)",
+        "Se vuelve a ejecutar cuando cambian `url`, `retries` o `delay`; el hook es genérico sobre el tipo de respuesta"
+      ]
+    },
+    "offline-image-cache": {
+      "title": "Caché de imágenes sin conexión (IndexedDB)",
+      "prompt": "Permite a los usuarios añadir imágenes que se guardan en IndexedDB para que sobrevivan a las recargas y funcionen sin conexión, con búsqueda, borrado, vaciado total y uso de almacenamiento.",
+      "requirements": [
+        "Las imágenes se guardan como Blobs en un object store de IndexedDB (open/put/getAll/delete convertidos a promesas)",
+        "El renderizado usa object URLs que se revocan en la limpieza (sin fugas)",
+        "La búsqueda filtra por nombre; borrar y vaciar todo actualizan el store y la UI",
+        "Muestra el uso de almacenamiento (`navigator.storage.estimate()` donde esté disponible)",
+        "Estados de carga y error para cada operación asíncrona"
+      ]
+    },
+    "data-table": {
+      "title": "Tabla de datos ordenable y filtrable con scroll infinito",
+      "prompt": "Construye una tabla de uso sobre la API falsa proporcionada (`fetchUsage(query, offset, { signal, fail })`, 237 filas generadas, latencia de 300-800 ms, respeta `AbortSignal`). La ordenación, el filtrado y la paginación ocurren en la API; tú implementas su `compare` y toda la tabla. Las preguntas de seguimiento repasan la prueba técnica para hacer en casa en la que se basa.",
+      "requirements": [
+        "`compare` ordena los números numéricamente, las fechas cronológicamente y las cadenas con un collator que respeta la configuración regional y no distingue mayúsculas",
+        "Al hacer clic en una cabecera se ordena TODO el conjunto de datos por esa columna (a través de la API, reiniciando en la página 1); al hacer clic de nuevo se alterna asc/desc",
+        "Un `<select>` con etiqueta filtra por servicio; cambiar el filtro o el orden aborta la petición en curso para que una respuesta obsoleta nunca pueda ganar",
+        "Un único `IntersectionObserver` sobre una fila centinela carga la página siguiente de 25: sin listener de scroll, sin cargas duplicadas, y se detiene al final",
+        "Estados de carga, error con reintento (la opción `fail` de la API simula uno), vacío («Analytics» no tiene filas) y fin de lista",
+        "Las filas llevan como key el id del registro, nunca el índice ni un id aleatorio",
+        "Cada cabecera es un `<button>` dentro de `<th scope=\"col\">`, la columna ordenada tiene `aria-sort` y la tabla tiene un `<caption>`"
+      ]
+    },
+    "sort-rows": {
+      "title": "Ordenar las filas de una tabla por columna (sortRows)",
+      "prompt": "`sortRows(rows, key, dir = 'asc')` devuelve las filas ordenadas por `row[key]`. El código de partida (starter) es el comparador con `<`/`>` de la prueba para hacer en casa; hazlo correcto:\n\n- números numéricamente, y cadenas numéricas como números (`'9'` antes que `'10'`)\n- cadenas de fecha ISO y objetos `Date` cronológicamente, respetando los desfases de zona horaria\n- el resto de cadenas respetando la configuración regional y sin distinguir mayúsculas (`'apple'`, `'banana'`, `'Cherry'`, `'Éclair'`)\n- `null` / `undefined` siempre al final, en cualquier dirección\n- estable (los empates mantienen el orden de entrada, también con `'desc'`) y sin mutar el array de entrada"
+    },
+    "feature-flags": {
+      "title": "Feature flags con Context",
+      "prompt": "Construye un provider de feature flags que los componentes puedan leer y alternar, simulando una carga de 800 ms.",
+      "requirements": [
+        "Los flags viven en un provider de Context con un hook del estilo `useFeatureFlag(key)`",
+        "El valor del provider está memoizado (`useMemo` + `useCallback`) para que los consumidores no se vuelvan a renderizar innecesariamente",
+        "Alternar un indicador (flag) actualiza a todos los consumidores",
+        "Los flags desconocidos están desactivados por defecto; se muestra un estado de carga hasta que los flags se «obtienen»",
+        "Un envoltorio `<Feature flag=\"x\">` renderiza los hijos solo cuando está activado"
+      ]
+    },
+    "frequent-words": {
+      "title": "Palabras más frecuentes",
+      "prompt": "Analiza un texto y muestra las N palabras más frecuentes, excluyendo las palabras prohibidas que el usuario puede añadir y quitar.",
+      "requirements": [
+        "Tokeniza con una regex sobre el texto en minúsculas (`/[a-z0-9]+/g`)",
+        "Las palabras prohibidas van en un `Set` para búsquedas en O(1)",
+        "Cuenta con un `Map`; ordena por conteo descendente y, en empates, alfabéticamente",
+        "Los resultados se recalculan con `useMemo` cuando cambian el texto, la lista de prohibidas o N",
+        "Las palabras prohibidas se pueden añadir con Enter y quitar"
+      ]
+    },
+    "group-by-type": {
+      "title": "Agrupar valores por tipo",
+      "prompt": "Agrupa un array mixto en cubos por tipo y renderiza cada cubo.",
+      "requirements": [
+        "Usa `reduce` hacia un objeto indexado por tipo",
+        "`null` y los arrays tienen sus propios grupos (`typeof` dice «object» para ambos)",
+        "Cada grupo renderiza sus valores (los objetos/arrays se muestran como JSON)",
+        "El orden de los grupos es estable"
+      ]
+    },
+    "multi-stepper": {
+      "title": "Pago en varios pasos (checkout)",
+      "prompt": "Un asistente por pasos (stepper) de pago (Perfil → Envío → Facturación → Entrega) con un indicador de progreso y navegación siguiente/atrás.",
+      "requirements": [
+        "Los pasos salen de un array de configuración; el paso actual es un número",
+        "Los pasos completados muestran un check; el paso activo está resaltado",
+        "Atrás está deshabilitado en el primer paso; el último paso muestra «Completar compra»",
+        "La línea de progreso se rellena según el paso actual",
+        "Extra: persiste el borrador en localStorage"
+      ]
+    },
+    "reducer-todo": {
+      "title": "Todo con useReducer (frente a useState)",
+      "prompt": "Una lista de tareas con estados (Por hacer, En progreso, Completada), implementada con `useReducer`. Compárala con una versión con `useState`.",
+      "requirements": [
+        "Un reducer puro gestiona `ADD`, `UPDATE` (cambio de estado) y `DELETE` con un tipo de acción de unión discriminada",
+        "Enter añade una tarea; el input vacío se ignora",
+        "Cada elemento puede cambiar de estado y borrarse",
+        "Las filas están memoizadas para que editar una no vuelva a renderizar todas",
+        "Explica cuándo useReducer supera a useState"
+      ]
+    },
+    "transfer-list": {
+      "title": "Lista de transferencia",
+      "prompt": "Dos listas con checkboxes; mueve los elementos seleccionados (o todos) de una a otra.",
+      "requirements": [
+        "Los ids seleccionados se guardan en el estado; marcar un checkbox añade o quita su id",
+        "Mover los seleccionados → / ← y mover todos ⇒ / ⇐",
+        "Mover limpia la selección; los botones se deshabilitan cuando no hay nada que mover",
+        "Se conserva el orden de los elementos",
+        "Cada lista muestra su recuento"
+      ]
+    },
+    "imperative-handle": {
+      "title": "Input con useImperativeHandle",
+      "prompt": "Construye un input personalizado que exponga `focus()`, `clear()` y `shake()` a su padre mediante una ref, y botones en el padre que los llamen.",
+      "requirements": [
+        "El hijo recibe una ref (React 19: como prop; versiones anteriores: `forwardRef`)",
+        "`useImperativeHandle` expone SOLO focus, clear y shake, no el nodo del DOM en bruto",
+        "Shake dispara una animación CSS corta",
+        "El padre nunca toca directamente el DOM del input",
+        "Explica por qué este hook debe usarse con moderación"
+      ]
+    },
+    "folder-tree": {
+      "title": "Árbol del explorador de archivos",
+      "prompt": "Renderiza una estructura anidada de carpetas donde las carpetas se expanden y contraen, de forma recursiva.",
+      "requirements": [
+        "Un componente recursivo renderiza carpetas y archivos a cualquier profundidad",
+        "Las carpetas se abren y se cierran; los archivos muestran un icono según la extensión",
+        "La sangría refleja la profundidad",
+        "Extra: añade un archivo o carpeta dentro de cualquier carpeta (actualización inmutable del árbol)",
+        "Las carpetas son botones con `aria-expanded`"
+      ]
+    },
+    "calendar-day": {
+      "title": "Vista de día del calendario con eventos solapados",
+      "prompt": "Renderiza una agenda diaria (24 horas) y coloca los eventos según su hora; los eventos solapados no deben ocultarse entre sí.",
+      "requirements": [
+        "Convierte HH:mm a minutos; top = minuto de inicio, height = duración (1 minuto = 1 px)",
+        "Los eventos solapados se desplazan a la derecha para que cada uno siga visible: coloca cada evento en la primera columna que esté libre cuando empieza",
+        "Las líneas y etiquetas de hora se dibujan para todo el día",
+        "Cada evento muestra su título y su rango horario",
+        "Extra: reparte el ancho a partes iguales entre los eventos que se solapan"
+      ]
+    },
+    "snake-and-ladder": {
+      "title": "Serpientes y escaleras",
+      "prompt": "Serpientes y escaleras para dos jugadores en un tablero de 10×10 usando las serpientes y escaleras dadas.",
+      "requirements": [
+        "Las posiciones viven en el estado; una tirada mueve al jugador actual de 1 a 6",
+        "Caer en la cabeza de una serpiente o en el pie de una escalera salta a su otro extremo",
+        "No se puede pasar de 100; llegar exactamente a 100 gana",
+        "El tablero se renderiza en orden bustrofedon (las filas alternan de dirección)",
+        "Las serpientes, escaleras y fichas de los jugadores son visibles; Reiniciar empieza de nuevo"
+      ]
+    },
+    "virtual-dom": {
+      "title": "Renderizar un DOM virtual",
+      "prompt": "Escribe `virtualToReal(node)`, que convierta un árbol JSON (`{ type, props, children }`) en nodos reales del DOM, y renderiza el resultado en un contenedor.",
+      "requirements": [
+        "Las cadenas y los números se convierten en nodos de texto",
+        "Los elementos se crean con `document.createElement(type)`",
+        "Las props se aplican como atributos (`className` → `class`)",
+        "Los hijos se procesan recursivamente y se añaden",
+        "El contenedor se vacía antes de volver a renderizar (en un efecto, mediante una ref)"
+      ]
+    },
+    "ball-mover": {
+      "title": "Mover una bola (coordenadas del DOM)",
+      "prompt": "Al hacer clic en cualquier punto dentro de la caja, la bola se mueve para que su CENTRO quede donde hiciste clic, de forma suave.",
+      "requirements": [
+        "Usa `getBoundingClientRect()` y los `clientX/clientY` del evento para obtener coordenadas relativas a la caja",
+        "La bola se centra en el punto del clic (resta la mitad de su tamaño)",
+        "La bola permanece completamente dentro de la caja (clamp)",
+        "El movimiento se anima con `transform` y una transición, no con `top`/`left`",
+        "Funciona después de hacer scroll en la página"
+      ]
+    },
+    "vanilla-carousel": {
+      "title": "Carrusel (JS vanilla)",
+      "prompt": "Construye un carrusel de imágenes con botones anterior/siguiente y puntos en JS puro, con tamaño responsive. (Extra: swipe con pointer events.)",
+      "requirements": [
+        "Anterior/siguiente dan la vuelta",
+        "Los puntos reflejan y cambian la diapositiva activa",
+        "Las diapositivas se mueven con `transform: translateX`",
+        "Recalcula los tamaños al redimensionar la ventana",
+        "Los botones tienen etiquetas accesibles"
+      ]
+    },
+    "chess-board": {
+      "title": "Tablero de ajedrez con resaltado de diagonales",
+      "prompt": "Renderiza un tablero de ajedrez de 8×8. Al hacer clic en una casilla se resaltan las dos diagonales que pasan por ella.",
+      "requirements": [
+        "El tablero se genera con JS (64 casillas, colores alternos)",
+        "Un único click listener en el tablero (delegación de eventos) usando `data-row` / `data-col`",
+        "Se resaltan las dos diagonales que pasan por la casilla pulsada: mismo `r - c` o mismo `r + c`",
+        "Al hacer clic en otra casilla se borra el resaltado anterior"
+      ]
+    },
+    "multi-accordion": {
+      "title": "Acordeón con varias secciones abiertas",
+      "prompt": "Un acordeón de títulos de libros donde varias secciones pueden estar abiertas a la vez, cada una alternando su propio panel.",
+      "requirements": [
+        "Las secciones se renderizan a partir de un array de datos",
+        "Cada cabecera alterna su panel de forma independiente (pueden estar abiertas varias)",
+        "El icono refleja el estado abierto/cerrado",
+        "Un único event listener gestiona todas las cabeceras (delegación de eventos)",
+        "Extra: una opción para permitir solo una sección abierta a la vez"
+      ]
+    },
+    "position-playground": {
+      "title": "Zona de pruebas de position en CSS",
+      "prompt": "Construye una página que demuestre el posicionamiento static, relative, absolute, fixed y sticky, uno junto a otro.",
+      "requirements": [
+        "Una caja por cada valor de position, con una breve leyenda",
+        "La caja absolute se coloca respecto a un padre posicionado",
+        "El elemento fixed se queda quieto al hacer scroll",
+        "La cabecera sticky se queda pegada dentro de su contenedor con scroll",
+        "Se usa z-index para apilar dos cajas solapadas"
+      ]
+    },
+    "vanilla-progress-bar": {
+      "title": "Cola de barras de progreso (JS vanilla)",
+      "prompt": "Un botón «Añadir» añade una barra de progreso que se llena en ~2 segundos; las barras añadidas mientras una se está llenando esperan su turno.",
+      "requirements": [
+        "Las barras se llenan una tras otra (una cola)",
+        "El ancho se anima con suavidad",
+        "El intervalo se limpia cuando no se está llenando nada",
+        "`role=\"progressbar\"` con `aria-valuenow`"
+      ]
+    },
+    "theme-switcher": {
+      "title": "Selector de tema (claro / oscuro / sistema)",
+      "prompt": "Construye un selector de tema con tres opciones: Claro, Oscuro y Sistema, que se recuerde entre recargas.",
+      "requirements": [
+        "Los colores del tema son propiedades personalizadas de CSS que se cambian con una clase o un atributo data en `<html>`",
+        "«Sistema» sigue `prefers-color-scheme` y se actualiza en vivo cuando cambia la configuración del SO",
+        "La elección se guarda en localStorage y se aplica al cargar sin parpadeo",
+        "El selector es accesible con teclado y muestra la opción actual"
+      ]
+    },
+    "vanilla-tic-tac-toe": {
+      "title": "Tres en raya (JS vanilla)",
+      "prompt": "Construye el tres en raya con APIs del DOM puras.",
+      "requirements": [
+        "Las celdas del tablero se crean en JS; un único click listener delegado",
+        "Las celdas ocupadas y los movimientos posteriores a una victoria se ignoran",
+        "Detección del ganador sobre las 8 líneas; detección de empate",
+        "El texto de estado muestra el turno o el resultado; Reiniciar funciona",
+        "El contenido de la celda se establece con `textContent`, no con `innerHTML`"
+      ]
+    },
+    "vanilla-form": {
+      "title": "Formulario con validación en vivo (JS vanilla)",
+      "prompt": "Un formulario pequeño que valida mientras escribes y muestra un resumen al enviar.",
+      "requirements": [
+        "Usa eventos `input` para la validación en vivo y `submit` con `preventDefault`",
+        "Los errores se muestran junto a cada campo y se vinculan con `aria-describedby`",
+        "El envío se bloquea mientras sea inválido",
+        "Los valores enviados se muestran en un resumen"
+      ]
+    },
+    "phone-directory": {
+      "title": "Agenda telefónica",
+      "prompt": "Añade contactos (nombre, móvil, email) a una tabla con validación, búsqueda y ordenación.",
+      "requirements": [
+        "Validación: el nombre solo letras/espacios, el móvil exactamente 10 dígitos, un email válido; muestra un mensaje de error",
+        "Las entradas válidas se añaden a la tabla y el formulario se reinicia",
+        "La búsqueda filtra las filas por número de móvil mientras escribes, con un mensaje de «sin resultados»",
+        "Al hacer clic en la cabecera Nombre se ordena ascendente/descendente",
+        "Las filas se construyen con APIs del DOM / `textContent` (sin XSS)"
+      ]
+    },
+    "swapi-table": {
+      "title": "Tabla de la API de Star Wars",
+      "prompt": "Obtén personajes desde `https://swapi.dev/api/people` y renderízalos en una tabla, con estados de carga y error.",
+      "requirements": [
+        "Usa `fetch` con async/await y comprueba `response.ok`",
+        "Muestra una fila de carga mientras obtiene los datos y un mensaje de error si falla",
+        "Renderiza las columnas de nombre, altura, masa y género",
+        "Paginación con las URLs `next` / `previous` de la API"
+      ]
+    },
+    "swapi-table-cached": {
+      "title": "Tabla de Star Wars con caché",
+      "prompt": "La misma tabla, pero guardando en caché cada página de resultados para que volver a una página no la vuelva a pedir.",
+      "requirements": [
+        "Las respuestas se cachean por URL (en memoria y/o localStorage)",
+        "Una página en caché se renderiza al instante sin petición de red",
+        "Extra: la caché expira pasado un tiempo (TTL)",
+        "Las notas de la página cubren los compromisos de usar localStorage como caché (tamaño, API síncrona, datos obsoletos)"
+      ]
+    },
+    "fu-f1": {
+      "title": "Preguntas de seguimiento que te hacen los entrevistadores tras construirlo",
+      "front": "Has terminado el widget. ¿Para qué preguntas de seguimiento debes estar preparado en: una barra de progreso, círculos que se solapan, un input de OTP, un todo con reducer, un contador de frecuencia de palabras, un carrusel y una caja de menciones?",
+      "back": "- **Barra de progreso**: una versión circular: círculo SVG con `stroke-dasharray` = circunferencia y `stroke-dashoffset` = circunferencia × (1 − progreso).\n- **Círculos que se solapan**: con miles de círculos las comprobaciones por pares son O(n²); usa particionado espacial (una cuadrícula o un **quadtree**) para comparar solo los círculos cercanos.\n- **Input de OTP**: `autoComplete=\"one-time-code\"`, modo de entrada numérico, soporte de pegado, limitación de intentos (rate limiting) y enmascarado en pantallas compartidas.\n- **Todo con reducer**: Context + `useReducer` es un Redux ligero; usa un store con selectores cuando los re-renders empiecen a doler.\n- **Frecuencia de palabras**: cuenta en un `Map` (o `Object.create(null)`), no en `{}`, para que palabras como «constructor» no colisionen con las claves del prototipo.\n- **Carrusel**: precarga la siguiente diapositiva, soporta swipe con pointer events y pausa la reproducción automática al pasar el cursor y al enfocar.\n- **Caja de menciones**: posiciona la lista con una librería de floating-UI y usa el patrón combobox (`role=\"listbox\"`, `aria-activedescendant`) para usuarios de teclado."
+    },
+    "dt-f-infinite-scroll": {
+      "title": "Lista de comprobación del scroll infinito",
+      "front": "Vas a añadir scroll infinito a una lista o tabla. ¿Qué hay en tu checklist?",
+      "back": "- **Un solo disparador**: una fila centinela vigilada por un único `IntersectionObserver` (`root` = el contenedor con scroll si lo hay, `rootMargin` para precargar). Sin listener de scroll.\n- **Protege con el estado actual**: «cargar más» se ignora salvo que esté inactivo y haya `hasMore`; hazlo en un reducer o en una ref, no con un valor capturado en una closure.\n- **`hasMore` en una sola unidad**: filas cargadas < total, o «el servidor devolvió un cursor siguiente». Deja de observar al llegar al final.\n- **Primera página corta**: volver a observar un centinela visible se dispara de inmediato, así que vuelve a engancharlo tras cada carga y la página siguiente llegará sola.\n- **Cambio de filtro / orden**: aborta la petición en curso, vuelve a la página 1, vacía las filas.\n- **Orden estable**: la paginación por offset necesita un orden total (desempata por id), o usa paginación por cursor cuando se insertan filas en vivo.\n- **Estados**: carga, error con reintento, vacío, fin de lista. Keys a partir de los ids de los datos.\n- **Escala y a11y**: virtualiza miles de filas; anuncia las cargas en una región `role=\"status\"`; ofrece un botón «Cargar más» como alternativa."
+    },
+    "dt-f-sortable-table": {
+      "title": "Tabla ordenable: comparador y marcado",
+      "front": "¿Qué hace correcta a una tabla de datos ordenable, tanto la ordenación en sí como el marcado de las cabeceras?",
+      "back": "- **Ordena y luego pagina**: ordena todo el conjunto de datos (o envía la ordenación al servidor y reinicia en la página 1), nunca solo las filas cargadas.\n- **Compara según el tipo**: números con `a - b`, fechas por timestamp, cadenas con `Intl.Collator` (sensible a mayúsculas y acentos); los valores vacíos al final en ambas direcciones.\n- **Estable**: `Array.prototype.sort` es estable desde ES2019; para desc invierte el signo en lugar de dar la vuelta al array, y copia primero (`[...rows]` o `toSorted`).\n- **Alternar**: la misma columna invierte asc/desc, una columna nueva empieza en asc.\n- **Marcado**: `<th scope=\"col\">` que contiene un `<button type=\"button\">`; `aria-sort` solo en la cabecera ordenada; glifo de flecha con `aria-hidden`; un `<caption>` que nombre la tabla y el orden actual."
+    },
+    "dt-bug-uuid-keys": {
+      "title": "Encuentra el bug: keys con uuid en el render",
+      "prompt": "¿Qué les pasa a estas filas cada vez que la tabla se vuelve a renderizar (se carga una página, se hace clic en una cabecera)?",
+      "why": "Las keys deben ser únicas Y estables entre renders. Un uuid nuevo en cada render nunca coincide con la key del render anterior, así que React destruye cada `<tr>` y construye DOM nuevo: es lento para listas largas, y se pierden el foco, la selección y cualquier estado de fila. Usa el id del registro (`key={row.id}`); si los datos no lo tienen, asigna ids una sola vez cuando lleguen, nunca durante el render. **No basta con que sean únicas:** la unicidad sin estabilidad es justo lo que fuerza el remontaje. **No reutiliza por posición:** una key que no coincide es un elemento nuevo; la posición solo importa sin keys o con keys de índice. **No hay aviso de key duplicada:** los uuid nunca colisionan, así que React se queda en silencio, y por eso esto sobrevive a la revisión.",
+      "options": [
+        "Todas las filas se desmontan y se vuelven a montar, porque ninguna key coincide con la del render anterior",
+        "Nada: las keys solo tienen que ser únicas entre hermanos, y los uuid son únicos",
+        "React reutiliza las filas por posición porque todas las keys son cadenas",
+        "React muestra un aviso de key duplicada"
+      ]
+    },
+    "dt-bug-stale-observer": {
+      "title": "Encuentra el bug: closures obsoletas en el observer",
+      "prompt": "El callback del observer llama a `loadMoreData`, que lee `currentPage`, `displayData` y `data`, pero el efecto solo lista `[isFetching, totalItems]`. ¿Qué afirmaciones son verdaderas?",
+      "why": "Una closure ve los valores del render que la creó. Las dependencias no listan lo que lee el callback, así que la corrección depende de que `isFetching` cambie. Soluciones robustas: actualizaciones funcionales (`setRows(prev => [...prev, ...next])`, `setPage(p => p + 1)`), o un reducer para que el observer solo despache `loadMore` y el reducer decida con el estado actual. `useEffectEvent` (estable en React 19.2) también da a un efecto un callback no reactivo que lee los valores más recientes. `react-hooks/exhaustive-deps` avisa de las dependencias que faltan. **No, los efectos no leen los últimos valores:** cada ejecución de un efecto captura los valores de un render; ese es todo el problema de la closure obsoleta.",
+      "options": [
+        "Solo funciona por casualidad: isFetching cambia tras cada carga, lo que hace que se vuelva a crear el observer con un loadMoreData nuevo",
+        "Si un filtro nuevo devuelve un array de datos distinto de la misma longitud, el observer puede seguir cortando el array antiguo",
+        "El callback de setTimeout escribe displayData del render que lo programó, sobrescribiendo cualquier cosa que haya cambiado durante ese segundo",
+        "Los efectos siempre leen las props y el estado más recientes, así que una closure obsoleta es imposible aquí"
+      ]
+    },
+    "dt-bug-cleartimeout": {
+      "title": "Encuentra el bug: clearTimeout sobre una variable local nueva",
+      "prompt": "¿Qué cancela `clearTimeout(timer)`?",
+      "why": "Cada llamada obtiene su propio `timer`; el id de la llamada anterior ya no está. Para cancelar un timeout más tarde, guarda el id en algún sitio que sobreviva a la llamada (`timerRef.current`) y límpialo también en la limpieza de un efecto para que no pueda dispararse tras desmontar. **No el timeout de la llamada anterior:** ese id estaba en la variable local de otra llamada. **No todos los timeouts pendientes:** `clearTimeout` solo limpia el id que le pasas. **No lanza una excepción:** los ids desconocidos o inválidos se ignoran en silencio.",
+      "options": [
+        "Nada: timer es una variable local nueva puesta a 0 en cada llamada, así que nunca se cancela ningún timeout anterior",
+        "El timeout programado por la llamada anterior a loadMoreData",
+        "Todos los timeouts pendientes de la página",
+        "Lanza una excepción, porque 0 no es un id de temporizador válido"
+      ]
+    },
+    "dt-bug-pages-vs-items": {
+      "title": "Encuentra el bug: comparar páginas con elementos",
+      "prompt": "95 filas, 20 por página, `currentPage` empieza en 1 y `totalItems` es `data.length`. ¿Cuándo se detiene la carga?",
+      "why": "La condición compara un número de páginas con un número de filas. Tras la página 5 ya se muestran todas las filas, pero `5 < 95`, así que cada intersección programa otra carga de un segundo de un trozo vacío, y como volver a observar un elemento visible se dispara de inmediato, entra en bucle mientras el final esté en pantalla. Deriva el final en una sola unidad: `hasMore = displayData.length < data.length` (o `currentPage < Math.ceil(total / perPage)`), y deja de observar cuando sea falso. **No tras la página 5:** eso es lo que quería el autor, no lo que comprueba el código. **No tras la página 4:** el bug carga de más, no de menos. **No de inmediato:** `1 < 95` es verdadero.",
+      "options": [
+        "Solo cuando currentPage llega a 95, así que sigue «cargando» páginas vacías mucho después de que se muestren todas las filas",
+        "Tras la página 5, cuando se muestran las 95 filas",
+        "Tras la página 4, así que las últimas 15 filas nunca aparecen",
+        "De inmediato, porque currentPage empieza en 1"
+      ]
+    },
+    "dt-bug-double-trigger": {
+      "title": "Encuentra el bug: listener de scroll más IntersectionObserver",
+      "prompt": "Tanto un listener de scroll como un IntersectionObserver llaman a `loadMoreData`. ¿Cuál es la mejor solución?",
+      "why": "El observer ya avisa cuando el centinela entra en vista, de forma asíncrona y sin leer el layout. Dos disparadores pueden llamar ambos a `loadMoreData` antes del re-render que establece `isFetching`, y ambas closures siguen viendo `false`, así que se inician dos cargas. Pon la protección donde vea el estado actual (un reducer que ignore `loadMore` salvo que esté inactivo, o una ref). **No el listener de scroll:** lee el layout en cada evento de scroll, y si la primera página no llena la pantalla no hay scroll, así que nunca carga. **No el debounce:** añade latencia y oculta la condición de carrera en lugar de eliminarla. **No la comprobación de isFetching:** lee un estado capturado en cada closure, que no cambia hasta que React vuelve a renderizar.",
+      "options": [
+        "Quedarse solo con el IntersectionObserver sobre una fila centinela, y hacer que «cargar más» no haga nada salvo que esté inactivo y queden filas",
+        "Quedarse solo con el listener de scroll, con throttle, porque es más fiable",
+        "Mantener ambos, pero con debounce de 200 ms en loadMoreData",
+        "Mantener ambos: la comprobación de isFetching ya evita cargas duplicadas"
+      ]
+    },
+    "dt-bug-sort-loaded-only": {
+      "title": "Encuentra el bug: ordenar solo las filas cargadas",
+      "prompt": "Hay 20 de 500 filas cargadas y el usuario ordena Cost de forma descendente. ¿Qué ve?",
+      "why": "Primero ordena, luego pagina: ordena todo el conjunto de datos y córtalo (en el cliente), o envía la ordenación al servidor y reinicia desde la página 1. El comparador con `<` tiene además sus propios bugs: las cadenas numéricas se comparan como texto («10» < «9»), las fechas que no son ISO se comparan como texto, y las mayúsculas importan («Z» < «a»). **No las 20 más caras:** solo las filas cargadas participan en la ordenación. **No las 500 ordenadas:** recalcular sigue ordenando solo `displayData`. **No un error:** copiar el estado en un array nuevo es la forma correcta de ordenar sin mutarlo.",
+      "options": [
+        "Las 20 filas cargadas reordenadas; a medida que se cargan más páginas, aparecen filas más caras por encima de las que ya se habían visto",
+        "Las 20 filas más caras de las 500",
+        "Las 500 filas ordenadas, porque sortedData se recalcula en cada render",
+        "Un error, porque displayData es estado y no se puede copiar"
+      ]
+    },
+    "dt-bug-filter-race": {
+      "title": "Encuentra el bug: cambios rápidos de filtro",
+      "prompt": "El usuario elige «Storage» y enseguida «Compute», y la respuesta de Storage llega la última. ¿Qué se muestra y cuál es la solución?",
+      "why": "Nada cancela la petición antigua, así que gana la respuesta que llegue la ÚLTIMA. Cancélala en la limpieza:\n\n```js\nuseEffect(() => {\n  const controller = new AbortController();\n  fetch(url, { signal: controller.signal })\n    .then((r) => r.json())\n    .then(setRows)\n    .catch((e) => { if (e.name !== 'AbortError') setError(e); });\n  return () => controller.abort();\n}, [selectedValue]);\n```\n\nUna bandera `ignore` puesta a true en la limpieza también funciona (descarta la respuesta pero no cancela la llamada de red). Una librería de consultas con clave por el filtro lo hace por ti. **No el estado más reciente:** el `setState` de la respuesta tardía ES la actualización más reciente. **No el array de dependencias:** `selectedValue` ya está ahí. **No el orden de las peticiones:** peticiones HTTP independientes pueden terminar en cualquier orden.",
+      "options": [
+        "Filas de Storage bajo el filtro Compute; aborta la petición (o pon una bandera ignore) en la limpieza del efecto",
+        "Filas de Compute, porque React siempre conserva el estado más reciente",
+        "Filas de Storage; añade selectedValue al array de dependencias",
+        "Filas de Compute, porque las respuestas de fetch llegan en el orden en que se enviaron las peticiones"
+      ]
+    },
+    "dt-bug-response-ok": {
+      "title": "Encuentra el bug: gestión de errores de dos fetches",
+      "prompt": "¿Qué afirmaciones sobre esta gestión de errores son verdaderas?",
+      "why": "`fetch` solo rechaza ante un fallo de red, CORS o un abort; un 404 o un 500 se resuelve con normalidad. Comprueba `if (!res.ok) throw new Error(\"HTTP \" + res.status)` antes de `.json()`, guarda el error en el estado y renderiza un mensaje con un reintento. `Promise.all` rechaza en el primer fallo, así que usa `Promise.allSettled` (o dos peticiones independientes) cuando una mitad es útil por sí sola. Además falta un estado de carga. **No, fetch no rechaza ante un no-2xx:** se resuelve con `ok: false`; solo analizar una página de error HTML lanzaría una excepción, y entonces solo por casualidad.",
+      "options": [
+        "Un 404 cuyo cuerpo es un objeto JSON de error se trata como éxito y se guarda como filas de la tabla",
+        "Si falla, el usuario solo ve una tabla vacía: sin mensaje de error ni reintento",
+        "Si cualquiera de las dos peticiones falla, también se pierde el resultado de la otra",
+        "fetch rechaza ante cualquier estado que no sea 2xx, así que el bloque catch ya gestiona los errores HTTP"
+      ]
+    },
+    "dt-bug-dropdown-shape": {
+      "title": "Encuentra el bug: forma de las opciones que no coincide",
+      "prompt": "App construye opciones `{ key, label }` pero el Dropdown lee `option.value`. ¿Qué valor recibe `onChange` cuando se elige un recurso?",
+      "why": "React descarta un atributo cuyo valor es `undefined`, y un `<option>` sin atributo `value` informa de su contenido de texto como valor. Así que funciona mientras la etiqueta y el id coinciden, y se rompe en cuanto difieren («Virtual Machines» frente a `vm`, o una etiqueta traducida). TypeScript no lo detectó: `useState([])` infiere `never[]` y `res.json()` devuelve `any`, así que ambas formas compilan. Solución: un tipo `Option` compartido, mapear a `{ value: r, label: r }` y tipar el estado como `useState<Option[]>([])`. **No undefined:** el DOM recurre al texto. **No el índice:** `key` es solo de React y nunca llega al DOM. **No una cadena vacía:** solo la opción de marcador tiene `value=\"\"`.",
+      "options": [
+        "El texto de la etiqueta: una opción sin atributo value usa su texto, así que solo funciona por casualidad",
+        "undefined, así que la petición va a /api/resources/undefined",
+        "El índice, porque React pasa key como valor",
+        "Una cadena vacía para cada opción"
+      ]
+    },
+    "dt-bug-loose-types": {
+      "title": "Encuentra el bug: tipos que esconden bugs",
+      "prompt": "¿Cuáles de estas decisiones de tipado dejan que compilen bugs reales?",
+      "why": "`any` desactiva la comprobación allí por donde pasa. Tipa el registro (`type Usage = { id: string; cost: number; date: string; ... }`), haz la tabla genérica (`Column<T> = { key: keyof T & string; label: string }`, `Table<T>`) y valida el JSON en la frontera (una librería de esquemas o un type guard) para que `any` se detenga ahí. **No es necesario para datos dinámicos:** `Record<string, unknown>` compila bien; estrechas un valor antes de renderizarlo, que es justo la comprobación que `any` se salta.",
+      "options": [
+        "resourceData guarda registros de uso pero está tipado como definiciones de columnas; res.json() devuelve any, así que se acepta",
+        "La firma de índice any permite que una celda sea un objeto (un crash en tiempo de ejecución) o un tipo mixto en la ordenación, sin ningún error",
+        "column.key es un string simple, así que un error tipográfico en una key de columna compila y renderiza una columna vacía",
+        "Una firma de índice any es necesaria porque los datos de la API son dinámicos; unknown no compilaría"
+      ]
+    },
+    "dt-bug-th-a11y": {
+      "title": "Encuentra el bug: una cabecera de tabla clicable",
+      "prompt": "¿Qué falla en esta cabecera ordenable para usuarios de teclado y de lectores de pantalla?",
+      "why": "Un `<th>` no es interactivo. Pon un botón de verdad dentro y expón el estado en la celda de cabecera:\n\n```tsx\n<th scope=\"col\" aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}>\n  <button type=\"button\" onClick={() => sortBy(col.key)}>\n    {col.label} <span aria-hidden=\"true\">{active ? (dir === 'asc' ? '▲' : '▼') : ''}</span>\n  </button>\n</th>\n```\n\nPon `aria-sort` solo en la columna ordenada, y da a la tabla un `<caption>`. **No tabIndex:** hace que la celda sea enfocable, pero Enter y Espacio siguen sin hacer nada y sigue sin tener rol de botón; un `<button>` te da las tres cosas gratis.",
+      "options": [
+        "No se puede enfocar ni activar con el teclado",
+        "El estado de la ordenación no se expone: no hay aria-sort, solo un glifo",
+        "Nada indica a las tecnologías de asistencia que se puede hacer clic: no tiene rol de botón",
+        "Añadir tabIndex={0} al th lo arregla por completo"
+      ]
+    },
+    "dt-bug-derived-state": {
+      "title": "Encuentra el bug: estado derivado sincronizado con un efecto",
+      "prompt": "¿Cuál es el problema con `totalItems`?",
+      "why": "Todo lo que puedas calcular a partir de props o estado debe calcularse durante el render. Aquí, el primer render tras nuevos `data` sigue mostrando el recuento antiguo, y luego el efecto lo corrige con un segundo render. La paginación que debe reiniciarse con datos nuevos (¡aquí `currentPage` nunca se reinicia!) pertenece al evento que cambia el filtro, o remonta la tabla con `key={filter}`. (`data?.length` junto a `data.slice` también es incoherente: si `data` pudiera ser undefined, `slice` lanza una excepción igualmente.) **No es el patrón recomendado:** la documentación de React lo recoge en «You might not need an effect». **No una ref:** una ref no actualizaría la UI y seguiría duplicando los datos. **No useMemo:** `.length` es gratis; memoiza solo los cálculos costosos.",
+      "options": [
+        "Se deriva de las props, así que calcúlalo en el render (data.length); el efecto añade un render extra en el que está desincronizado",
+        "Nada: copiar props al estado con un efecto es el patrón recomendado",
+        "Debería ser una ref, para evitar el re-render",
+        "Debería envolverse en useMemo"
+      ]
+    },
+    "dom-q1": {
+      "title": "clientX frente a pageX frente a offsetX",
+      "prompt": "Posicionas un tooltip con `position: absolute` en el punto del clic en una página con scroll. ¿Qué coordenadas del ratón usas?",
+      "why": "Un tooltip con posición absoluta se coloca en coordenadas del documento, así que necesitas incluir el desplazamiento del scroll: `pageX = clientX + scrollX`. **No clientX/Y:** relativas al viewport, así que en una página con scroll el tooltip queda demasiado arriba (es lo correcto para `position: fixed`). **No offsetX/Y:** relativas al elemento hijo que recibió el clic, así que saltan de un lado a otro. **No screenX/Y:** relativas al monitor físico, sin relación con la página.",
+      "options": [
+        "`pageX/pageY` (relativas al documento, incluyen el scroll)",
+        "`clientX/clientY` (relativas al viewport)",
+        "`offsetX/offsetY` (relativas al objetivo del evento)",
+        "`screenX/screenY` (monitor)"
+      ]
+    },
+    "dom-q2": {
+      "title": "offsetWidth frente a clientWidth frente a scrollWidth",
+      "prompt": "Un div tiene bordes de 10 px y padding de 20 px. ¿Qué propiedad incluye el borde?",
+      "why": "`offsetWidth` es la caja renderizada: contenido + padding + borde (+ barra de scroll). **No clientWidth:** solo contenido + padding, excluye el borde. **No scrollWidth:** el ancho completo del contenido desplazable incluyendo el desbordamiento, que tampoco incluye el borde. **No clientLeft:** es solo el grosor del borde izquierdo (10 px), no el ancho del elemento.",
+      "options": ["`offsetWidth`", "`clientWidth`", "`scrollWidth`", "`clientLeft`"]
+    },
+    "dom-f1": {
+      "title": "¿Está en el viewport?",
+      "front": "¿Cómo compruebas si un elemento es visible en el viewport, y cuál es el enfoque moderno mejor?",
+      "back": "Comprobación manual con `getBoundingClientRect()` (relativo al viewport):\n\n```\nconst r = el.getBoundingClientRect();\nconst visible = r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0;\n```\n\nPero llamarlo en cada scroll fuerza el layout. Prefiere **IntersectionObserver**: asíncrono, sin layout thrashing, con thresholds y rootMargin. Es la base del lazy loading, el scroll infinito y el seguimiento de impresiones."
+    },
+    "img-f1": {
+      "title": "srcset con descriptores w frente a x, y <picture>",
+      "front": "¿Cuándo usas `srcset` con descriptores x, con descriptores w, y `<picture>`?",
+      "back": "- **Descriptores x** (`img.jpg 1x, img@2x.jpg 2x`): imágenes de tamaño fijo (iconos, logos). El navegador ajusta según la densidad de píxeles del dispositivo; no hace falta `sizes`.\n- **Descriptores w** (`small.jpg 480w, large.jpg 1200w`) + **sizes**: imágenes fluidas. El navegador calcula el ancho del layout a partir de `sizes`, lo multiplica por el DPR y elige el archivo más cercano. `sizes` es obligatorio, o el navegador asume 100vw.\n- **`<picture>` + `<source media>`**: **dirección de arte** (un recorte distinto por breakpoint). Gana la primera source que coincide; `<img>` es la alternativa (fallback)."
+    },
+    "img-o1": {
+      "title": "Cómo carga el navegador una imagen adaptable (responsive)",
+      "prompt": "Ordena lo que ocurre con un `<img>` con width/height, srcset y sizes.",
+      "why": "El preload scanner descarga las imágenes antes de que llegue el CSS, así que los atributos del HTML determinan cada decisión. Si faltan width/height se produce CLS; si falta sizes el navegador asume 100vw y descarga de más; cargar con lazy la imagen LCP retrasa el LCP.",
+      "items": [
+        "Reservar espacio a partir de la relación de aspecto de width/height (evita el desplazamiento de layout)",
+        "Evaluar `sizes` para predecir el ancho renderizado (el CSS aún no se ha cargado)",
+        "Multiplicar por la densidad de píxeles del dispositivo y elegir el mejor candidato de `srcset`",
+        "Descargar (respetando `loading=\"lazy\"` / `fetchpriority`)",
+        "Decodificar y pintar en la caja reservada"
+      ]
+    }
+  }
+}

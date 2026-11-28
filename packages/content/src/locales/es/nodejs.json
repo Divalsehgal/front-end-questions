@@ -1,0 +1,89 @@
+{
+  "title": "Node.js",
+  "blurb": "El event loop de Node y sus fases, nextTick vs promesas, el grupo de hilos (thread pool) de libuv, el caché de módulos y qué bloquea un servidor.",
+  "topics": {
+    "event-loop": "Event loop y libuv",
+    "modules-runtime": "Módulos y runtime"
+  },
+  "questions": {
+    "nd-o1": {
+      "title": "Fases del event loop",
+      "prompt": "Ordena las fases de una vuelta del event loop de Node.js.",
+      "why": "Entre CADA callback, Node vacía los callbacks de process.nextTick y luego la cola de microtareas de promesas. La fase poll es donde Node espera I/O cuando no tiene nada más que hacer.",
+      "items": [
+        "Timers (callbacks de setTimeout / setInterval)",
+        "Callbacks pendientes (pending callbacks: callbacks de I/O diferidos)",
+        "Inactivo y preparación (idle, prepare; interno)",
+        "Sondeo (poll: recupera nuevo I/O; puede bloquearse aquí esperando)",
+        "Comprobación (check: callbacks de setImmediate)",
+        "Callbacks de cierre (close callbacks, p. ej. socket.on('close'))"
+      ]
+    },
+    "nd-q1": {
+      "title": "nextTick vs promesas vs timers",
+      "prompt": "¿Qué imprime esto en Node.js?",
+      "why": "El orden es: código síncrono, luego la cola de `process.nextTick` (Node la vacía antes que las promesas), luego las microtareas de promesas y después las fases del loop. En el módulo principal, `setTimeout(0)` vs `setImmediate` no es determinista: depende de si el timer de 1 ms ya venció cuando el loop entra en la fase de timers. **No promesa antes que nextTick:** nextTick tiene prioridad sobre la cola de promesas. **No nextTick antes que lo síncrono:** nada asíncrono se ejecuta hasta que termina el script actual. **No timers antes que nextTick/promesa:** ambas colas de tipo microtarea se vacían antes de cualquier fase del loop.",
+      "options": [
+        "sync, nextTick, promise, y luego timeout e immediate en cualquier orden",
+        "sync, promise, nextTick, timeout, immediate",
+        "nextTick, sync, promise, immediate, timeout",
+        "sync, timeout, immediate, nextTick, promise"
+      ]
+    },
+    "nd-q2": {
+      "title": "Dentro de un callback de I/O",
+      "prompt": "Dentro de un callback de `fs.readFile` programas `setTimeout(fn, 0)` y `setImmediate(fn2)`. ¿Cuál se ejecuta primero?",
+      "why": "Un callback de I/O se ejecuta en la fase poll, y la siguiente fase es check (`setImmediate`); los timers solo vuelven en la siguiente iteración del loop, así que `setImmediate` gana siempre. **No setTimeout siempre:** los timers vienen después de check desde dentro de poll. **No aleatorio:** la carrera solo existe en el módulo principal, donde el loop aún no ha empezado. **No hasta el siguiente readFile:** ambos callbacks se programan de forma independiente de cualquier otro I/O.",
+      "options": ["setImmediate, siempre", "setTimeout, siempre", "Es aleatorio", "Ninguno se ejecuta hasta el siguiente readFile"]
+    },
+    "nd-q3": {
+      "title": "¿Qué usa el grupo de hilos (thread pool)?",
+      "prompt": "¿Qué operaciones se ejecutan en el grupo de hilos (thread pool) de libuv (4 hilos por defecto)?",
+      "why": "El pool de libuv se encarga del trabajo que el SO no puede hacer de forma asíncrona: la mayoría de las operaciones de `fs`, `crypto` intensivo en CPU (`pbkdf2`, `randomBytes`, `scrypt`), zlib y `dns.lookup` (llama al `getaddrinfo` bloqueante). **No el I/O de sockets TCP/HTTP:** los sockets de red usan directamente los mecanismos no bloqueantes del SO (epoll/kqueue/IOCP) en el loop principal. Sube `UV_THREADPOOL_SIZE` si se ejecutan muchas tareas del pool a la vez.",
+      "options": [
+        "La mayoría de las operaciones de archivos de `fs`",
+        "`crypto.pbkdf2` / `crypto.randomBytes` y la compresión zlib",
+        "`dns.lookup`",
+        "El I/O de sockets TCP/HTTP"
+      ]
+    },
+    "nd-q4": {
+      "title": "Dejar sin servicio al event loop",
+      "prompt": "¿Cuál puede congelar un servidor Node para TODOS los usuarios?",
+      "why": "Node ejecuta tu JS en un solo hilo, así que el trabajo de CPU síncrono (`JSON.parse` de 50MB, un bucle pesado) bloquea todas las peticiones, y una cadena interminable de `process.nextTick` deja sin servicio al loop porque la cola de nextTick se vacía antes de que pueda ejecutarse cualquier fase. **No esperar una consulta lenta con await:** el await cede el control y el loop atiende a otros mientras tanto. **No muchas peticiones esperando a la red:** esperar I/O no bloquea. Delega el trabajo de CPU a `worker_threads`, una cola u otro servicio.",
+      "options": [
+        "`JSON.parse` sobre un string de 50MB, o un bucle intensivo en CPU en un handler de petición o Server Component",
+        "Esperar con await una consulta lenta a la base de datos",
+        "Muchas peticiones HTTP concurrentes esperando a la red",
+        "Una cadena recursiva de process.nextTick que nunca termina"
+      ]
+    },
+    "nd-f1": {
+      "title": "¿Node es de un solo hilo (single-threaded)?",
+      "front": "«¿Node.js es single-threaded?» Da la respuesta precisa.",
+      "back": "**Tu JavaScript se ejecuta en un solo hilo** (un event loop, una pila de llamadas (call stack)), pero Node en sí no es de un solo hilo: **libuv** mantiene un grupo de hilos (thread pool) para el trabajo bloqueante (fs, crypto, zlib, dns.lookup), el SO gestiona el I/O de red de forma asíncrona, y `worker_threads` te da hilos de JS adicionales para tareas intensivas en CPU.\n\nPor eso Node brilla en la orquestación limitada por I/O (APIs, BFFs, streaming de SSR) y sufre con cómputo pesado en el hilo principal."
+    },
+    "nd-q5": {
+      "title": "require cachea los módulos",
+      "prompt": "¿Qué imprime `main.js`?",
+      "why": "Un módulo se evalúa una sola vez y se cachea por ruta resuelta, así que ambos `require` devuelven la misma función, que cierra sobre el mismo `x`: `f1()` da 11, `f2()` da 12, y `f1 === f2`. **No 11 11 false:** eso supone dos evaluaciones separadas. **No 11 11 true:** la misma función implica `x` compartida, así que la segunda llamada ve 11 y devuelve 12. **No 10 10 true:** `++x` es preincremento, devuelve el valor nuevo. Así funcionan los singletons a nivel de módulo (pools de BD, config); ESM cachea igual.",
+      "options": ["11 12 true", "11 11 false", "11 11 true", "10 10 true"]
+    },
+    "nd-q6": {
+      "title": "CommonJS vs ESM",
+      "prompt": "¿Qué afirmaciones sobre CommonJS vs módulos ES son verdaderas?",
+      "why": "El `import` de ESM es estático y se eleva (hoisting), por lo que los bundlers pueden hacer tree-shaking; sus exports son bindings de solo lectura en vivo, y admite top-level await; `require()` es una llamada ordinaria en tiempo de ejecución y los consumidores de CJS reciben una copia de lo exportado en ese momento. **No CJS carga de forma asíncrona:** `require` es síncrono, justo por eso no puede cargar ESM asíncrono. En Node se marca ESM con `\"type\": \"module\"` o `.mjs`; ESM puede importar CJS, CJS necesita `import()` (las versiones recientes de Node pueden hacer `require()` de ESM síncrono).",
+      "options": [
+        "Los imports de ESM son estáticos y se elevan, lo que permite el tree-shaking; require() es una llamada a función en tiempo de ejecución",
+        "Los exports de ESM son bindings de solo lectura en vivo; CommonJS exporta una instantánea del valor",
+        "ESM admite top-level await",
+        "Los módulos CommonJS se cargan de forma asíncrona en Node"
+      ]
+    },
+    "nd-f2": {
+      "title": "Node en frameworks SSR",
+      "front": "¿Por qué importa el event loop de Node cuando escribes Server Components de Next.js o SSR?",
+      "back": "Todas las peticiones de una instancia del servidor comparten un único hilo de JS. El trabajo síncrono pesado durante el render (transformaciones grandes de JSON, ordenar arrays enormes, procesamiento de imágenes) bloquea la petición de **todos** los usuarios hasta que termina.\n\nEl I/O asíncrono (BD, fetch) no es problema: mientras una petición espera, el loop atiende a otras, y React hace streaming de fragmentos de HTML a medida que se resuelven los límites de Suspense. Regla: usa Node para **orquestar**; mueve el trabajo intensivo en CPU a jobs en segundo plano, workers u otro servicio."
+    }
+  }
+}

@@ -5,7 +5,7 @@
     "event-loop": "Event loop y asincronía",
     "closures-scope": "Closures y ámbito",
     "this": "Enlace de `this`",
-    "hoisting-tdz": "Hoisting y TDZ",
+    "hoisting-tdz": "Elevación (hoisting) y TDZ",
     "coercion": "Coerción e igualdad",
     "objects-prototypes": "Objetos, prototipos y clases",
     "generators-iterators": "Iteradores, generadores y sintaxis moderna",
@@ -22,7 +22,7 @@
       "why": "Una función async se ejecuta de forma síncrona hasta su primer await. b() imprime 3 de forma síncrona; el código tras `await` se reanuda como microtarea, después del log síncrono 5."
     },
     "el-3": {
-      "title": "El executor de una promesa es síncrono; se resuelve una vez",
+      "title": "El ejecutor (executor) de una promesa es síncrono; se resuelve una vez",
       "why": "El executor se ejecuta de forma síncrona. Una promesa se resuelve exactamente una vez; las llamadas posteriores a resolve/reject se ignoran. Los callbacks de .then siempre son asíncronos, así que \"c\" va antes que \"then 1\"."
     },
     "el-4": {
@@ -211,7 +211,7 @@
       "options": ["`undefined`", "`window`", "`module.exports`", "El objeto namespace del módulo"]
     },
     "curry": {
-      "title": "Curry",
+      "title": "Currificación (curry)",
       "prompt": "`curry(fn)` va reuniendo argumentos hasta tener `fn.length`, y entonces llama a `fn`.\n\n```\nconst add3 = curry((a, b, c) => a + b + c);\nadd3(1)(2)(3) === add3(1, 2)(3) === add3(1)(2, 3) === add3(1, 2, 3) === 6\n```\n\n- cada aplicación parcial es independiente y reutilizable\n- conserva el `this` de la última llamada"
     },
     "memoize": {
@@ -354,7 +354,7 @@
       "why": "«+ con un objeto → strings»: [] → \"\", {} → \"[object Object]\". «== con un booleano → números»: ![] es false, así que [] == false → \"\" == 0 → 0 == 0. «null solo es igual a undefined» con ==, pero los operadores relacionales SÍ convierten null → 0. NaN nunca es igual a sí mismo. Object.is distingue -0 de 0. Los arrays se convierten en string con join(\",\") → \"1,2\" + \"3\"."
     },
     "co-2": {
-      "title": "Aritmética con strings, null y undefined",
+      "title": "Aritmética con cadenas, null y undefined",
       "why": "Si cualquiera de los lados de + es un string, se concatena. Los demás operadores aritméticos convierten a número. null → 0, undefined → NaN, \"\" → 0, el + unario recorta los espacios, pero cualquier basura (\"1a\") → NaN."
     },
     "co-3": {
@@ -554,7 +554,7 @@
       "prompt": "`Object.freeze` es superficial. Escribe `deepFreeze(obj)`, que congela cada objeto y array anidado, devuelve el mismo objeto y no entra en un bucle infinito con los ciclos."
     },
     "type-checks": {
-      "title": "Helpers de comprobación de tipos",
+      "title": "Funciones auxiliares de comprobación de tipos",
       "prompt": "Implementa `isArray`, `isFunction`, `isObject` e `isPlainObject`.\n\n- `isObject`: los objetos **y** las funciones son objetos; `null` no (recuerda `typeof null`)\n- `isPlainObject`: solo `{}`, `new Object()` y `Object.create(null)`, no arrays, fechas ni instancias de clase"
     },
     "notes-store": {
@@ -578,7 +578,7 @@
       "why": "Spread y for...of se detienen en cuanto done es true, y el valor que llega CON done: true (el valor de retorno) se descarta. yield* delega en otro iterable, valor a valor."
     },
     "gen-5": {
-      "title": "Template literals etiquetados",
+      "title": "Plantillas literales etiquetadas (tagged template literals)",
       "why": "Una etiqueta recibe primero las partes estáticas del string (siempre una más que el número de expresiones, aquí un string vacío antes de ${person}) y luego cada valor interpolado. Así funcionan styled-components y gql de GraphQL."
     },
     "gen-6": {
@@ -671,7 +671,7 @@
       "prompt": "Devuelve una función que retrasa la llamada a `fn` hasta que hayan pasado `wait` ms desde la **última** llamada.\n\n- `fn` se ejecuta una vez, con los argumentos y el `this` de la última llamada\n- `debounced.cancel()` descarta una llamada pendiente\n- `debounced.flush()` ejecuta ya una llamada pendiente (y no otra vez después); no hace nada si no hay nada pendiente\n- **TypeScript:** la función con debounce debe aceptar exactamente los parámetros de `fn`. Escribe tú el tipo de retorno; los tests de tipos lo comprueban.\n\nPara lo que te pueden preguntar después: ¿cómo añadirías una opción `leading`?"
     },
     "throttle": {
-      "title": "Throttle (leading + trailing)",
+      "title": "Throttle (al inicio y al final del intervalo)",
       "prompt": "Haz que `fn` se ejecute como mucho una vez cada `wait` ms, como el comportamiento por defecto de lodash.\n\n- la primera llamada se ejecuta de inmediato (leading)\n- las llamadas durante la ventana se agrupan; cuando la ventana termina, `fn` se ejecuta una vez más con los **últimos** argumentos (trailing), lo que abre una ventana nueva\n- si no hubo llamadas durante la ventana, no se ejecuta nada al final\n\nPara profundizar: ¿cuándo elegirías throttle en vez de debounce? (posición de scroll frente a un buscador)"
     },
     "pm-f1": {
@@ -702,7 +702,7 @@
       "prompt": "`new LRUCache<K, V>(capacity)` con `get` y `put` en O(1).\n\n- `get` devuelve el valor o `undefined`; un acierto convierte la clave en la usada más recientemente\n- `put` inserta o actualiza (actualizar también la refresca); si se supera la capacidad → expulsa la usada hace más tiempo\n- `size` devuelve el número de entradas\n\nPrepárate para explicar **por qué** un `Map` te da esto gratis, y cómo lo construirías sin él (tabla hash + lista doblemente enlazada)."
     },
     "event-emitter": {
-      "title": "Event emitter con tipos seguros",
+      "title": "Emisor de eventos (event emitter) con tipos seguros",
       "prompt": "Construye un emitter cuyos eventos y payloads estén tipados a partir de un mapa de eventos:\n\n```\ntype Events = { login: { userId: string }; logout: void };\nconst e = new Emitter<Events>();\ne.on('login', (p) => p.userId);   // p is typed\ne.emit('logout');                 // no payload for void events\ne.emit('login', { id: 1 });       // compile error\n```\n\n- `on` y `once` devuelven una función para cancelar la suscripción; `off` elimina un listener\n- los listeners se ejecutan en orden de suscripción\n- un listener que cancela su propia suscripción durante `emit` no debe hacer que ese emit se salte al siguiente listener\n\nPista para `emit`: una tupla rest como `...args: EventMap[K] extends void ? [] : [EventMap[K]]`."
     },
     "array-polyfills": {
