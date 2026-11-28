@@ -1,7 +1,9 @@
 import { pageMeta, toMetadata } from '../../../seo';
 import { SessionSummary } from '../ClientPages';
 
-export const metadata = toMetadata(pageMeta('/session'));
+type Props = Readonly<{ params: Promise<{ locale: string }> }>;
+
+export const generateMetadata = async ({ params }: Props) => toMetadata(pageMeta('/session', (await params).locale));
 
 export default function Page() {
   return <SessionSummary />;

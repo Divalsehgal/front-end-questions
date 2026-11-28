@@ -346,7 +346,7 @@
     },
     {
       "data": {
-        "description": "Synchronous copy read before first paint, under the keys grind:profile, grind:progress:v2, grind:session, grind:sidebar, grind:split:code, grind:theme.",
+        "description": "Synchronous copy read before first paint, under the keys grind:locale-hint, grind:profile, grind:progress:v2, grind:session, grind:sidebar, grind:split:code, grind:theme.",
         "label": "localStorage"
       },
       "id": "localStorage",

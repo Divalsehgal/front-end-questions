@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { setSidebarCollapsed, toggleSidebar, useSidebar } from '../../state/sidebar';
 import { Welcome } from '../Welcome';
+import { LanguageSwitch } from './LanguageSwitch';
+import { LocaleHint } from './LocaleHint';
 import { SearchDialog, useSearchShortcut } from './Search';
 import { Sidebar } from './Sidebar';
 import type { MouseEvent, ReactNode } from 'react';
@@ -64,7 +66,11 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
         </button>
       )}
       {/* With the sidebar hidden, leave room for the floating "show sidebar" button. */}
-      <main id={MAIN_ID} tabIndex={-1} className={cn('min-w-0 flex-1', collapsed && 'md:pl-12')}>
+      <main id={MAIN_ID} tabIndex={-1} className={cn('relative min-w-0 flex-1', collapsed && 'md:pl-12')}>
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+          <LocaleHint />
+          <LanguageSwitch />
+        </div>
         {/* No Suspense here: the server HTML then carries each page inline, and client navigations
             (transitions) keep the current page up until the next one is ready. */}
         {children}

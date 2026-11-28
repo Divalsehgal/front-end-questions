@@ -3,7 +3,9 @@ import { pageMeta, toMetadata } from '../../../seo';
 import { Verify } from '../ClientPages';
 
 // Dev-only content health check: runs every question's checks (see src/screens/Verify).
-export const metadata = toMetadata(pageMeta('/verify'));
+type Props = Readonly<{ params: Promise<{ locale: string }> }>;
+
+export const generateMetadata = async ({ params }: Props) => toMetadata(pageMeta('/verify', (await params).locale));
 
 export default function Page() {
   if (process.env.NODE_ENV === 'production') notFound();

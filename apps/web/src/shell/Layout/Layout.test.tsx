@@ -83,7 +83,7 @@ describe('Layout', () => {
     const box = screen.getByRole('combobox', { name: 'Search questions' });
     expect(box).toHaveFocus();
     await user.type(box, target.q.title);
-    expect(screen.getAllByRole('option')[0]).toHaveTextContent(target.q.title);
+    expect(within(screen.getByRole('dialog')).getAllByRole('option')[0]).toHaveTextContent(target.q.title);
     await user.keyboard('{Enter}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: `Page body ${hrefOf(target.key)}` })).toBeInTheDocument();

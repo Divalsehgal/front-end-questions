@@ -1,7 +1,9 @@
 import { pageMeta, toMetadata } from '../../../seo';
 import { Review } from '../ClientPages';
 
-export const metadata = toMetadata(pageMeta('/review'));
+type Props = Readonly<{ params: Promise<{ locale: string }> }>;
+
+export const generateMetadata = async ({ params }: Props) => toMetadata(pageMeta('/review', (await params).locale));
 
 export default function Page() {
   return <Review />;

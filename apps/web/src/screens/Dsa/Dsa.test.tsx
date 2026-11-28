@@ -1,4 +1,4 @@
-import { root } from '@fe-grind/dsa/data';
+import { root, rootIn } from '@fe-grind/dsa/data';
 import { resetDone } from '@fe-grind/dsa/done';
 import traces from '@fe-grind/dsa/traces';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -32,6 +32,11 @@ describe('tree helpers', () => {
     expect(hit.children).toHaveLength(1);
     expect(hit.children![0].children![0].children).toContainEqual(question);
     expect(filterTree(root, 'zzz-no-match')).toBeNull();
+  });
+
+  it('finds a translated pattern by its English name too', () => {
+    const hit = filterTree(rootIn(root, 'ru'), 'two pointers')!;
+    expect(hit.children!.map((c) => c.name)).toEqual(['Два указателя']);
   });
 });
 

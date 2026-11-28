@@ -1,18 +1,18 @@
 'use client';
-import { root, type Node } from '@fe-grind/dsa/data';
+import { nodeId, root, rootIn, type Node } from '@fe-grind/dsa/data';
 import { toggleDone, useDone } from '@fe-grind/dsa/done';
 import { cn } from '@fe-grind/ui/lib';
 import { ChevronRight, Search } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { DetailPanel } from './DetailPanel';
 import './dsa.css';
 
 const leaves = (n: Node): Node[] => (n.url ? [n] : (n.children ?? []).flatMap(leaves));
 
-/** Keeps a node if its name matches (with its whole subtree) or any descendant matches. */
+/** Keeps a node if its name (shown or English) matches, with its whole subtree, or any descendant matches. */
 export const filterTree = (n: Node, q: string): Node | null => {
-  if (!q || n.name.toLowerCase().includes(q)) return n;
+  if (!q || n.name.toLowerCase().includes(q) || nodeId(n).toLowerCase().includes(q)) return n;
   const children = (n.children ?? []).map((c) => filterTree(c, q)).filter((c): c is Node => !!c);
   return children.length ? { ...n, children } : null;
 };
@@ -35,14 +35,14 @@ type TreeState = {
 
 function Question({ n, t }: Readonly<{ n: Node; t: TreeState }>) {
   const tx = useTranslations('Dsa');
-  const ticked = t.done.has(n.name);
+  const ticked = t.done.has(nodeId(n));
   return (
     <div className={cn(NODE, 'flex-row items-start gap-2.5', t.selected === n ? 'border-brand ring-2 ring-brand-soft' : 'border-line')}>
       <input
         type="checkbox"
         aria-label={tx('solved', { name: n.name })}
         checked={ticked}
-        onChange={() => toggleDone(n.name)}
+        onChange={() => toggleDone(nodeId(n))}
         className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary"
       />
       <button type="button" className="flex flex-col gap-1 text-left" onClick={() => t.select(n)}>
@@ -57,7 +57,7 @@ function Group({ n, path, t }: Readonly<{ n: Node; path: string; t: TreeState }>
   const kids = n.children ?? [];
   const open = kids.length > 0 && t.isOpen(path);
   const all = leaves(n);
-  const solved = all.filter((x) => t.done.has(x.name)).length;
+  const solved = all.filter((x) => t.done.has(nodeId(x))).length;
   const isRoot = path === 'DSA';
   return (
     <button
@@ -97,8 +97,8 @@ function Branch({ n, path, t }: Readonly<{ n: Node; path: string; t: TreeState }
       {kids.length > 0 && t.isOpen(path) && (
         <ul className="dsa-children">
           {kids.map((c) => (
-            <li key={c.name} className="dsa-item">
-              <Branch n={c} path={`${path}/${c.name}`} t={t} />
+            <li key={nodeId(c)} className="dsa-item">
+              <Branch n={c} path={`${path}/${nodeId(c)}`} t={t} />
             </li>
           ))}
         </ul>
@@ -115,7 +115,7 @@ export function DsaTree() {
   const [selected, setSelected] = useState<Node | null>(null);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const tree = filterTree(root, q);
+  const tree = filterTree(rootIn(root, useLocale()), q);
   const t: TreeState = { done, selected, select: setSelected, isOpen: (p) => !!q || open.has(p), toggle: (p) => setOpen(toggleOpen(open, p)) };
 
   return (

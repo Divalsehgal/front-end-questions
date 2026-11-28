@@ -12,6 +12,8 @@ const metaFor = async (params: Props['params']) => {
   return pageMeta(subjectHref(subject), locale);
 };
 
+// Every page is prerendered and an unknown one must 404 before rendering, so blocking costs nothing.
+export const instant = false;
 export const generateStaticParams = () => SUBJECTS.map((s) => ({ subject: s.slug }));
 export const generateMetadata = async ({ params }: Props) => toMetadata(await metaFor(params));
 

@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 const MAX_LINES = 250;
 const SOURCE = /^(apps|packages)\/[^/]+\/src\//;
 const FIXTURE = /^packages\/content\/src\/subjects\/[^/]+\/files\//;
-const LOCALE_CONTENT = /^packages\/content\/src\/locales\/[^/]+\/[^/]+\.json$/;
+const LOCALE_CONTENT = /^packages\/(content\/src\/locales\/[^/]+|dsa\/src\/data\/locales)\/[^/]+\.json$/;
 const GENERATED = /^(apps|packages)\/[^/]+\/src\/generated\//;
 
 // Sonar S4036 (PATH lookup) is suppressed on the git calls: a local pre-commit hook in the developer's own trusted

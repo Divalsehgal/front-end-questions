@@ -1,13 +1,14 @@
 'use client';
-import { root } from '@fe-grind/dsa/data';
+import { root, rootIn, type Node } from '@fe-grind/dsa/data';
 import { Button, Card, Kbd } from '@fe-grind/ui';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 // depth 1 = category, depth 2 = pattern, leaves = questions
-const cards = (root.children ?? []).flatMap((cat) =>
-  (cat.children ?? []).flatMap((pattern) => (pattern.children ?? []).filter((q) => q.url).map((q) => ({ q, pattern, cat }))),
-);
+const cardsOf = (tree: Node) =>
+  (tree.children ?? []).flatMap((cat) =>
+    (cat.children ?? []).flatMap((pattern) => (pattern.children ?? []).filter((q) => q.url).map((q) => ({ q, pattern, cat }))),
+  );
 
 const shuffle = <T,>(a: T[]) => {
   const b = [...a];
@@ -21,6 +22,7 @@ const shuffle = <T,>(a: T[]) => {
 /** Flashcards: a question, you name its pattern, then reveal. Rendered in the browser only (the deck is random). */
 export function DsaDrill() {
   const tx = useTranslations('Dsa');
+  const cards = cardsOf(rootIn(root, useLocale()));
   const [deck, setDeck] = useState(() => shuffle(cards));
   const [shown, setShown] = useState(false);
   const [score, setScore] = useState({ got: 0, missed: 0 });

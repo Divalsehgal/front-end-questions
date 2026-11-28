@@ -315,6 +315,7 @@
     "tracedCode": "Code that was traced",
     "tree": "Tree",
     "patterns": "Patterns",
+    "patternCount": "{count, plural, one {# pattern} other {# patterns}}",
     "drill": "Drill",
     "dryRun": "Dry run",
     "views": "DSA views",
