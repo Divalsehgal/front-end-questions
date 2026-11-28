@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { suggestedLocale } from './LocaleHint';
 
 describe('suggestedLocale', () => {
-  const all = ['en', 'ru', 'es'];
+  const all = ['en', 'ru', 'es', 'pt'];
   it('offers the browser language when the page exists in it', () => {
     expect(suggestedLocale(['ru-RU', 'en'], 'en', all)).toBe('ru');
   });

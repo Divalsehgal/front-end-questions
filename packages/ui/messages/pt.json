@@ -1,0 +1,24 @@
+{
+  "Common": {
+    "codeEditor": "Editor de código",
+    "loadingEditor": "Carregando editor…",
+    "resizeConsole": "Redimensionar console",
+    "console": "Console ({count})",
+    "consoleErrors": "{count, plural, one {# erro} other {# erros}}",
+    "clear": "Limpar",
+    "noLogs": "Nenhum log ainda.",
+    "updating": "Atualizando",
+    "reloadPreview": "Recarregar prévia",
+    "consoleLabel": "Console de {title}",
+    "leak": "Prévia interrompida: a memória cresceu {mb} MB, o que geralmente indica um vazamento (um array ou Map que só cresce, ou timers e listeners que nunca são limpos). Corrija e recarregue.",
+    "notAttempted": "Não tentada",
+    "solved": "Resolvida",
+    "needsReview": "Precisa de revisão",
+    "dragResize": "Arraste para redimensionar",
+    "dragResizeReset": "Arraste para redimensionar · clique duplo para restaurar",
+    "difficulty": "Dificuldade: ",
+    "easy": "fácil",
+    "medium": "média",
+    "hard": "difícil"
+  }
+}

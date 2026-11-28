@@ -11,8 +11,8 @@ type Locale = (typeof routing.locales)[number];
 const KEY = 'grind:locale-hint';
 
 // Written in the suggested language: the visitor reads that one, not the page's.
-const OPEN_IN: Record<Locale, string> = { en: 'Open in English', ru: 'Открыть на русском', es: 'Abrir en español' };
-const DISMISS: Record<Locale, string> = { en: 'Dismiss', ru: 'Закрыть', es: 'Cerrar' };
+const OPEN_IN: Record<Locale, string> = { en: 'Open in English', ru: 'Открыть на русском', es: 'Abrir en español', pt: 'Abrir em português' };
+const DISMISS: Record<Locale, string> = { en: 'Dismiss', ru: 'Закрыть', es: 'Cerrar', pt: 'Fechar' };
 
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {

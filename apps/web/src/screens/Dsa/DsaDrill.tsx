@@ -1,8 +1,8 @@
 'use client';
-import { root, rootIn, type Node } from '@fe-grind/dsa/data';
+import { root, localizeTree, type Node, type TreeText } from '@fe-grind/dsa/data';
 import { Button, Card, Kbd } from '@fe-grind/ui';
-import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useState } from 'react';
 
 // depth 1 = category, depth 2 = pattern, leaves = questions
 const cardsOf = (tree: Node) =>
@@ -20,9 +20,10 @@ const shuffle = <T,>(a: T[]) => {
 };
 
 /** Flashcards: a question, you name its pattern, then reveal. Rendered in the browser only (the deck is random). */
-export function DsaDrill() {
+export function DsaDrill({ text }: Readonly<{ text?: TreeText }>) {
+  const tree = useMemo(() => localizeTree(root, text), [text]);
   const tx = useTranslations('Dsa');
-  const cards = cardsOf(rootIn(root, useLocale()));
+  const cards = cardsOf(tree);
   const [deck, setDeck] = useState(() => shuffle(cards));
   const [shown, setShown] = useState(false);
   const [score, setScore] = useState({ got: 0, missed: 0 });

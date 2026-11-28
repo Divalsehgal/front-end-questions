@@ -1,13 +1,15 @@
 'use client';
 
-import { nodeId, root, rootIn, type Node } from '@fe-grind/dsa/data';
+import { nodeId, root, localizeTree, type Node, type TreeText } from '@fe-grind/dsa/data';
 import { Card, SectionTitle } from '@fe-grind/ui';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
 /** Every pattern on one sheet: when to spot it, the one-line idea, the template and its questions. */
-export function DsaPatterns() {
+export function DsaPatterns({ text }: Readonly<{ text?: TreeText }>) {
+  const tree = useMemo(() => localizeTree(root, text), [text]);
   const tx = useTranslations('Dsa');
-  return (rootIn(root, useLocale()).children ?? []).map((cat) => (
+  return (tree.children ?? []).map((cat) => (
     <section key={nodeId(cat)} aria-labelledby={`cat-${nodeId(cat)}`}>
       <SectionTitle id={`cat-${nodeId(cat)}`}>
         {cat.name} <span className="normal-case">({tx('patternCount', { count: cat.children?.length ?? 0 })})</span>

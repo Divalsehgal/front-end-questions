@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localizeTree, nodeId, root, rootIn } from '.';
+import { loadTreeText, localizeTree, nodeId, root } from '.';
 import type { Node } from './types';
 
 const tree: Node = {
@@ -21,8 +21,8 @@ describe('localizeTree', () => {
     expect([arrays.name, arrays.steps]).toEqual(['Arrays', ['a', 'b']]);
   });
 
-  it('translates every category and pattern of the real tree, keeping ids unique', () => {
-    for (const locale of ['ru', 'es']) {
+  it('translates every category and pattern of the real tree, keeping ids unique', async () => {
+    for (const locale of ['ru', 'es', 'pt']) {
       const ids: string[] = [];
       const groups: Node[] = [];
       const walk = (n: Node, depth: number) => {
@@ -30,7 +30,7 @@ describe('localizeTree', () => {
         if (depth === 1 || (depth === 2 && !n.url)) groups.push(n);
         n.children?.forEach((c) => walk(c, depth + 1));
       };
-      walk(rootIn(root, locale), 0);
+      walk(localizeTree(root, await loadTreeText(locale)), 0);
       expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
       // Some names are type names and rightly stay as they are ("HashMap / Set").
       const same = groups.filter((n) => n.name === nodeId(n)).map(nodeId);

@@ -6,7 +6,7 @@ import { absoluteUrl, normalizePath } from './site';
 import type { PageMeta } from './meta';
 
 export const DEFAULT_LOCALE: string = routing.defaultLocale;
-const OG_LOCALES: Record<string, string> = { en: 'en_US', ru: 'ru_RU', es: 'es_ES' };
+const OG_LOCALES: Record<string, string> = { en: 'en_US', ru: 'ru_RU', es: 'es_ES', pt: 'pt_BR' };
 export const ogLocale = (locale: string) => OG_LOCALES[locale] ?? locale;
 
 /**

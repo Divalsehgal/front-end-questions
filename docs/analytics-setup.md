@@ -116,6 +116,18 @@ build time, so **redeploy** afterwards.
 - **Meta tag (optional).** The `GOOGLE_SITE_VERIFICATION` env var renders a meta tag, but it isn't set on Vercel; GTM
   covers it.
 
+## Yandex Webmaster
+
+- **Verify.** Verified by the **HTML file** `apps/web/public/yandex_1e89d1cae52d6feb.html` (Settings → Access rights).
+  As a second method, set `YANDEX_VERIFICATION` on Vercel to the meta tag's `content` value; the build renders
+  `<meta name="yandex-verification">` on every page.
+- **Sitemap.** Indexing → Sitemap files → `https://front-end-grind.vercel.app/sitemap.xml`. robots.txt already points at it.
+- **Region and language.** Site information → Regional settings: leave it unset (the site is not local). hreflang
+  alternates tell Yandex about the `/ru/`, `/es/`, `/pt/` pages.
+- **IndexNow.** After a production deploy, `node apps/web/scripts/indexnow.mjs` pushes every sitemap URL to Yandex and
+  to IndexNow (Bing, Seznam, Naver). The key file is `apps/web/public/<key>.txt`; the key is public by design.
+- **Metrica (optional).** Yandex's analytics. Add it in GTM (Custom HTML tag with the Metrica counter, all pages), no code change.
+
 ## Troubleshooting
 
 | Symptom                                  | Likely cause                                                                                      |

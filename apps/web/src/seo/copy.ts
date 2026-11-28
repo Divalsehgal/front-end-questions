@@ -4,11 +4,12 @@
 import { createTranslator } from 'next-intl';
 import en from '../../messages/en.json';
 import es from '../../messages/es.json';
+import pt from '../../messages/pt.json';
 import ru from '../../messages/ru.json';
 import type { Translate } from './faq';
 import type { Locale } from 'next-intl';
 
-const MESSAGES: Record<Locale, typeof en> = { en, ru, es };
+const MESSAGES: Record<Locale, typeof en> = { en, ru, es, pt };
 const cache = new Map<string, Translate>();
 
 export function seoText(locale: string): Translate {

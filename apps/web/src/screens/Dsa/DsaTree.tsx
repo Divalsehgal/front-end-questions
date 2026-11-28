@@ -1,10 +1,10 @@
 'use client';
-import { nodeId, root, rootIn, type Node } from '@fe-grind/dsa/data';
+import { nodeId, root, localizeTree, type Node, type TreeText } from '@fe-grind/dsa/data';
 import { toggleDone, useDone } from '@fe-grind/dsa/done';
 import { cn } from '@fe-grind/ui/lib';
 import { ChevronRight, Search } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 import { DetailPanel } from './DetailPanel';
 import './dsa.css';
 
@@ -108,14 +108,15 @@ function Branch({ n, path, t }: Readonly<{ n: Node; path: string; t: TreeState }
 }
 
 /** Category, then pattern, then question: one branch open at a time, unless you filter. */
-export function DsaTree() {
+export function DsaTree({ text }: Readonly<{ text?: TreeText }>) {
+  const full = useMemo(() => localizeTree(root, text), [text]);
   const tx = useTranslations('Dsa');
   const done = useDone();
   const [open, setOpen] = useState(() => new Set(['DSA']));
   const [selected, setSelected] = useState<Node | null>(null);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const tree = filterTree(rootIn(root, useLocale()), q);
+  const tree = filterTree(full, q);
   const t: TreeState = { done, selected, select: setSelected, isOpen: (p) => !!q || open.has(p), toggle: (p) => setOpen(toggleOpen(open, p)) };
 
   return (

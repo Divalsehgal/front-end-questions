@@ -2,10 +2,12 @@
 // so a translation can't drop a {count} or break a <k> tag.
 import uiEn from '@fe-grind/ui/messages/en.json';
 import uiEs from '@fe-grind/ui/messages/es.json';
+import uiPt from '@fe-grind/ui/messages/pt.json';
 import uiRu from '@fe-grind/ui/messages/ru.json';
 import { describe, expect, it } from 'vitest';
 import en from '../../messages/en.json';
 import es from '../../messages/es.json';
+import pt from '../../messages/pt.json';
 import ru from '../../messages/ru.json';
 
 type Tree = { [k: string]: string | Tree };
@@ -26,8 +28,8 @@ const shape = (msg: string) => {
 };
 
 describe.each([
-  ['app', en, { ru, es }],
-  ['ui', uiEn, { ru: uiRu, es: uiEs }],
+  ['app', en, { ru, es, pt }],
+  ['ui', uiEn, { ru: uiRu, es: uiEs, pt: uiPt }],
 ])('%s messages', (_, base, locales) => {
   const english = flat(base as Tree);
   it.each(Object.entries(locales))('%s has the English keys, placeholders and tags', (_, messages) => {

@@ -1,0 +1,500 @@
+{
+  "Arrays": {
+    "name": "Arrays",
+    "spot": "Subarray = fatia contígua, mantém a ordem. Subconjunto = qualquer combinação.",
+    "steps": ["Subarrays de n: n(n+1)/2", "Subconjuntos de n: 2^n (backtracking, árvore de decisão)"]
+  },
+  "Arrays / Single Pass Tracking": {
+    "name": "Rastreamento em uma passada",
+    "memory": "Guarde o melhor até agora e atualize conforme avança"
+  },
+  "Arrays / Single Pass Tracking / Best Time to Buy and Sell Stock": {
+    "memory": "Acompanhe o preço mínimo, lucro = preço - mínimo",
+    "steps": ["Um único laço O(n)", "Achou um dia mais barato: nunca mais compre pelo preço antigo, mais alto"]
+  },
+  "Arrays / Single Pass Tracking / Find Closest Number to Zero": {
+    "memory": "O menor |x|, em empate: escolha o maior",
+    "steps": ["Igual a achar a menor distância", "Com distância igual, compare com a escolha atual"]
+  },
+  "Arrays / Single Pass Tracking / Roman to Integer": {
+    "memory": "Atual < próximo: subtraia, senão some",
+    "steps": ["MCMXCIV: +1000 -100 +1000 -10 +100 -1 +5"]
+  },
+  "Arrays / Prefix / Suffix": {
+    "name": "Prefixo / Sufixo",
+    "memory": "Pré-calcule da esquerda e da direita, depois combine"
+  },
+  "Arrays / Prefix / Suffix / Product of Array Except Self": {
+    "memory": "Produtos à esquerda, depois vezes o produto acumulado da direita",
+    "steps": ["Passada 1: ans[i] = produto de tudo à esquerda", "Passada 2: multiplique pelo produto acumulado da direita"]
+  },
+  "Arrays / Sort Then Sweep": {
+    "name": "Ordenar e varrer",
+    "memory": "Ordene primeiro, depois compare com o vizinho / último mantido"
+  },
+  "Arrays / Sort Then Sweep / Merge Intervals": {
+    "memory": "Ordene pelo início; há sobreposição se start <= lastEnd",
+    "steps": ["Sobreposição: lastEnd = max(lastEnd, end)", "Senão, adicione como novo intervalo"]
+  },
+  "Arrays / Sort Then Sweep / Rank Transform of an Array": {
+    "memory": "Cópia ordenada, atribua o rank aos valores únicos em um mapa",
+    "steps": ["Copie e ordene", "Atribua rank apenas a novos valores únicos", "Substitua cada original por map[value]"]
+  },
+  "Arrays / Sort Then Sweep / Longest Consecutive Sequence": {
+    "memory": "Ordene, conte a sequência consecutiva, guarde o máximo",
+    "steps": ["Ignore duplicatas", "Ótimo O(n): Set, comece a contar apenas onde x-1 não existe"]
+  },
+  "Arrays / Matrix": {
+    "name": "Matriz",
+    "memory": "Mova as fronteiras para dentro, ou transforme"
+  },
+  "Arrays / Matrix / Spiral Matrix": {
+    "memory": "Percorra um lado, depois encolha essa fronteira",
+    "steps": [
+      "top++ linha de cima concluída",
+      "right-- coluna da direita concluída",
+      "bottom-- linha de baixo concluída",
+      "left++ coluna da esquerda concluída",
+      "Pare quando as fronteiras se cruzarem"
+    ]
+  },
+  "Arrays / Matrix / Rotate Image": {
+    "memory": "Transponha, depois inverta cada linha"
+  },
+  "Two Pointers": {
+    "name": "Dois ponteiros",
+    "steps": ["Par à frente j = i + 1: ache outro elemento adiante (pares, combinações, força bruta)"]
+  },
+  "Two Pointers / Opposite Ends": {
+    "name": "Extremidades opostas",
+    "memory": "l = 0, r = n - 1, mova para dentro",
+    "spot": "A resposta depende das duas pontas / intervalo que encolhe"
+  },
+  "Two Pointers / Opposite Ends / Reverse String": {
+    "memory": "Troque, l++, r--"
+  },
+  "Two Pointers / Opposite Ends / Valid Palindrome": {
+    "memory": "Limpe o texto, compare as pontas, mova para dentro"
+  },
+  "Two Pointers / Opposite Ends / Two Sum II - Sorted": {
+    "memory": "Soma < alvo: l++, soma > alvo: r--"
+  },
+  "Two Pointers / Opposite Ends / 3Sum": {
+    "memory": "Ordene, fixe i, Two Sum II no restante",
+    "steps": ["Ordene o array", "Fixe i, rode ponteiros opostos em i+1..n-1", "Pule quando o valor for igual ao anterior (duplicatas)"]
+  },
+  "Two Pointers / Opposite Ends / Container With Most Water": {
+    "memory": "Comece com a maior largura, mova a parede mais baixa",
+    "steps": ["Área = min(h[l], h[r]) * (r - l)", "A parede mais baixa limita a área: descarte-a", "Força bruta com dois laços = TLE"]
+  },
+  "Two Pointers / Opposite Ends / Trapping Rain Water": {
+    "memory": "Água = menor máximo dos lados - altura",
+    "steps": ["Acompanhe maxL e maxR", "maxL < maxR: processe a esquerda, senão a direita", "Some max - altura a cada passo"]
+  },
+  "Two Pointers / Same Direction": {
+    "name": "Mesma direção",
+    "memory": "Um ponteiro por sequência, avance ao combinar"
+  },
+  "Two Pointers / Same Direction / Is Subsequence": {
+    "memory": "Avance o ponteiro de s ao combinar, o de t sempre"
+  },
+  "Two Pointers / Same Direction / Merge Strings Alternately": {
+    "memory": "Enquanto uma delas tiver caracteres, adicione um de cada"
+  },
+  "Two Pointers / Same Direction / Longest Common Prefix": {
+    "memory": "O caractere i da primeira string deve coincidir em todas"
+  },
+  "Two Pointers / Same Direction / Summary Ranges": {
+    "memory": "Estenda enquanto forem consecutivos, guarde início->fim, reinicie"
+  },
+  "Sliding Window": {
+    "name": "Janela deslizante",
+    "spot": "Subarray / substring / intervalo contíguo"
+  },
+  "Sliding Window / Fixed Size": {
+    "name": "Tamanho fixo",
+    "memory": "Um entra, um sai"
+  },
+  "Sliding Window / Fixed Size / Maximum Average Subarray I": {
+    "memory": "sum += a[r] - a[r-k]"
+  },
+  "Sliding Window / Fixed Size / Permutation in String": {
+    "memory": "Janela de tamanho len(s1), compare mapas de frequência",
+    "steps": ["Permutação = mesmas frequências", "Deslize: remova a esquerda (apague em 0), adicione a direita", "Mapas iguais -> true"]
+  },
+  "Sliding Window / Variable: Longest": {
+    "name": "Variável: mais longa",
+    "memory": "Expanda a direita, encolha enquanto inválida, registre o máximo"
+  },
+  "Sliding Window / Variable: Longest / Longest Substring Without Repeating Characters": {
+    "memory": "Duplicata na janela -> encolha"
+  },
+  "Sliding Window / Variable: Longest / Max Consecutive Ones III": {
+    "memory": "zeroCount > k -> encolha"
+  },
+  "Sliding Window / Variable: Longest / Longest Repeating Character Replacement": {
+    "memory": "window - maxFreq > k -> encolha"
+  },
+  "Sliding Window / Variable: Shortest": {
+    "name": "Variável: mais curta",
+    "memory": "Expanda até ser válida, encolha enquanto ainda for válida, registre o mínimo"
+  },
+  "Sliding Window / Variable: Shortest / Minimum Size Subarray Sum": {
+    "memory": "sum >= alvo -> registre, encolha"
+  },
+  "HashMap / Set": {
+    "name": "Tabela hash / conjunto"
+  },
+  "HashMap / Set / Frequency Count": {
+    "name": "Contagem de frequência",
+    "memory": "Conte os caracteres, depois compare / consuma"
+  },
+  "HashMap / Set / Frequency Count / Valid Anagram": {
+    "memory": "+1 para s, -1 para t, abaixo de 0 -> false"
+  },
+  "HashMap / Set / Frequency Count / Maximum Number of Balloons": {
+    "memory": "min(count[c] / need[c]), l e o precisam de 2"
+  },
+  "HashMap / Set / Frequency Count / Group Anagrams": {
+    "memory": "Chave = palavra ordenada"
+  },
+  "HashMap / Set / Complement Lookup": {
+    "name": "Busca do complemento",
+    "memory": "Já vimos antes? guarde valor -> índice"
+  },
+  "HashMap / Set / Complement Lookup / Two Sum": {
+    "memory": "o mapa tem alvo - x -> resposta",
+    "steps": ["Força bruta: j = i + 1", "Ótimo: uma passada com mapa"]
+  },
+  "HashMap / Set / Seen Sets": {
+    "name": "Conjuntos de vistos",
+    "memory": "Um conjunto por grupo"
+  },
+  "HashMap / Set / Seen Sets / Valid Sudoku": {
+    "memory": "Conjuntos para linha, coluna, bloco",
+    "steps": ["box = floor(i/3) * 3 + floor(j/3)"]
+  },
+  "Stack": {
+    "name": "Pilha"
+  },
+  "Stack / Monotonic Stack": {
+    "name": "Pilha monotônica",
+    "memory": "Um elemento futuro resolve os passados"
+  },
+  "Stack / Monotonic Stack / Daily Temperatures": {
+    "memory": "Pilha de índices não resolvidos, desempilhe enquanto for mais quente",
+    "steps": ["ans preenchido com 0", "Enquanto t[i] > t[top]: ans[top] = i - top, desempilhe", "Empilhe i"]
+  },
+  "Stack / Monotonic Stack / Next Greater Element I": {
+    "memory": "Igual a Daily Temperatures, guarde o valor e não a distância",
+    "steps": ["Rode a pilha sobre nums2, map[desempilhado] = atual", "Responda nums1 a partir do mapa, padrão -1"]
+  },
+  "Stack / Auxiliary Stack": {
+    "name": "Pilha auxiliar",
+    "memory": "Uma segunda pilha guarda a informação extra"
+  },
+  "Stack / Auxiliary Stack / Min Stack": {
+    "memory": "Empilhe em min se <= topo, desempilhe de min se for igual"
+  },
+  "Linked List": {
+    "name": "Lista ligada"
+  },
+  "Linked List / Pointer Rewiring": {
+    "name": "Religação de ponteiros",
+    "memory": "Salve o next antes de quebrar um elo"
+  },
+  "Linked List / Pointer Rewiring / Reverse Linked List": {
+    "memory": "temp = cur.next, cur.next = prev, prev = cur, cur = temp",
+    "steps": ["prev vira o novo head"]
+  },
+  "Linked List / Pointer Rewiring / Remove Duplicates from Sorted List": {
+    "memory": "Igual ao next -> pule-o, retorne o head"
+  },
+  "Linked List / Pointer Rewiring / Merge Two Sorted Lists": {
+    "memory": "Nó dummy, anexe o menor, anexe o que sobrou",
+    "steps": ["Retorne dummy.next"]
+  },
+  "Linked List / Fast & Slow / Gap": {
+    "name": "Rápido e lento / Distância",
+    "memory": "slow 1 passo, fast 2 passos (ou distância fixa)",
+    "spot": "Ciclo, meio, n-ésimo a partir do fim"
+  },
+  "Linked List / Fast & Slow / Gap / Linked List Cycle": {
+    "memory": "Se se encontram -> há ciclo",
+    "steps": ["Set de nós: O(n) de espaço", "Floyd: O(1) de espaço"]
+  },
+  "Linked List / Fast & Slow / Gap / Middle of the Linked List": {
+    "memory": "fast no fim -> slow no meio"
+  },
+  "Linked List / Fast & Slow / Gap / Remove Nth Node From End of List": {
+    "memory": "Avance n passos, mova os dois, behind.next = behind.next.next"
+  },
+  "Linked List / Old -> New Map": {
+    "name": "Mapa antigo -> novo",
+    "memory": "Mapeie o nó original para a cópia"
+  },
+  "Linked List / Old -> New Map / Copy List with Random Pointer": {
+    "memory": "Passada 1 cria as cópias, passada 2 liga next e random",
+    "steps": ["Retorne map.get(head)"]
+  },
+  "Linked List / HashMap + Doubly Linked List": {
+    "name": "Tabela hash + lista duplamente ligada",
+    "memory": "Mapa para busca O(1), lista para ordem O(1)"
+  },
+  "Linked List / HashMap + Doubly Linked List / LRU Cache": {
+    "memory": "Acessar = mover para a frente, cheio = descartar a cauda",
+    "steps": [
+      "get: ausente -> -1, senão mova o nó para a frente",
+      "put: atualize ou insira na frente, tamanho > cap -> remova a cauda e sua chave",
+      "Head e tail dummy evitam checagens de null",
+      "Atalho em JS: Map mantém a ordem de inserção, delete + set = acessar, keys().next() = o mais antigo"
+    ]
+  },
+  "Binary Search": {
+    "name": "Busca binária"
+  },
+  "Binary Search / Classic": {
+    "name": "Clássica",
+    "memory": "l <= r, mid +- 1"
+  },
+  "Binary Search / Classic / Search Insert Position": {
+    "memory": "Não achou -> retorne l"
+  },
+  "Binary Search / Classic / Valid Perfect Square": {
+    "memory": "Compare mid * mid com num"
+  },
+  "Binary Search / Classic / Search a 2D Matrix": {
+    "memory": "Array plano virtual: row = floor(i / cols), col = i % cols"
+  },
+  "Binary Search / First True Boundary": {
+    "name": "Primeira fronteira verdadeira",
+    "memory": "l < r, mantenha mid com r = mid",
+    "spot": "F F F T T T: ache o primeiro T"
+  },
+  "Binary Search / First True Boundary / First Bad Version": {
+    "memory": "Ruim -> r = mid, boa -> l = mid + 1"
+  },
+  "Binary Search / First True Boundary / Find Minimum in Rotated Sorted Array": {
+    "memory": "a[mid] > a[r] -> l = mid + 1, senão r = mid"
+  },
+  "Binary Search / First True Boundary / Search in Rotated Sorted Array": {
+    "memory": "Ache o índice do mínimo, escolha a metade ordenada, busca clássica"
+  },
+  "Binary Search / First True Boundary / Search in Rotated Sorted Array II": {
+    "memory": "Duplicatas: a[l] == a[mid] == a[r] -> l++, r--",
+    "steps": ["Senão, ache a metade ordenada e fique com o lado do alvo", "Pior caso O(n) por causa das duplicatas"]
+  },
+  "Binary Search / First True Boundary / Find Peak Element": {
+    "memory": "a[mid] < a[mid+1] -> suba para a direita, senão r = mid",
+    "steps": ["O lado da subida sempre tem um pico", "l < r, retorne l"]
+  },
+  "Binary Search / On Answer": {
+    "name": "Sobre a resposta",
+    "memory": "Busque no intervalo da resposta, verifique se é viável"
+  },
+  "Binary Search / On Answer / Koko Eating Bananas": {
+    "memory": "A primeira velocidade que funciona = First Bad Version",
+    "steps": ["k em 1..max(piles)", "horas = soma de ceil(pile / k)", "horas <= h -> r = mid, senão l = mid + 1"]
+  },
+  "Trees": {
+    "name": "Árvores",
+    "steps": ["DFS: recursão (pré, in, pós-ordem) ou pilha", "BFS: fila", "Balanceada: diferença de altura em todo nó <= 1"]
+  },
+  "Trees / Postorder: Return Height": {
+    "name": "Pós-ordem: retornar altura",
+    "memory": "Pergunte aos filhos primeiro, retorne 1 + max(L, R)"
+  },
+  "Trees / Postorder: Return Height / Maximum Depth of Binary Tree": {
+    "memory": "null -> 0, 1 + max(L, R)",
+    "steps": ["Alternativa com BFS: depth++ por nível"]
+  },
+  "Trees / Postorder: Return Height / Invert Binary Tree": {
+    "memory": "Troque esquerda e direita em cada nó"
+  },
+  "Trees / Postorder: Return Height / Balanced Binary Tree": {
+    "memory": "|L - R| > 1 -> retorne -1 para cima"
+  },
+  "Trees / Postorder: Return Height / Diameter of Binary Tree": {
+    "memory": "Máximo global de L + R, retorne max(L, R) + 1"
+  },
+  "Trees / Postorder: Return Height / Binary Tree Maximum Path Sum": {
+    "memory": "Máximo global de nó + L + R, retorne nó + max(L, R)",
+    "steps": ["Descarte caminhos negativos: max(0, filho)", "O caminho completo vai esquerda -> nó -> direita", "O pai recebe apenas um lado"]
+  },
+  "Trees / Two Trees Together": {
+    "name": "Duas árvores juntas",
+    "memory": "Ambos null true, um null / diferentes false, recurse com &&"
+  },
+  "Trees / Two Trees Together / Same Tree": {
+    "memory": "Compare esquerda com esquerda, direita com direita"
+  },
+  "Trees / Two Trees Together / Symmetric Tree": {
+    "memory": "Par externo L.left-R.right, par interno L.right-R.left"
+  },
+  "Trees / Two Trees Together / Subtree of Another Tree": {
+    "memory": "sameTree em qualquer nó (||)"
+  },
+  "Trees / Carry State Down": {
+    "name": "Levar o estado para baixo",
+    "memory": "Passe o estado aos filhos, verifique na folha"
+  },
+  "Trees / Carry State Down / Path Sum": {
+    "memory": "Passe a soma restante, folha -> remaining === val"
+  },
+  "Trees / BFS Levels": {
+    "name": "Níveis com BFS",
+    "memory": "size = queue.length, processe exatamente size"
+  },
+  "Trees / BFS Levels / Binary Tree Level Order Traversal": {
+    "memory": "Congele o size, colete o nível, adicione após o laço"
+  },
+  "Trees / BST Inorder = Sorted": {
+    "name": "In-ordem da BST = ordenado",
+    "memory": "Esquerda -> Raiz -> Direita dá ordem crescente"
+  },
+  "Trees / BST Inorder = Sorted / Kth Smallest Element in a BST": {
+    "memory": "count++ na raiz, count === k"
+  },
+  "Trees / BST Inorder = Sorted / Minimum Absolute Difference in BST": {
+    "memory": "Acompanhe prev, mínimo de val - prev"
+  },
+  "Trees / BST Inorder = Sorted / Validate Binary Search Tree": {
+    "memory": "val <= prev -> false"
+  },
+  "Trees / BST Direction": {
+    "name": "Direção na BST",
+    "memory": "Menores à esquerda, maiores à direita"
+  },
+  "Trees / BST Direction / Lowest Common Ancestor of a BST": {
+    "memory": "Ambos menores à esquerda, ambos maiores à direita, senão o atual"
+  },
+  "Trees / Build From Traversals": {
+    "name": "Construir a partir de percursos",
+    "memory": "A pré-ordem dá a raiz, a in-ordem dá os tamanhos"
+  },
+  "Trees / Build From Traversals / Construct Binary Tree from Preorder and Inorder": {
+    "memory": "leftSize = índice da raiz na in-ordem, divida a pré-ordem",
+    "steps": ["root = pre[0]", "leftPre = pre[1 .. 1+leftSize]", "rightPre = pre[1+leftSize ..]"]
+  },
+  "Trees / Trie": {
+    "name": "Trie (árvore de prefixos)",
+    "memory": "Um nó por caractere, marque o fim da palavra"
+  },
+  "Trees / Trie / Implement Trie (Prefix Tree)": {
+    "memory": "search precisa de isEnd, startsWith não"
+  },
+  "Graph": {
+    "name": "Grafos",
+    "steps": ["Lista de adjacência: graph[u] = [[v, w], ...]", "BFS: menor número de passos (sem pesos)", "Dijkstra: caminho mais curto, pesos não negativos"]
+  },
+  "Graph / Grid Flood Fill": {
+    "name": "Preenchimento de grade (flood fill)",
+    "memory": "Visite a célula, marque, espalhe para os 4 vizinhos",
+    "spot": "Grade 2D de regiões conectadas"
+  },
+  "Graph / Grid Flood Fill / Number of Islands": {
+    "memory": "Cada terra não visitada inicia uma DFS, count++",
+    "steps": ["Afunde a terra visitada para \"0\" em vez de usar um conjunto de visitados"]
+  },
+  "Graph / Grid Flood Fill / Rotting Oranges": {
+    "memory": "BFS multifonte: todas as podres na fila, minutos = níveis",
+    "steps": ["Conte as frescas primeiro", "A cada nível: apodreça os vizinhos, fresh--", "fresh > 0 no fim -> -1"]
+  },
+  "Graph / Topological Sort": {
+    "name": "Ordenação topológica",
+    "memory": "Grau de entrada 0 vai primeiro (BFS de Kahn)",
+    "spot": "Pré-requisitos / ordem de dependências / ciclo em grafo direcionado"
+  },
+  "Graph / Topological Sort / Course Schedule": {
+    "memory": "Contagem de processados === n -> sem ciclo",
+    "steps": ["Aresta: pré-requisito -> curso", "Course Schedule II: retorne a ordem"]
+  },
+  "Graph / Dijkstra": {
+    "name": "Algoritmo de Dijkstra",
+    "memory": "Retire o mais próximo, relaxe os vizinhos",
+    "spot": "Caminho mais curto / custo mínimo com pesos >= 0"
+  },
+  "Graph / Dijkstra / Network Delay Time": {
+    "memory": "Dijkstra a partir de k, resposta = max dist",
+    "steps": ["Qualquer nó ainda em Infinity -> -1", "JS não tem heap: array ordenado serve em entrevistas"]
+  },
+  "Heap / Top K": {
+    "name": "Heap / Top K",
+    "steps": ["JS não tem heap: escreva um MinHeap simples ou use um array ordenado em entrevistas"]
+  },
+  "Heap / Top K / Size-K Heap": {
+    "name": "Heap de tamanho K",
+    "memory": "Min-heap de tamanho k mantém os k maiores",
+    "spot": "K-ésimo maior / top k / k mais próximos"
+  },
+  "Heap / Top K / Size-K Heap / Kth Largest Element in an Array": {
+    "memory": "Insira, remova quando size > k, o topo é a resposta",
+    "steps": ["Alternativa: quickselect O(n) em média"]
+  },
+  "Heap / Top K / Size-K Heap / Top K Frequent Elements": {
+    "memory": "Conte, depois agrupe em buckets por frequência",
+    "steps": ["bucket[freq] = [nums]", "Percorra os buckets do maior para o menor até k"]
+  },
+  "Heap / Top K / K-Way Merge": {
+    "name": "Merge de K listas",
+    "memory": "O heap guarda a cabeça de cada lista"
+  },
+  "Heap / Top K / K-Way Merge / Merge k Sorted Lists": {
+    "memory": "Retire o menor, anexe, insira o seu next",
+    "steps": ["Sem heap: junte as listas aos pares (dividir e conquistar)"]
+  },
+  "Backtracking": {
+    "name": "Backtracking (retrocesso)"
+  },
+  "Backtracking / Choose / Explore / Undo": {
+    "name": "Escolher / Explorar / Desfazer",
+    "memory": "push, recurse, pop"
+  },
+  "Backtracking / Choose / Explore / Undo / Subsets": {
+    "memory": "Registre cada caminho, recurse a partir de i + 1",
+    "steps": ["Total 2^n"]
+  },
+  "Backtracking / Choose / Explore / Undo / Combination Sum": {
+    "memory": "Recurse a partir de i (reuso permitido), pare quando sum > alvo"
+  },
+  "Backtracking / Choose / Explore / Undo / Permutations": {
+    "memory": "Escolha qualquer elemento não usado, array used[]"
+  },
+  "Dynamic Programming": {
+    "name": "Programação dinâmica",
+    "steps": ["Estado: o que dp[i] significa", "Transição: construa dp[i] a partir de respostas menores", "Caso base, depois itere em ordem"]
+  },
+  "Dynamic Programming / 1D: Previous Steps": {
+    "name": "1D: passos anteriores",
+    "memory": "dp[i] a partir de dp[i-1], dp[i-2]"
+  },
+  "Dynamic Programming / 1D: Previous Steps / Climbing Stairs": {
+    "memory": "dp[i] = dp[i-1] + dp[i-2]"
+  },
+  "Dynamic Programming / 1D: Previous Steps / House Robber": {
+    "memory": "dp[i] = max(dp[i-1], dp[i-2] + nums[i])"
+  },
+  "Dynamic Programming / Unbounded Choices": {
+    "name": "Escolhas ilimitadas",
+    "memory": "Para cada valor, tente todas as opções"
+  },
+  "Dynamic Programming / Unbounded Choices / Coin Change": {
+    "memory": "dp[a] = min(dp[a - coin] + 1)",
+    "steps": ["dp[0] = 0, o resto Infinity", "Infinity no fim -> -1"]
+  },
+  "Dynamic Programming / Unbounded Choices / Word Break": {
+    "memory": "dp[i] = algum j: dp[j] && s[j..i] está no dicionário",
+    "steps": ["dp[0] = true"]
+  },
+  "Dynamic Programming / Subsequence": {
+    "name": "Subsequência",
+    "memory": "Coincide -> estenda, senão o melhor entre pular"
+  },
+  "Dynamic Programming / Subsequence / Longest Increasing Subsequence": {
+    "memory": "dp[i] = 1 + max dp[j] onde a[j] < a[i]",
+    "steps": ["O(n log n): array de tails + busca binária"]
+  },
+  "Dynamic Programming / Subsequence / Longest Common Subsequence": {
+    "memory": "Iguais: 1 + dp[i-1][j-1], senão max(cima, esquerda)"
+  }
+}

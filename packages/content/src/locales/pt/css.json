@@ -1,0 +1,155 @@
+{
+  "title": "CSS",
+  "blurb": "Especificidade, modelo de caixa, layout com flex e grid, unidades, arquitetura (BEM, OOCSS, SMACSS, abordagem utilitária), ferramentas e efeitos amigáveis à GPU.",
+  "topics": {
+    "fundamentals": "Cascata, modelo de caixa e unidades",
+    "architecture": "Arquitetura e ferramentas",
+    "effects-performance": "Efeitos, animação e performance"
+  },
+  "questions": {
+    "css-q1": {
+      "title": "Especificidade",
+      "prompt": "Qual seletor vence para a mesma propriedade (sem `!important`)?",
+      "why": "A especificidade (specificity) é comparada coluna por coluna como (ids, classes/atributos/pseudoclasses, elementos), e A é o único seletor com um id: A = (1,1,1), então vence qualquer quantidade de classes. **Não é B (0,3,1):** três partes no nível de classe (`.nav`, `.item`, `:hover`) ainda perdem para um único id. **Não é C (0,0,4):** quatro seletores de elemento nunca superam nem uma classe. **Não é D (0,2,1):** duas classes no `a` continuam sendo zero ids. A ordem no código só decide um empate exato; estilos inline vencem todos os seletores e o `!important` vence ambos.",
+      "options": ["A", "B", "C", "D"]
+    },
+    "css-q2": {
+      "title": "box-sizing",
+      "prompt": "Com `width: 200px; padding: 20px; border: 5px solid`, qual é a largura da caixa em `content-box` vs `border-box`?",
+      "why": "`content-box` (o padrão) trata `width` apenas como o conteúdo, então padding e borda são somados por fora: 200 + 2×20 + 2×5 = 250; `border-box` acomoda padding e borda dentro dos 200. **Não é 200px vs 250px:** isso inverte os dois modelos. **Não é 200px vs 200px:** só o `border-box` mantém a largura declarada. **Não é 240px vs 200px:** isso conta o padding, mas esquece os 10px de borda. É por isso que os resets definem `*, *::before, *::after { box-sizing: border-box }`.",
+      "options": ["250px vs 200px", "200px vs 250px", "200px vs 200px", "240px vs 200px"]
+    },
+    "css-q3": {
+      "title": "rem vs em",
+      "prompt": "O font-size da raiz é 16px. Um `.parent { font-size: 1.5em }` está dentro de um contêiner de `24px`. Qual é o valor de `.child { font-size: 1.5em }` dentro de `.parent`, e quanto seria `1.5rem`?",
+      "why": "`em` em `font-size` é relativo ao font-size do pai e se acumula: `.parent` = 24 × 1,5 = 36, `.child` = 36 × 1,5 = 54. `rem` sempre usa a raiz: 16 × 1,5 = 24. **Não é 36px vs 24px:** 36 é o `.parent`, esquece a segunda multiplicação. **Não é 24px vs 24px:** isso trata `em` como se fosse `rem`. **Não é 54px vs 36px:** `rem` ignora por completo a cadeia de pais, então não pode ser 36. Use rem para uma escala tipográfica consistente e em para o que deve escalar junto com o componente.",
+      "options": ["54px vs 24px", "36px vs 24px", "24px vs 24px", "54px vs 36px"]
+    },
+    "css-q4": {
+      "title": "Contextos de empilhamento",
+      "prompt": "Um modal tem `z-index: 9999`, mas aparece POR BAIXO de um header com `z-index: 10`. Qual é a causa provável?",
+      "why": "`z-index` só compete dentro do mesmo contexto de empilhamento (stacking context); um ancestral com `transform`, `opacity < 1`, `filter`, ou posicionado + `z-index` prende os filhos no nível do próprio ancestral, então 9999 dentro de um contexto baixo ainda perde para 10 fora dele. **Não é só em itens flex:** z-index funciona em elementos posicionados e em itens de flex/grid. **Não é um máximo de 1000:** não existe esse limite (é um inteiro de 32 bits). **Não é o sticky:** sticky é apenas mais um valor de posicionamento e, sozinho, não vence um z-index maior. Solução: mova o modal para `<body>` com um portal ou use a camada superior (top layer) do `<dialog>`.",
+      "options": [
+        "O modal está dentro de um pai que cria seu próprio contexto de empilhamento (por exemplo, `transform`, `opacity < 1` ou `position` + `z-index`), e esse pai fica abaixo do header",
+        "z-index só funciona em itens flex",
+        "O máximo do z-index é 1000",
+        "O header usa `position: sticky`"
+      ]
+    },
+    "css-q5": {
+      "title": "flex vs inline-flex",
+      "prompt": "Qual é a diferença entre `display: flex` e `display: inline-flex`?",
+      "why": "`display` tem um tipo externo (block vs inline: como a caixa se posiciona entre os irmãos) e um tipo interno (flex: como ela organiza os filhos); `flex` é de nível de bloco, `inline-flex` é de nível inline, e os filhos se comportam de forma idêntica. **Não é desativar a quebra de linha:** `flex-wrap` funciona igual nos dois. **Não é vertical:** a direção vem de `flex-direction`, não do tipo externo. **Não é nenhuma diferença:** a largura e o fluxo do próprio contêiner mudam. A mesma lógica vale para `grid` vs `inline-grid`.",
+      "options": [
+        "Ambos organizam os filhos com flexbox; flex torna o contêiner de nível de bloco (largura total), inline-flex o torna de nível inline (largura do conteúdo, fica dentro do texto)",
+        "inline-flex desativa a quebra de linha",
+        "inline-flex organiza os filhos na vertical",
+        "Não há diferença"
+      ]
+    },
+    "css-f1": {
+      "title": "Valores de position",
+      "front": "Explique static, relative, absolute, fixed e sticky.",
+      "back": "- **static**: fluxo normal; top/left/z-index são ignorados.\n- **relative**: fluxo normal, depois deslocado por top/left; vira o **bloco contenedor (containing block)** dos filhos absolute.\n- **absolute**: sai do fluxo; é posicionado em relação ao ancestral posicionado mais próximo.\n- **fixed**: sai do fluxo; é posicionado em relação à viewport (a menos que um ancestral tenha transform/filter, que o prende).\n- **sticky**: flui normalmente até atingir seu limite de top/left dentro do contêiner de rolagem, e então fica fixo. Precisa de um limite e de um ancestral sem overflow."
+    },
+    "css-f2": {
+      "title": "Flexbox vs Grid",
+      "front": "Quando você usa flexbox e quando usa grid?",
+      "back": "**Flexbox** é unidimensional e **de dentro para fora (content-out)**: os itens definem o próprio tamanho e você distribui o espaço restante ao longo de um eixo. Bom para navbars, barras de ferramentas, centralização e para empurrar algo para o final (`margin-left: auto`).\n\n**Grid** é bidimensional e **de fora para dentro (layout-in)**: você define linhas/colunas e posiciona os itens. Bom para layouts de página (`grid-template-areas`), galerias de cards (`repeat(auto-fill, minmax(...))`) e tudo que precisa alinhar entre linhas. Eles se combinam: grid para a página, flex dentro dos cards."
+    },
+    "arch-q1": {
+      "title": "Lendo BEM",
+      "prompt": "No BEM, o que é `product-card__title--featured`?",
+      "why": "O BEM se lê Bloco `__elemento` `--modificador`, então `product-card` é o bloco, `title` um elemento dentro dele e `featured` uma variante. **Não é bloco title:** o bloco sempre vem primeiro, antes do `__`. **Não são três classes:** é um único nome de classe plano, e esse é o ponto (seletores de uma única classe mantêm a especificidade baixa). **Não é um estado do SMACSS:** os estados do SMACSS têm a forma `.is-active`, não `--modificador`.",
+      "options": [
+        "Bloco `product-card`, elemento `title`, modificador `featured`",
+        "Bloco `title`, elemento `product-card`, modificador `featured`",
+        "Três classes separadas",
+        "Uma classe de estado do SMACSS"
+      ]
+    },
+    "arch-q2": {
+      "title": "Qual metodologia?",
+      "prompt": "Relacione: \"separar estrutura de aparência\" · \"cinco categorias: base, layout, module, state, theme\" · \"uma classe por propriedade\".",
+      "why": "O OOCSS separa estrutura (`.btn`) de aparência (`.btn-primary`); o SMACSS organiza as regras em base, layout, module, state e theme; a abordagem utilitária (utility-first, como o Tailwind) usa uma classe por propriedade, compostas no markup. **Não é BEM · OOCSS · SMACSS:** BEM é uma convenção de nomenclatura, não separa estrutura de aparência. **Não é SMACSS · BEM · OOCSS:** o BEM não tem cinco categorias. **Não é Utility-first · SMACSS · BEM:** a abordagem utilitária não trata de estrutura vs aparência, e o BEM não é uma classe por propriedade.",
+      "options": ["OOCSS · SMACSS · Utility-first", "BEM · OOCSS · SMACSS", "SMACSS · BEM · OOCSS", "Utility-first · SMACSS · BEM"]
+    },
+    "arch-q3": {
+      "title": "Pré-processadores vs pós-processadores",
+      "prompt": "Qual destes é trabalho de um PÓS-processador?",
+      "why": "Um pós-processador transforma um CSS que já existe, e o Autoprefixer (adiciona prefixos de fornecedor) e o cssnano (minifica) são plugins do PostCSS que fazem exatamente isso. **Não são variáveis/mixins do SCSS, aninhamento do Less, funções do Stylus:** os três são recursos de escrita de pré-processadores, que compilam uma linguagem mais agradável para CSS. O Tailwind v4 é seu próprio compilador e usa o Lightning CSS para prefixar e minificar.",
+      "options": [
+        "Adicionar prefixos de fornecedor (Autoprefixer) e minificar (cssnano)",
+        "Variáveis e mixins no SCSS",
+        "Aninhar seletores no Less",
+        "Funções no Stylus"
+      ]
+    },
+    "arch-f1": {
+      "title": "Tokens de design",
+      "front": "O que são tokens de design semânticos e por que eles facilitam o modo escuro?",
+      "back": "Tokens são decisões de design com nome: cores, espaçamento, raios. Tokens **primitivos** nomeiam valores brutos (`slate-900`); tokens **semânticos** nomeiam a intenção (`text-main`, `surface`, `brand`).\n\nOs componentes usam apenas tokens semânticos (como variáveis CSS). O modo escuro vira então um único bloco que remapeia as variáveis (`.dark { --surface: #171a20 }`), sem mudanças em cada componente. Este app é construído exatamente assim."
+    },
+    "fx-q1": {
+      "title": "Por que animar transform",
+      "prompt": "Por que animar `transform: translateX()` em vez de `left`?",
+      "why": "`transform` (e `opacity`) pode ser animado em uma camada do compositor pela GPU, sem layout nem paint a cada frame, enquanto `left` altera a geometria e força layout + paint a cada frame, o que causa travadas (jank). **Não é obsoleto:** `left` é perfeitamente válido. **Não é funcionar sem position:** é verdade, mas irrelevante para a fluidez. **Não é um limite de 30fps:** os navegadores não impõem limite nenhum; eles apenas perdem frames quando o layout é caro. `will-change: transform` promove uma camada com antecedência (com moderação, camadas custam memória).",
+      "options": [
+        "transform pode ser tratado pelo compositor na GPU (sem layout nem paint a cada frame); left dispara layout a cada frame",
+        "left está obsoleto",
+        "transform funciona sem position",
+        "Os navegadores limitam animações de left a 30fps"
+      ]
+    },
+    "fx-q2": {
+      "title": "clip-path vs mask-image",
+      "prompt": "Você quer que o texto se dissolva suavemente até ficar transparente na parte de baixo. Qual propriedade usar?",
+      "why": "`mask-image` usa uma imagem ou gradiente como canal alfa, então um gradiente até `transparent` produz um esmaecimento suave. **Não é clip-path:** ele faz cortes vetoriais secos, os pixels ficam totalmente dentro ou fora. **Não é opacity: 0.5:** ela esmaece o elemento inteiro de forma uniforme, não só a parte de baixo. **Não é overflow: hidden:** ele corta de forma seca o conteúdo excedente, sem esmaecimento.",
+      "options": ["`mask-image: linear-gradient(to bottom, black 50%, transparent)`", "`clip-path: inset(0 0 50% 0)`", "`opacity: 0.5`", "`overflow: hidden`"]
+    },
+    "fx-q3": {
+      "title": "Imagens responsivas",
+      "prompt": "Qual markup permite que o navegador baixe uma imagem menor em telas pequenas?",
+      "why": "`srcset` lista os arquivos candidatos com suas larguras intrínsecas e `sizes` informa qual largura a imagem terá ao ser renderizada, então o navegador escolhe o menor arquivo adequado para a viewport e a densidade de pixels. **Não é max-width: 100%:** ele apenas reduz visualmente o download grande. **Não é loading=lazy:** ele adia a requisição, mas ainda busca o arquivo grande. **Não é esconder com uma media query:** um `<img>` oculto normalmente ainda é baixado. `<picture>` + `<source media>` serve para direção de arte (recortes diferentes).",
+      "options": [
+        "`<img src=\"m.jpg\" srcset=\"s.jpg 480w, m.jpg 960w, l.jpg 1600w\" sizes=\"(max-width: 600px) 100vw, 50vw\" alt=\"…\">`",
+        "`<img src=\"l.jpg\" style=\"max-width:100%\">`",
+        "`<img src=\"l.jpg\" loading=\"lazy\">`",
+        "Esconder a imagem com uma media query"
+      ]
+    },
+    "grid-layout": {
+      "title": "Layout de página responsivo com grid areas",
+      "prompt": "Monte um layout com header, sidebar, conteúdo principal e área de widgets usando CSS Grid, e faça-o colapsar para uma coluna no mobile sem mudar o HTML.",
+      "requirements": [
+        "Desktop: header no topo, de ponta a ponta; sidebar à esquerda ocupando duas linhas; conteúdo e widgets à direita",
+        "Usa `grid-template-areas` (legível) em vez de números de linha",
+        "A coluna da sidebar tem 250px; a coluna de conteúdo ocupa o restante (`1fr`)",
+        "Abaixo de 768px: uma única coluna na ordem header → conteúdo → widgets → sidebar, alterada apenas no CSS",
+        "Usa `min-height` em vez de `height`, para que o conteúdo possa crescer"
+      ]
+    },
+    "card-grid": {
+      "title": "Grid de cards responsivo (sem media queries)",
+      "prompt": "Transforme a lista em uma galeria de cards responsiva que adiciona ou remove colunas automaticamente, com cards de mesma altura em cada linha.",
+      "requirements": [
+        "As colunas têm pelo menos 220px e preenchem a linha, usando `repeat(auto-fill, minmax(…, 1fr))`",
+        "Sem media queries e sem rolagem horizontal em telas estreitas (dica: `min(220px, 100%)`)",
+        "Os cards de uma mesma linha têm a mesma altura",
+        "O link \"Read\" fica no final de todos os cards, independentemente do tamanho do texto",
+        "Cada link \"Read\" tem um nome acessível distinto (por exemplo, um texto \"sobre …\" visualmente oculto), e não cinco links \"Read\" idênticos",
+        "Continua sendo uma lista semântica (`ul`/`li`) para leitores de tela"
+      ]
+    },
+    "clip-path-shapes": {
+      "title": "Formas com clip-path",
+      "prompt": "Transforme os cinco quadrados roxos em um círculo, triângulo, hexágono, paralelogramo e estrela usando apenas CSS, e depois adicione um efeito de hover amigável à GPU.",
+      "requirements": [
+        "Círculo, triângulo, hexágono, paralelogramo e estrela são feitos com `clip-path`",
+        "O hover rotaciona/escala a forma usando `transform` (não width/top)",
+        "O movimento é desativado com `prefers-reduced-motion: reduce`",
+        "Bônus: uma forma extra que se dissolve suavemente com `mask-image`"
+      ]
+    }
+  }
+}

@@ -26,9 +26,10 @@ const inter = localFont({
   ],
 });
 
-// Search Console ownership tag, set from the GOOGLE_SITE_VERIFICATION env var (a repo variable in CI) so
-// verifying needs no code change.
+// Search Console / Yandex Webmaster ownership tags, set from env vars (repo variables in CI) so verifying
+// needs no code change.
 const googleVerification = (process.env.GOOGLE_SITE_VERIFICATION ?? '').trim();
+const yandexVerification = (process.env.YANDEX_VERIFICATION ?? '').trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -41,7 +42,9 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   manifest: '/manifest.webmanifest',
-  ...(googleVerification && { verification: { google: googleVerification } }),
+  ...((googleVerification || yandexVerification) && {
+    verification: { ...(googleVerification && { google: googleVerification }), ...(yandexVerification && { yandex: yandexVerification }) },
+  }),
 };
 
 export const viewport: Viewport = { themeColor: '#1b1b1a' };
