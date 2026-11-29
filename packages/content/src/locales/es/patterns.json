@@ -56,7 +56,7 @@
     },
     "pt-q3": {
       "title": "Nombra el patrón",
-      "prompt": "Los componentes de orden superior de React como `connect()(Component)` o `memo(Component)` son un ejemplo de ¿qué patrón?",
+      "prompt": "¿De qué patrón son ejemplo los componentes de orden superior de React como `connect()(Component)` o `memo(Component)`?",
       "why": "Un decorator envuelve algo para añadir comportamiento manteniendo la misma interfaz, y un HOC recibe un componente y devuelve un componente. **No Adapter:** un adapter cambia la interfaz para encajar con otra. **No Facade:** una facade oculta todo un subsistema tras una API más simple. **No Proxy:** un proxy controla el acceso al mismo objeto (carga perezosa, caché, validación) en lugar de apilar funcionalidades. Los middleware y `withLogging(fn)` también son decorators.",
       "options": ["Decorator (Decorador)", "Adapter (Adaptador)", "Facade (Fachada)", "Proxy (Apoderado)"]
     },

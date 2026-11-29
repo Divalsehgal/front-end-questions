@@ -42,7 +42,7 @@
     "sec-q2": {
       "title": "Arreglar una inyección SQL",
       "prompt": "¿Cuál es la corrección adecuada para esta consulta?",
-      "why": "Las consultas parametrizadas envían el SQL y los valores por separado, así que el driver nunca interpreta la entrada como SQL, sean cuales sean los caracteres que contenga. **No quitar comillas:** las listas negras se dejan codificaciones, contextos numéricos y otros metacaracteres. **No validar en el frontend:** un atacante llama a la API directamente y se lo salta. **No try/catch:** solo oculta errores; la consulta inyectada se ejecuta igualmente.",
+      "why": "Las consultas parametrizadas envían el SQL y los valores por separado, así que el driver nunca interpreta la entrada como SQL, sean cuales sean los caracteres que contenga. **No quitar comillas:** las listas negras pasan por alto codificaciones, contextos numéricos y otros metacaracteres. **No validar en el frontend:** un atacante llama a la API directamente y se lo salta. **No try/catch:** solo oculta errores; la consulta inyectada se ejecuta igualmente.",
       "options": [
         "Usar una consulta parametrizada: `db.query('SELECT * FROM users WHERE id = ?', [id])`",
         "Quitar las comillas de `id` con `replaceAll` antes de construir la cadena",

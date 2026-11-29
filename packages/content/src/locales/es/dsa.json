@@ -41,7 +41,7 @@
       "options": [
         "Se aplica cuando un problema tiene subproblemas solapados y subestructura óptima",
         "La memoización es recursión descendente más una caché; la tabulación rellena una tabla de abajo arriba",
-        "La tabulación evita los límites de profundidad de recursión y a menudo permite variables rodantes con espacio O(1)",
+        "La tabulación evita los límites de profundidad de recursión y a menudo permite reutilizar un par de variables con espacio O(1)",
         "La programación dinámica siempre necesita O(n²) de memoria"
       ]
     },
@@ -49,12 +49,7 @@
       "title": "Compromisos al ordenar",
       "prompt": "¿Qué ordenación garantiza O(n log n) en el peor caso Y es estable?",
       "why": "Merge sort siempre divide por la mitad y mezcla en tiempo lineal, así que es O(n log n) en el peor caso, y al mezclar toma del lado izquierdo en caso de empate, por lo que es estable (coste: O(n) de espacio extra). **No quick sort:** O(n²) en el peor caso con malos pivotes, y no es estable. **No selection sort:** siempre O(n²) y no es estable. **No heap sort:** O(n log n) en el peor caso, pero las operaciones del heap reordenan claves iguales, así que no es estable. V8 usa TimSort; desde ES2019 `Array.prototype.sort` debe ser estable.",
-      "options": [
-        "Ordenamiento por mezcla (merge sort)",
-        "Ordenamiento rápido (quick sort)",
-        "Ordenamiento por selección",
-        "Ordenamiento por montículo (heap sort)"
-      ]
+      "options": ["Ordenación por mezcla (merge sort)", "Ordenación rápida (quick sort)", "Ordenación por selección", "Ordenación por montículo (heap sort)"]
     },
     "cx-f1": {
       "title": "Reconocimiento de patrones",
@@ -111,7 +106,7 @@
     },
     "three-sum": {
       "title": "3Sum",
-      "prompt": "Encuentra todas las tríadas únicas que sumen cero, cada una ordenada, en orden lexicográfico. O(n²): ordena, fija un número, aplica dos punteros al resto y salta los duplicados."
+      "prompt": "Encuentra todas las tripletas únicas que sumen cero, cada una ordenada, en orden lexicográfico. O(n²): ordena, fija un número, aplica dos punteros al resto y salta los duplicados."
     },
     "hashing": {
       "title": "Anagramas y duplicados cercanos",
@@ -138,11 +133,11 @@
       "prompt": "Implementa las tres ordenaciones O(n²) sin `Array.prototype.sort`, devolviendo arrays nuevos. ¿Cuál es rápida con una entrada casi ordenada, y por qué?"
     },
     "merge-sort": {
-      "title": "Ordenamiento por mezcla (merge sort)",
+      "title": "Ordenación por mezcla (merge sort)",
       "prompt": "Escribe `mergeSorted` (mezcla dos arrays ordenados) y, sobre ella, un `mergeSort` estable de O(n log n)."
     },
     "quick-sort": {
-      "title": "Ordenamiento rápido (quick sort)",
+      "title": "Ordenación rápida (quick sort)",
       "prompt": "Quicksort in situ con un esquema de partición. No debe caer en O(n²) ni provocar un desbordamiento de pila con una entrada ya ordenada: elige bien el pivote."
     },
     "tg-f1": {

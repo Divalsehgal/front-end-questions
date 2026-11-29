@@ -23,7 +23,7 @@
     },
     "el-3": {
       "title": "O executor da Promise roda de forma síncrona; resolve uma única vez",
-      "why": "O executor roda de forma síncrona. Uma promise é resolvida (settled) exatamente uma vez; chamadas posteriores a resolve/reject são ignoradas. Os callbacks de .then são sempre assíncronos, então \"c\" vem antes de \"then 1\"."
+      "why": "O executor roda de forma síncrona. Uma promise é concluída (settled) exatamente uma vez; chamadas posteriores a resolve/reject são ignoradas. Os callbacks de .then são sempre assíncronos, então \"c\" vem antes de \"then 1\"."
     },
     "el-4": {
       "title": "O que passa pelo finally?",
@@ -134,9 +134,9 @@
     },
     "el-f2": {
       "title": "Estados de uma Promise",
-      "explanation": "Uma promise é um espaço reservado para um resultado que ainda não está pronto. Todo o seu ciclo de vida é uma pequena máquina de estados, e quase todo quebra-cabeça de promises se resume a duas regras: ela é resolvida (settled) **no máximo uma vez**, e seus callbacks sempre rodam **de forma assíncrona**.\n\n```js\nconst p = new Promise((resolve, reject) => {\n  resolve('first');\n  reject(new Error('ignored'));\n  resolve('also ignored');\n});\np.then(console.log); // \"first\"\n```\n\nSó a primeira chamada a `resolve` ou `reject` conta; as demais são descartadas em silêncio, e por isso o executor acima nunca lança erro. Um `throw` dentro do executor equivale a chamar `reject`, mas só se nada tiver resolvido a promise antes.\n\nResolver não é o mesmo que cumprir (fulfill). `resolve(otherPromise)` \"trava\" a promise externa para seguir a outra, então ela ainda pode terminar rejeitada. O mesmo vale para qualquer **thenable** (um objeto com um método `then`).\n\nErros comuns:\n\n- Esperar que `.then` em uma promise já cumprida rode de forma síncrona. Ele entra na fila como microtarefa, depois do script atual.\n- Tratar \"resolved\" e \"fulfilled\" como sinônimos.\n- Esquecer que uma rejeição não tratada ainda resolve a promise: ela só não tem handler ainda.\n\nEssas regras são o que você implementa ao escrever `Promise.all`, `Promise.race` ou um polyfill de promise, então vale conhecê-las com exatidão.",
+      "explanation": "Uma promise é um espaço reservado para um resultado que ainda não está pronto. Todo o seu ciclo de vida é uma pequena máquina de estados, e quase todo quebra-cabeça de promises se resume a duas regras: ela é concluída (settled) **no máximo uma vez**, e seus callbacks sempre rodam **de forma assíncrona**.\n\n```js\nconst p = new Promise((resolve, reject) => {\n  resolve('first');\n  reject(new Error('ignored'));\n  resolve('also ignored');\n});\np.then(console.log); // \"first\"\n```\n\nSó a primeira chamada a `resolve` ou `reject` conta; as demais são descartadas em silêncio, e por isso o executor acima nunca lança erro. Um `throw` dentro do executor equivale a chamar `reject`, mas só se nada tiver resolvido a promise antes.\n\nResolver não é o mesmo que cumprir (fulfill). `resolve(otherPromise)` \"trava\" a promise externa para seguir a outra, então ela ainda pode terminar rejeitada. O mesmo vale para qualquer **thenable** (um objeto com um método `then`).\n\nErros comuns:\n\n- Esperar que `.then` em uma promise já cumprida rode de forma síncrona. Ele entra na fila como microtarefa, depois do script atual.\n- Tratar \"resolved\" e \"fulfilled\" como sinônimos.\n- Esquecer que uma rejeição não tratada ainda resolve a promise: ela só não tem handler ainda.\n\nEssas regras são o que você implementa ao escrever `Promise.all`, `Promise.race` ou um polyfill de promise, então vale conhecê-las com exatidão.",
       "front": "Quais são os estados de uma promise, e uma promise resolvida pode mudar?",
-      "back": "**pending** (pendente) → ou **fulfilled** (cumprida, com um valor) ou **rejected** (rejeitada, com um motivo). Fulfilled/rejected são ambos \"settled\" (resolvida), e isso acontece **uma única vez**: chamadas posteriores a `resolve`/`reject` são ignoradas.\n\nResolver com outra promise (ou thenable) faz com que ela *adote* o estado final dessa promise. Os callbacks de `.then` sempre rodam de forma assíncrona, mesmo em uma promise já resolvida."
+      "back": "**pending** (pendente) → ou **fulfilled** (cumprida, com um valor) ou **rejected** (rejeitada, com um motivo). Fulfilled/rejected são ambos \"settled\" (concluída), e isso acontece **uma única vez**: chamadas posteriores a `resolve`/`reject` são ignoradas.\n\nResolver com outra promise (ou thenable) faz com que ela *adote* o estado final dessa promise. Os callbacks de `.then` sempre rodam de forma assíncrona, mesmo em uma promise já resolvida."
     },
     "promisify": {
       "title": "promisify",
@@ -566,7 +566,7 @@
       "why": "Os argumentos de next() viram o valor da expressão yield PAUSADA. O primeiro next() inicia a função, sem nenhum yield esperando para recebê-lo, então o 3 é descartado. Aqui os resultados dos yields nunca são usados de qualquer forma, então ele só conta 10, 11, 12."
     },
     "gen-2": {
-      "title": "comunicação de mão dupla com yield",
+      "title": "Comunicação de mão dupla com yield",
       "why": "next(5) retoma o primeiro yield com a = 5, então o próximo yield é 7. next(10) define b = 10 e chega no return 13, que produz done: true. Depois de terminado, um generator só retorna { value: undefined, done: true }."
     },
     "gen-3": {

@@ -1,6 +1,6 @@
 {
   "title": "HTML, DOM e acessibilidade",
-  "blurb": "HTML semântico, o head do documento, formulários, ARIA e acesso por teclado, e como o navegador carrega e renderiza uma página. Inclui exercícios de «construa você mesmo» com pré-visualização ao vivo.",
+  "blurb": "HTML semântico, o head do documento, formulários, ARIA e acesso por teclado, e como o navegador carrega e renderiza uma página. Inclui exercícios de \"construa você mesmo\" com pré-visualização ao vivo.",
   "topics": {
     "document": "Documento, semântica e o head",
     "accessibility": "Acessibilidade e ARIA",

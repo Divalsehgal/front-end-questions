@@ -12,7 +12,7 @@
     "nx-r1": {
       "title": "Causas de um erro de hidratação",
       "prompt": "Quais destas causam um erro de hidratação (hydration mismatch)?",
-      "why": "A hidratação espera que o primeiro render do cliente produza exatamente o HTML do servidor: `Date.now()`/`Math.random()` retornam valores diferentes nas duas execuções, `window`/`localStorage` não existem no servidor e os ramos divergem, e um aninhamento inválido (`<p>` dentro de `<p>`) é «corrigido» em silêncio pelo parser do navegador, então o DOM deixa de bater com a árvore do React. **Não é fazer fetch em um Server Component:** esse é o caminho normal de dados; o resultado é serializado no payload, então os dois lados enxergam os mesmos dados.",
+      "why": "A hidratação espera que o primeiro render do cliente produza exatamente o HTML do servidor: `Date.now()`/`Math.random()` retornam valores diferentes nas duas execuções, `window`/`localStorage` não existem no servidor e os ramos divergem, e um aninhamento inválido (`<p>` dentro de `<p>`) é \"corrigido\" em silêncio pelo parser do navegador, então o DOM deixa de bater com a árvore do React. **Não é fazer fetch em um Server Component:** esse é o caminho normal de dados; o resultado é serializado no payload, então os dois lados enxergam os mesmos dados.",
       "options": [
         "Renderizar `Date.now()` ou `Math.random()` diretamente",
         "Ler `window` / `localStorage` durante o primeiro render",
@@ -50,7 +50,7 @@
     "nx-f2": {
       "title": "SSR vs CSR vs hidratação",
       "front": "Compare CSR e SSR e defina hidratação.",
-      "back": "**CSR**: o servidor envia um `<div id=\"root\">` vazio. Nada aparece até o JS ser baixado, executado e renderizar: primeira pintura tardia, SEO mais fraco.\n**SSR**: o servidor envia o HTML completo, então o usuário vê o conteúdo de imediato; o JS carrega depois.\n**Hidratação**: o React percorre o DOM existente vindo do servidor, anexa os event handlers e o estado e «assume o controle», sem recriar o DOM. Até terminar, a página está visível, mas não interativa."
+      "back": "**CSR**: o servidor envia um `<div id=\"root\">` vazio. Nada aparece até o JS ser baixado, executado e renderizar: primeira pintura tardia, SEO mais fraco.\n**SSR**: o servidor envia o HTML completo, então o usuário vê o conteúdo de imediato; o JS carrega depois.\n**Hidratação**: o React percorre o DOM existente vindo do servidor, anexa os event handlers e o estado e \"assume o controle\", sem recriar o DOM. Até terminar, a página está visível, mas não interativa."
     },
     "nx-r4": {
       "title": "ssr: false",
@@ -121,12 +121,12 @@
     "nx-lf1": {
       "title": "Regras para localizar o estado",
       "front": "Em um app Next.js, como você decide onde um pedaço de estado deve viver?",
-      "back": "1. **Servidor primeiro**: se dá para calcular no servidor a partir da requisição (params, cookies, banco), nem torne isso um estado.\n2. **URL** para tudo que muda o que é exibido e deve ser compartilhável (filtros, abas, paginação).\n3. **Estado local do componente** para interações só de UI (aberto/fechado, rascunhos de input), no componente mais baixo que precisa dele.\n4. **Context no layout raiz** apenas para estado realmente global e interativo (carrinho, autenticação, tema)."
+      "back": "1. **Servidor primeiro**: se dá para calcular no servidor a partir da requisição (params, cookies, banco), não faça disso um estado.\n2. **URL** para tudo que muda o que é exibido e deve ser compartilhável (filtros, abas, paginação).\n3. **Estado local do componente** para interações só de UI (aberto/fechado, rascunhos de input), no componente mais baixo que precisa dele.\n4. **Context no layout raiz** apenas para estado realmente global e interativo (carrinho, autenticação, tema)."
     },
     "nx-m1": {
       "title": "Server Action ou Route Handler?",
       "prompt": "Um app mobile precisa criar pedidos pelo seu backend Next.js. O que você deve construir?",
-      "why": "Um cliente externo, como um app mobile, precisa de um endpoint HTTP de verdade, com URL estável, métodos, status codes e headers, que é exatamente o que um Route Handler (`app/api/orders/route.ts`) oferece. **Não é uma Server Action:** o id do endpoint é gerado a cada build e feita para ser chamada pela sua própria UI em React. **Não é um Server Component:** ele renderiza UI, não consegue aceitar um POST. **Não é um Client Component com fetch:** isso é quem chama, ainda precisa de um endpoint para chamar.",
+      "why": "Um cliente externo, como um app mobile, precisa de um endpoint HTTP de verdade, com URL estável, métodos, status codes e headers, que é exatamente o que um Route Handler (`app/api/orders/route.ts`) oferece. **Não é uma Server Action:** o id do endpoint dela é gerado a cada build, e ela foi feita para ser chamada pela sua própria UI em React. **Não é um Server Component:** ele renderiza UI, não consegue aceitar um POST. **Não é um Client Component com fetch:** isso é quem chama, ainda precisa de um endpoint para chamar.",
       "options": ["Um Route Handler (`app/api/orders/route.ts`)", "Uma Server Action", "Um Server Component", "Um Client Component com fetch"]
     },
     "nx-m2": {

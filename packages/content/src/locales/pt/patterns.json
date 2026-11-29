@@ -25,7 +25,7 @@
     "pt-q2": {
       "title": "Quando um builder ajuda",
       "prompt": "Qual situação pede o padrão Builder?",
-      "why": "O Builder (Construtor) substitui construtores telescópicos (`new Query(a, b, undefined, undefined, c)`) por passos encadeados legíveis e um `build()` final que pode validar; pense nos query builders do Knex/Prisma e nos builders de dados de teste. **Não é exatamente uma instância:** isso é Singleton. **Não é interfaces incompatíveis:** isso é Adapter. **Não é reagir a mudanças:** isso é Observer.",
+      "why": "O Builder (Construtor) substitui construtores telescópicos (`new Query(a, b, undefined, undefined, c)`) por passos encadeados legíveis e um `build()` final que pode validar; pense nos query builders do Knex/Prisma e nos builders de dados de teste. **Não é ter exatamente uma instância:** isso é Singleton. **Não é interfaces incompatíveis:** isso é Adapter. **Não é reagir a mudanças:** isso é Observer.",
       "options": [
         "Um objeto com muitas partes opcionais, montado passo a passo e validado no final (queries, requisições HTTP, fixtures de teste)",
         "Você precisa de exatamente uma instância em todo o app",
@@ -69,7 +69,7 @@
     "pt-q5": {
       "title": "Observer na prática",
       "prompt": "Quais destes são o padrão Observer?",
-      "why": "Observer significa que um sujeito mantém uma lista de listeners e os notifica quando algo muda: o `addEventListener` do DOM, o `store.subscribe` do Redux, os Observables do RxJS e o `IntersectionObserver` fazem exatamente isso. **Não é Array.prototype.map:** ele transforma um array uma única vez, de forma síncrona; ninguém se inscreve nem é notificado. Lembre de cancelar a inscrição para evitar vazamentos.",
+      "why": "Observer significa que um sujeito mantém uma lista de listeners e os notifica quando algo muda: o `addEventListener` do DOM, o `store.subscribe` do Redux, os Observables do RxJS e o `IntersectionObserver` fazem exatamente isso. **Não é Array.prototype.map:** ele transforma um array uma única vez, de forma síncrona; ninguém se inscreve nem é notificado. Lembre-se de cancelar a inscrição para evitar vazamentos.",
       "options": ["`addEventListener`", "O `subscribe` de uma store do Redux", "Observables do RxJS / `IntersectionObserver`", "`Array.prototype.map`"]
     },
     "pt-f2": {

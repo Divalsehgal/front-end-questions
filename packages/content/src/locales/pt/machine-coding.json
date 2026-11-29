@@ -329,7 +329,7 @@
       "title": "Todo com useReducer (vs useState)",
       "prompt": "Uma lista de tarefas com status (Todo, Progress, Completed), implementada com `useReducer`. Compare com uma versão em `useState`.",
       "requirements": [
-        "Um reducer puro trata `ADD`, `UPDATE` (mudança de status) e `DELETE` com um tipo de ação do tipo discriminated union",
+        "Um reducer puro trata `ADD`, `UPDATE` (mudança de status) e `DELETE` com um tipo de ação como discriminated union",
         "Enter adiciona uma tarefa; input vazio é ignorado",
         "Cada item pode mudar de status e ser excluído",
         "As linhas são memoizadas para que editar uma não re-renderize todas",
@@ -530,7 +530,7 @@
     },
     "fu-f1": {
       "title": "Perguntas de follow-up que os entrevistadores fazem depois que você constrói",
-      "front": "Você terminou o widget. Para quais follow-ups você deve estar preparado em: barra de progresso, círculos sobrepostos, input de OTP, todo com reducer, contador de frequência de palavras, carrossel e caixa de menção?",
+      "front": "Você terminou o widget. Para quais follow-ups você deve estar preparado em relação a: barra de progresso, círculos sobrepostos, input de OTP, todo com reducer, contador de frequência de palavras, carrossel e caixa de menção?",
       "back": "- **Barra de progresso**: uma versão circular: círculo SVG com `stroke-dasharray` = circunferência e `stroke-dashoffset` = circunferência × (1 − progresso).\n- **Círculos sobrepostos**: milhares de círculos tornam as verificações par a par O(n²); use particionamento espacial (uma grade ou uma **quadtree**) para comparar apenas círculos próximos.\n- **Input de OTP**: `autoComplete=\"one-time-code\"`, modo de entrada numérico, suporte a colar, rate limiting e mascaramento em telas compartilhadas.\n- **Todo com reducer**: Context + `useReducer` é um Redux leve; use um store com selectors quando os re-renders começarem a doer.\n- **Frequência de palavras**: conte em um `Map` (ou `Object.create(null)`), não em `{}`, para que palavras como \"constructor\" não colidam com chaves do protótipo.\n- **Carrossel**: faça preload do próximo slide, suporte swipe com pointer events e pause o autoplay no hover e no foco.\n- **Caixa de menção**: posicione a lista com uma biblioteca de floating UI e use o padrão combobox (`role=\"listbox\"`, `aria-activedescendant`) para usuários de teclado."
     },
     "dt-f-infinite-scroll": {

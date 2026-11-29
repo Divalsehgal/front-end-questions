@@ -14,10 +14,10 @@
   "questions": {
     "all-checkboxes": {
       "title": "Checkboxes de «seleccionar todo» con estado indeterminado",
-      "prompt": "Renderiza una lista de checkboxes con un checkbox «Seleccionar todo» arriba.",
+      "prompt": "Renderiza una lista de checkboxes con un checkbox «Select all» arriba.",
       "requirements": [
         "Al marcar un elemento solo se actualiza ese elemento (de forma inmutable)",
-        "«Seleccionar todo» marca todos los elementos, o los desmarca todos si ya estaban todos marcados",
+        "«Select all» marca todos los elementos, o los desmarca todos si ya estaban todos marcados",
         "El estado del padre se DERIVA de los hijos, no se guarda por separado",
         "Cuando algunos (no todos) están marcados, el padre muestra el guion de indeterminado (pon `.indeterminate` en el nodo del DOM mediante una ref)",
         "Muestra el número de elementos seleccionados"
@@ -70,7 +70,7 @@
     },
     "progress-bars": {
       "title": "Barras de progreso: cuatro modos de planificación",
-      "prompt": "Un botón «Añadir» añade barras de progreso que se llenan en ~2 segundos. Soporta cuatro modos: normal (todas se llenan de forma independiente), auto-pop (se eliminan al llegar al 100 %), secuencial (una a la vez) y concurrente (como máximo 3 a la vez).",
+      "prompt": "Un botón «Add» añade barras de progreso que se llenan en ~2 segundos. Soporta cuatro modos: normal (todas se llenan de forma independiente), auto-pop (se eliminan al llegar al 100 %), secuencial (una a la vez) y concurrente (como máximo 3 a la vez).",
       "requirements": [
         "Un único intervalo mueve todas las barras (no un intervalo por barra)",
         "Normal: cada barra se llena de forma independiente",
@@ -151,7 +151,7 @@
       "prompt": "Construye un formulario de nombre + email usando el `<form action>` de React 19 y `useActionState`, con un estado pendiente mientras se «envía» (simula 1 s de latencia).",
       "requirements": [
         "Usa `useActionState(submitAction, initialState)`; lee los campos desde `FormData`",
-        "El botón de envío muestra «Enviando…» y está deshabilitado mientras está pendiente",
+        "El botón de envío muestra «Submitting…» y está deshabilitado mientras está pendiente",
         "Tras el envío, se muestra el estado devuelto",
         "Los inputs son no controlados (`name` + `defaultValue`)"
       ]
@@ -163,7 +163,7 @@
         "Los errores aparecen después de que se toque un campo o al enviar, no antes",
         "El email se comprueba con una regex; las contraseñas deben coincidir",
         "Un indicador de fortaleza de la contraseña se actualiza mientras escribes",
-        "El envío se bloquea mientras haya errores; el éxito muestra un estado «Cuenta creada»",
+        "El envío se bloquea mientras haya errores; el éxito muestra un estado «Account created»",
         "Los errores están vinculados a los inputs (`aria-invalid`, `aria-describedby`)"
       ]
     },
@@ -207,7 +207,7 @@
         "Las peticiones llevan debounce (~300 ms)",
         "Las peticiones obsoletas se cancelan con `AbortController`, de modo que las respuestas desordenadas no puedan ganar",
         "Las coincidencias por prefijo se ordenan antes que las demás",
-        "Estados de carga, vacío («sin resultados») y error",
+        "Estados de carga, vacío («no results») y error",
         "Una consulta vacía limpia los resultados sin hacer una petición",
         "Al enviar el formulario se usa la consulta actual"
       ]
@@ -227,7 +227,7 @@
       "prompt": "Muestra las historias principales de la API pública de Hacker News (`/v0/topstories.json`, luego `/v0/item/{id}.json`), cargando más bajo demanda.",
       "requirements": [
         "Obtén la lista de ids una sola vez y luego las historias de una página en paralelo con `Promise.all`",
-        "«Cargar más» añade la página siguiente sin volver a pedir las anteriores",
+        "«Load more» añade la página siguiente sin volver a pedir las anteriores",
         "Muestra título, dominio, puntos y autor; los enlaces se abren en una pestaña nueva de forma segura (`rel=\"noopener\"`)",
         "Estados de carga y error; el botón está deshabilitado mientras carga"
       ]
@@ -237,10 +237,10 @@
       "prompt": "Una lista de usuarios con scroll infinito desde `https://randomuser.me/api/?page=N&results=20&seed=...`.",
       "requirements": [
         "Un `IntersectionObserver` sobre el último elemento (o un centinela) carga la página siguiente",
-        "Protégete de peticiones concurrentes duplicadas (una bandera de carga)",
+        "Protégete de peticiones concurrentes duplicadas (un flag de carga)",
         "Los resultados se añaden con una actualización funcional",
         "El observer se desconecta y se vuelve a crear cuando cambia el último elemento (callback ref)",
-        "Un mensaje de error con un botón de reintentar, y un botón de «volver arriba»"
+        "Un mensaje de error con un botón de reintentar, y un botón de «back to top»"
       ]
     },
     "fetch-with-retry": {
@@ -320,7 +320,7 @@
       "requirements": [
         "Los pasos salen de un array de configuración; el paso actual es un número",
         "Los pasos completados muestran un check; el paso activo está resaltado",
-        "Atrás está deshabilitado en el primer paso; el último paso muestra «Completar compra»",
+        "Atrás está deshabilitado en el primer paso; el último paso muestra «Complete purchase»",
         "La línea de progreso se rellena según el paso actual",
         "Extra: persiste el borrador en localStorage"
       ]
@@ -458,7 +458,7 @@
     },
     "vanilla-progress-bar": {
       "title": "Cola de barras de progreso (JS vanilla)",
-      "prompt": "Un botón «Añadir» añade una barra de progreso que se llena en ~2 segundos; las barras añadidas mientras una se está llenando esperan su turno.",
+      "prompt": "Un botón «Add» añade una barra de progreso que se llena en ~2 segundos; las barras añadidas mientras una se está llenando esperan su turno.",
       "requirements": [
         "Las barras se llenan una tras otra (una cola)",
         "El ancho se anima con suavidad",
@@ -503,7 +503,7 @@
       "requirements": [
         "Validación: el nombre solo letras/espacios, el móvil exactamente 10 dígitos, un email válido; muestra un mensaje de error",
         "Las entradas válidas se añaden a la tabla y el formulario se reinicia",
-        "La búsqueda filtra las filas por número de móvil mientras escribes, con un mensaje de «sin resultados»",
+        "La búsqueda filtra las filas por número de móvil mientras escribes, con un mensaje de «no results»",
         "Al hacer clic en la cabecera Nombre se ordena ascendente/descendente",
         "Las filas se construyen con APIs del DOM / `textContent` (sin XSS)"
       ]
@@ -536,7 +536,7 @@
     "dt-f-infinite-scroll": {
       "title": "Lista de comprobación del scroll infinito",
       "front": "Vas a añadir scroll infinito a una lista o tabla. ¿Qué hay en tu checklist?",
-      "back": "- **Un solo disparador**: una fila centinela vigilada por un único `IntersectionObserver` (`root` = el contenedor con scroll si lo hay, `rootMargin` para precargar). Sin listener de scroll.\n- **Protege con el estado actual**: «cargar más» se ignora salvo que esté inactivo y haya `hasMore`; hazlo en un reducer o en una ref, no con un valor capturado en una closure.\n- **`hasMore` en una sola unidad**: filas cargadas < total, o «el servidor devolvió un cursor siguiente». Deja de observar al llegar al final.\n- **Primera página corta**: volver a observar un centinela visible se dispara de inmediato, así que vuelve a engancharlo tras cada carga y la página siguiente llegará sola.\n- **Cambio de filtro / orden**: aborta la petición en curso, vuelve a la página 1, vacía las filas.\n- **Orden estable**: la paginación por offset necesita un orden total (desempata por id), o usa paginación por cursor cuando se insertan filas en vivo.\n- **Estados**: carga, error con reintento, vacío, fin de lista. Keys a partir de los ids de los datos.\n- **Escala y a11y**: virtualiza miles de filas; anuncia las cargas en una región `role=\"status\"`; ofrece un botón «Cargar más» como alternativa."
+      "back": "- **Un solo disparador**: una fila centinela vigilada por un único `IntersectionObserver` (`root` = el contenedor con scroll si lo hay, `rootMargin` para precargar). Sin listener de scroll.\n- **Protege con el estado actual**: «cargar más» se ignora salvo que esté inactivo y haya `hasMore`; hazlo en un reducer o en una ref, no con un valor capturado en una closure.\n- **`hasMore` en una sola unidad**: filas cargadas < total, o «el servidor devolvió un cursor siguiente». Deja de observar al llegar al final.\n- **Primera página corta**: volver a observar un centinela visible se dispara de inmediato, así que vuelve a engancharlo tras cada carga y la página siguiente llegará sola.\n- **Cambio de filtro / orden**: aborta la petición en curso, vuelve a la página 1, vacía las filas.\n- **Orden estable**: la paginación por offset necesita un orden total (desempata por id), o usa paginación por cursor cuando se insertan filas en vivo.\n- **Estados**: carga, error con reintento, vacío, fin de lista. Keys a partir de los ids de los datos.\n- **Escala y a11y**: virtualiza miles de filas; anuncia las cargas en una región `role=\"status\"`; ofrece un botón «Load more» como alternativa."
     },
     "dt-f-sortable-table": {
       "title": "Tabla ordenable: comparador y marcado",
@@ -612,9 +612,9 @@
     "dt-bug-filter-race": {
       "title": "Encuentra el bug: cambios rápidos de filtro",
       "prompt": "El usuario elige «Storage» y enseguida «Compute», y la respuesta de Storage llega la última. ¿Qué se muestra y cuál es la solución?",
-      "why": "Nada cancela la petición antigua, así que gana la respuesta que llegue la ÚLTIMA. Cancélala en la limpieza:\n\n```js\nuseEffect(() => {\n  const controller = new AbortController();\n  fetch(url, { signal: controller.signal })\n    .then((r) => r.json())\n    .then(setRows)\n    .catch((e) => { if (e.name !== 'AbortError') setError(e); });\n  return () => controller.abort();\n}, [selectedValue]);\n```\n\nUna bandera `ignore` puesta a true en la limpieza también funciona (descarta la respuesta pero no cancela la llamada de red). Una librería de consultas con clave por el filtro lo hace por ti. **No el estado más reciente:** el `setState` de la respuesta tardía ES la actualización más reciente. **No el array de dependencias:** `selectedValue` ya está ahí. **No el orden de las peticiones:** peticiones HTTP independientes pueden terminar en cualquier orden.",
+      "why": "Nada cancela la petición antigua, así que gana la respuesta que llegue la ÚLTIMA. Cancélala en la limpieza:\n\n```js\nuseEffect(() => {\n  const controller = new AbortController();\n  fetch(url, { signal: controller.signal })\n    .then((r) => r.json())\n    .then(setRows)\n    .catch((e) => { if (e.name !== 'AbortError') setError(e); });\n  return () => controller.abort();\n}, [selectedValue]);\n```\n\nUn flag `ignore` puesta a true en la limpieza también funciona (descarta la respuesta pero no cancela la llamada de red). Una librería de consultas con clave por el filtro lo hace por ti. **No el estado más reciente:** el `setState` de la respuesta tardía ES la actualización más reciente. **No el array de dependencias:** `selectedValue` ya está ahí. **No el orden de las peticiones:** peticiones HTTP independientes pueden terminar en cualquier orden.",
       "options": [
-        "Filas de Storage bajo el filtro Compute; aborta la petición (o pon una bandera ignore) en la limpieza del efecto",
+        "Filas de Storage bajo el filtro Compute; aborta la petición (o pon un flag ignore) en la limpieza del efecto",
         "Filas de Compute, porque React siempre conserva el estado más reciente",
         "Filas de Storage; añade selectedValue al array de dependencias",
         "Filas de Compute, porque las respuestas de fetch llegan en el orden en que se enviaron las peticiones"
@@ -633,7 +633,7 @@
     },
     "dt-bug-dropdown-shape": {
       "title": "Encuentra el bug: forma de las opciones que no coincide",
-      "prompt": "App construye opciones `{ key, label }` pero el Dropdown lee `option.value`. ¿Qué valor recibe `onChange` cuando se elige un recurso?",
+      "prompt": "La app construye opciones `{ key, label }` pero el Dropdown lee `option.value`. ¿Qué valor recibe `onChange` cuando se elige un recurso?",
       "why": "React descarta un atributo cuyo valor es `undefined`, y un `<option>` sin atributo `value` informa de su contenido de texto como valor. Así que funciona mientras la etiqueta y el id coinciden, y se rompe en cuanto difieren («Virtual Machines» frente a `vm`, o una etiqueta traducida). TypeScript no lo detectó: `useState([])` infiere `never[]` y `res.json()` devuelve `any`, así que ambas formas compilan. Solución: un tipo `Option` compartido, mapear a `{ value: r, label: r }` y tipar el estado como `useState<Option[]>([])`. **No undefined:** el DOM recurre al texto. **No el índice:** `key` es solo de React y nunca llega al DOM. **No una cadena vacía:** solo la opción de marcador tiene `value=\"\"`.",
       "options": [
         "El texto de la etiqueta: una opción sin atributo value usa su texto, así que solo funciona por casualidad",

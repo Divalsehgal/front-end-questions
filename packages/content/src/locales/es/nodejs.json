@@ -1,6 +1,6 @@
 {
   "title": "Node.js",
-  "blurb": "El event loop de Node y sus fases, nextTick vs promesas, el grupo de hilos (thread pool) de libuv, el caché de módulos y qué bloquea un servidor.",
+  "blurb": "El event loop de Node y sus fases, nextTick vs promesas, el grupo de hilos (thread pool) de libuv, la caché de módulos y qué bloquea un servidor.",
   "topics": {
     "event-loop": "Event loop y libuv",
     "modules-runtime": "Módulos y runtime"
@@ -24,7 +24,7 @@
       "prompt": "¿Qué imprime esto en Node.js?",
       "why": "El orden es: código síncrono, luego la cola de `process.nextTick` (Node la vacía antes que las promesas), luego las microtareas de promesas y después las fases del loop. En el módulo principal, `setTimeout(0)` vs `setImmediate` no es determinista: depende de si el timer de 1 ms ya venció cuando el loop entra en la fase de timers. **No promesa antes que nextTick:** nextTick tiene prioridad sobre la cola de promesas. **No nextTick antes que lo síncrono:** nada asíncrono se ejecuta hasta que termina el script actual. **No timers antes que nextTick/promesa:** ambas colas de tipo microtarea se vacían antes de cualquier fase del loop.",
       "options": [
-        "sync, nextTick, promise, y luego timeout e immediate en cualquier orden",
+        "sync, nextTick, promise y luego timeout e immediate en cualquier orden",
         "sync, promise, nextTick, timeout, immediate",
         "nextTick, sync, promise, immediate, timeout",
         "sync, timeout, immediate, nextTick, promise"

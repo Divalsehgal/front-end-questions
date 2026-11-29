@@ -28,7 +28,7 @@
     "q-ts-3": {
       "title": "interface frente a type",
       "prompt": "¿Qué puede hacer SOLO una interface?",
-      "why": "Solo las interfaces se fusionan: dos declaraciones `interface Window {}` se combinan, que es como las librerías te dejan ampliar globales y módulos; un `type` duplicado es un error. **No uniones:** solo los alias de tipo pueden ser uniones. **No mapped/conditional types:** también son solo de alias de tipo. **No «la extiende una clase»:** una clase puede hacer `implements` tanto de una interface como de un alias de tipo con forma de objeto.",
+      "why": "Solo las interfaces se fusionan: dos declaraciones `interface Window {}` se combinan, que es como las librerías te dejan ampliar globales y módulos; un `type` duplicado es un error. **No uniones:** solo los alias de tipo pueden ser uniones. **No mapped/conditional types:** también son exclusivos de los alias de tipo. **No «la extiende una clase»:** una clase puede hacer `implements` tanto de una interface como de un alias de tipo con forma de objeto.",
       "options": [
         "Fusión de declaraciones (dos declaraciones con el mismo nombre se combinan)",
         "Describir una unión como \"a\" | \"b\"",
@@ -50,7 +50,7 @@
     "q-ts-10": {
       "title": "Enums frente a uniones",
       "prompt": "¿Por qué muchos equipos prefieren `type Status = \"idle\" | \"loading\"` (o un objeto `as const`) a `enum Status`?",
-      "why": "Una unión de literales de string se borra al compilar (cero código en tiempo de ejecución) y acepta strings normales, mientras que un `enum` emite un objeto en tiempo de ejecución, no funciona con el borrado solo de sintaxis borrable (el borrado de tipos integrado de Node, `--erasableSyntaxOnly`) y los enums numéricos aceptan cualquier `number`. **No «están obsoletos»:** los enums siguen soportados. **No «más rápidos en ejecución»:** ambos comparan strings o números; la diferencia está en el código emitido. **No «no se pueden usar en switch»:** los enums funcionan bien en switch. Un objeto constante más `typeof obj[keyof typeof obj]` te da un valor y un tipo.",
+      "why": "Una unión de literales de string se borra al compilar (cero código en tiempo de ejecución) y acepta strings normales, mientras que un `enum` emite un objeto en tiempo de ejecución, no funciona con el modo de solo sintaxis borrable (el type stripping integrado de Node, `--erasableSyntaxOnly`) y los enums numéricos aceptan cualquier `number`. **No «están obsoletos»:** los enums siguen soportados. **No «más rápidos en ejecución»:** ambos comparan strings o números; la diferencia está en el código emitido. **No «no se pueden usar en switch»:** los enums funcionan bien en switch. Un objeto constante más `typeof obj[keyof typeof obj]` te da un valor y un tipo.",
       "options": [
         "Las uniones se borran al compilar (cero código en ejecución) y funcionan con strings normales; los enums emiten objetos en ejecución, y los enums numéricos aceptan cualquier valor de tipo `number`",
         "Los enums están obsoletos en TypeScript 5",
@@ -121,7 +121,7 @@
     },
     "q-ts-8": {
       "title": "Tipos utilitarios",
-      "prompt": "¿Qué da el tipo del valor con el que se resuelve una función que devuelve una Promise?",
+      "prompt": "¿Qué te da el tipo del valor con el que se resuelve una función que devuelve una Promise?",
       "why": "`ReturnType<typeof getUser>` es `Promise<{ id: number; name: string }>`, y `Awaited<>` desenvuelve la promesa (de forma recursiva) hasta el valor resuelto. **No ReturnType solo:** sigue envuelto en `Promise`. **No Parameters:** da la tupla de argumentos (aquí `[]`). **No InstanceType:** solo funciona con tipos de constructor.",
       "options": ["`Awaited<ReturnType<typeof getUser>>`", "`ReturnType<typeof getUser>`", "`Parameters<typeof getUser>`", "`InstanceType<typeof getUser>`"]
     },

@@ -110,7 +110,7 @@
     "fx-q3": {
       "title": "Imágenes adaptables (responsive)",
       "prompt": "¿Qué markup permite que el navegador descargue una imagen más pequeña en pantallas pequeñas?",
-      "why": "`srcset` lista archivos candidatos con sus anchos intrínsecos y `sizes` indica qué ancho tendrá la imagen al renderizarse, así que el navegador elige el archivo más pequeño que sirva para el viewport y la densidad de píxeles. **No max-width: 100%:** solo reduce visualmente la descarga grande. **No loading=lazy:** aplaza la petición, pero igualmente descarga el archivo grande. **No ocultarla con una media query:** un `<img>` oculto normalmente se descarga igual. `<picture>` + `<source media>` sirve para la dirección de arte (recortes distintos).",
+      "why": "`srcset` lista archivos candidatos con sus anchos intrínsecos y `sizes` indica qué ancho tendrá la imagen al renderizarse, así que el navegador elige el archivo más pequeño que sirva para el viewport y la densidad de píxeles. **No max-width: 100%:** solo reduce visualmente la imagen grande ya descargada. **No loading=lazy:** aplaza la petición, pero igualmente descarga el archivo grande. **No ocultarla con una media query:** un `<img>` oculto normalmente se descarga igual. `<picture>` + `<source media>` sirve para la dirección de arte (recortes distintos).",
       "options": [
         "`<img src=\"m.jpg\" srcset=\"s.jpg 480w, m.jpg 960w, l.jpg 1600w\" sizes=\"(max-width: 600px) 100vw, 50vw\" alt=\"…\">`",
         "`<img src=\"l.jpg\" style=\"max-width:100%\">`",

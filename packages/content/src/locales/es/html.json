@@ -11,7 +11,7 @@
     "doc-q1": {
       "title": "Qué hacen las etiquetas del esqueleto",
       "prompt": "¿Qué afirmaciones sobre el esqueleto HTML son verdaderas?",
-      "why": "El doctype activa el modo estándar, `lang` indica a los lectores de pantalla qué reglas de pronunciación usar (y ayuda a la búsqueda y a la traducción), y el meta viewport evita que los navegadores móviles rendericen una página de escritorio de ~980px alejada. **No charset al final:** debe aparecer dentro de los primeros 1024 bytes, antes de cualquier texto que el navegador tenga que decodificar, así que va el primero en el head.",
+      "why": "El doctype activa el modo estándar, `lang` indica a los lectores de pantalla qué reglas de pronunciación usar (y ayuda a la búsqueda y a la traducción), y el meta viewport evita que los navegadores móviles rendericen una página de escritorio de ~980px con el zoom alejado. **No charset al final:** debe aparecer dentro de los primeros 1024 bytes, antes de cualquier texto que el navegador tenga que decodificar, así que va el primero en el head.",
       "options": [
         "`<!DOCTYPE html>` pone al navegador en modo estándar (sin quirks mode)",
         "`<html lang=\"en\">` permite a los lectores de pantalla elegir la pronunciación correcta y ayuda a los buscadores",

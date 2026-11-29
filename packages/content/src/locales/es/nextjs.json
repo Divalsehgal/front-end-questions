@@ -136,7 +136,7 @@
       "options": [
         "Mejora progresiva: `<form action={action}>` funciona antes de que cargue el JS",
         "Sin código manual de fetch/endpoint",
-        "Integración integrada con `revalidatePath` / `revalidateTag`",
+        "Integración nativa con `revalidatePath` / `revalidateTag`",
         "Ya no necesitas comprobar la autenticación dentro de ellas"
       ]
     },
@@ -176,7 +176,7 @@
     "nx-c3": {
       "title": "Leer Cache-Control",
       "prompt": "¿Qué hace `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`?",
-      "why": "`s-maxage=60` se aplica a las cachés compartidas (CDN) durante 60 s, y `stale-while-revalidate=300` les permite servir la copia obsoleta hasta 300 s más mientras vuelven a pedirla en segundo plano, así que los usuarios nunca esperan por una nueva petición. **No navegador 60 s / CDN 300 s:** los navegadores usan `max-age`, que no está definido, y 300 es la ventana de obsolescencia, no un tiempo de frescura. **No «no se cachea nada»:** `public` + `s-maxage` permiten explícitamente el cacheo. **No «el navegador revalida cada 60 s»:** s-maxage no se aplica al navegador.",
+      "why": "`s-maxage=60` se aplica a las cachés compartidas (CDN) durante 60 s, y `stale-while-revalidate=300` les permite servir la copia obsoleta hasta 300 s más mientras vuelven a pedirla en segundo plano, así que los usuarios nunca esperan una nueva petición. **No navegador 60 s / CDN 300 s:** los navegadores usan `max-age`, que no está definido, y 300 es la ventana de obsolescencia, no un tiempo de frescura. **No «no se cachea nada»:** `public` + `s-maxage` permiten explícitamente el cacheo. **No «el navegador revalida cada 60 s»:** s-maxage no se aplica al navegador.",
       "options": [
         "Los CDN lo cachean 60 s; durante 300 s más pueden servir la copia obsoleta mientras la vuelven a pedir en segundo plano",
         "Los navegadores lo cachean 60 s y los CDN 300 s",

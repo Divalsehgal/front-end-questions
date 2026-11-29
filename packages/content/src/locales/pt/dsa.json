@@ -13,7 +13,7 @@
   "questions": {
     "cx-o1": {
       "title": "Ordene as taxas de crescimento",
-      "prompt": "Ordene da que cresce MAIS RÁPIDO para a que cresce MAIS DEVAGAR (da melhor para a pior, para n grande).",
+      "prompt": "Ordene do MAIS RÁPIDO para o MAIS LENTO (do melhor para o pior, para n grande).",
       "why": "Com n = 1.000.000: log n ≈ 20, n log n ≈ 20M, n² = 10¹². O crescimento exponencial é inviável a partir de n ≈ 40, e é por isso que a recursão ingênua de fib/canSum precisa de memoização.",
       "items": ["O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)"]
     },

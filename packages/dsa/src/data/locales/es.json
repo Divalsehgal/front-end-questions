@@ -1,6 +1,6 @@
 {
   "Arrays": {
-    "name": "Arreglos",
+    "name": "Arrays",
     "spot": "Subarray = porción contigua, conserva el orden. Subconjunto = cualquier combinación.",
     "steps": ["Subarrays de n: n(n+1)/2", "Subconjuntos de n: 2^n (backtracking, árbol de decisión)"]
   },
@@ -492,7 +492,7 @@
   },
   "Dynamic Programming / Subsequence": {
     "name": "Subsecuencia",
-    "memory": "Coincide -> extiende, si no el mejor entre saltar"
+    "memory": "Coincide -> extiende, si no el mejor resultado entre saltar uno u otro"
   },
   "Dynamic Programming / Subsequence / Longest Increasing Subsequence": {
     "memory": "dp[i] = 1 + max dp[j] donde a[j] < a[i]",

@@ -197,7 +197,7 @@
     "memory": "Empilhe em min se <= topo, desempilhe de min se for igual"
   },
   "Linked List": {
-    "name": "Lista ligada"
+    "name": "Lista encadeada"
   },
   "Linked List / Pointer Rewiring": {
     "name": "Religação de ponteiros",
@@ -238,7 +238,7 @@
     "steps": ["Retorne map.get(head)"]
   },
   "Linked List / HashMap + Doubly Linked List": {
-    "name": "Tabela hash + lista duplamente ligada",
+    "name": "Tabela hash + lista duplamente encadeada",
     "memory": "Mapa para busca O(1), lista para ordem O(1)"
   },
   "Linked List / HashMap + Doubly Linked List / LRU Cache": {

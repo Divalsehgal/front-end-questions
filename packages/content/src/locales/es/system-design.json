@@ -100,9 +100,9 @@
       "back": "El hash se calcula a partir del **contenido** del archivo. Mismos bytes → mismo nombre; un solo byte distinto → un nombre nuevo.\n\nEso hace seguro \"cachear para siempre\": una URL como `/assets/index-BFP5p68h.js` nunca puede apuntar a código distinto, así que navegadores y CDNs pueden guardarla un año sin comprobar nada. Un despliegue no necesita invalidarla: el código nuevo simplemente tiene una **URL nueva** que ninguna caché ha visto.\n\n`index.html` es el punto de entrada que la gente escribe y enlaza, así que su URL debe mantenerse entre despliegues. Es el único archivo que cambia en el mismo sitio, por lo que debe **revalidarse** (`no-cache`), y siempre apunta a los archivos con hash actuales."
     },
     "dl-f4": {
-      "title": "Quién controla el caché",
-      "front": "El caché de los chunks de JS involucra al bundler, al servidor/CDN y al navegador. ¿Qué controla cada uno?",
-      "back": "- **Bundler** (Vite/Rollup, webpack): los **nombres de archivo** (hash de contenido: Vite lo hace por defecto, webpack con `[contenthash]`) y **cómo se divide el código** en chunks. No cachea nada por sí mismo.\n- **Servidor / CDN**: la **cabecera `Cache-Control`** enviada con cada respuesta (p. ej. las cabeceras de `vercel.json`, `add_header` de nginx, los metadatos de un objeto de S3) y cuánto viven sus propias copias en el edge.\n- **Navegador**: realmente **almacena** las respuestas (caché de memoria o de disco) y obedece las cabeceras. No puedes elegir dónde las guarda, y puede expulsarlas antes si hay presión de almacenamiento.\n\nEs decir: el bundler hace que las URLs sean seguras de cachear, y la cabecera activa el caché."
+      "title": "Quién controla la caché",
+      "front": "La caché de los chunks de JS involucra al bundler, al servidor/CDN y al navegador. ¿Qué controla cada uno?",
+      "back": "- **Bundler** (Vite/Rollup, webpack): los **nombres de archivo** (hash de contenido: Vite lo hace por defecto, webpack con `[contenthash]`) y **cómo se divide el código** en chunks. No cachea nada por sí mismo.\n- **Servidor / CDN**: la **cabecera `Cache-Control`** enviada con cada respuesta (p. ej. las cabeceras de `vercel.json`, `add_header` de nginx, los metadatos de un objeto de S3) y cuánto viven sus propias copias en el edge.\n- **Navegador**: realmente **almacena** las respuestas (caché de memoria o de disco) y obedece las cabeceras. No puedes elegir dónde las guarda, y puede expulsarlas antes si hay presión de almacenamiento.\n\nEs decir: el bundler hace que las URLs sean seguras de cachear, y la cabecera activa la caché."
     },
     "dl-f5": {
       "title": "Vocabulario de Cache-Control",
@@ -293,7 +293,7 @@
     },
     "dl-q11": {
       "title": "El mismo fallo, distintos mensajes",
-      "prompt": "¿Cuáles de estos errores significan \"un chunk del code splitting no se pudo cargar\"? Selecciona todos los que apliquen.",
+      "prompt": "¿Cuáles de estos errores significan \"un chunk del code splitting no se pudo cargar\"? Selecciona todos los que correspondan.",
       "why": "webpack envuelve los fallos de chunks en su propio `ChunkLoadError`; con `import()` nativo (builds de Vite) cada navegador informa de un fallo al pedir el módulo como un `TypeError` con su propia redacción. La monitorización de errores y los handlers de recarga deben reconocerlos todos. **No el error de hidratación:** significa que el primer render del cliente produjo un markup distinto del HTML del servidor, algo que nada tiene que ver con la carga de chunks.",
       "options": [
         "ChunkLoadError: Loading chunk 42 failed. (webpack)",

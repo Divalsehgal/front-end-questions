@@ -53,13 +53,13 @@
     "ts-f1": {
       "title": "Testes fáceis de manter",
       "front": "Quais hábitos mantêm uma suíte de testes fácil de manter?",
-      "back": "- Nomes de teste descritivos que se leem como requisitos; agrupe com `describe`.\n- Estrutura **Arrange, Act, Assert** (preparar, agir, verificar), um comportamento por teste.\n- Sem lógica complexa (laços, condicionais) dentro dos testes.\n- Consulte como um usuário (role, label, texto); use `data-testid` só como último recurso.\n- Controle o tempo e a aleatoriedade (fake timers, dados com seed).\n- Apague ou conserte testes instáveis (flaky) rapidamente: uma suíte em que ninguém confia é pior do que nenhuma."
+      "back": "- Nomes de teste descritivos que se leem como requisitos; agrupe com `describe`.\n- Estrutura **Arrange, Act, Assert** (preparar, agir, verificar), um comportamento por teste.\n- Sem lógica complexa (laços, condicionais) dentro dos testes.\n- Busque elementos como um usuário (role, label, texto); use `data-testid` só como último recurso.\n- Controle o tempo e a aleatoriedade (fake timers, dados com seed).\n- Apague ou conserte testes instáveis (flaky) rapidamente: uma suíte em que ninguém confia é pior do que nenhuma."
     },
     "rtl-o1": {
       "title": "Prioridade das queries",
       "prompt": "Ordene as queries do Testing Library da MAIS para a MENOS preferida.",
       "why": "As queries por role correspondem à forma como as tecnologias assistivas enxergam a página, então servem também como verificação de acessibilidade. Os labels vêm em seguida, para campos de formulário, depois o texto visível. Os test ids são invisíveis para os usuários, então são o último recurso.",
-      "items": ["`getByRole` (with `name`)", "`getByLabelText`", "`getByText`", "`getByTestId`"]
+      "items": ["`getByRole` (com `name`)", "`getByLabelText`", "`getByText`", "`getByTestId`"]
     },
     "rtl-q1": {
       "title": "getBy vs queryBy vs findBy",

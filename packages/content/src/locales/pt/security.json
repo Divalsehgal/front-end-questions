@@ -26,7 +26,7 @@
     "sec-f1": {
       "title": "Segurança web em uma resposta",
       "front": "\"Como você protege uma aplicação web?\" Responda em menos de um minuto, camada por camada.",
-      "back": "| Camada | Ataque | Defesa |\n| --- | --- | --- |\n| Entrada | XSS, injeção de SQL | Escape, consultas parametrizadas |\n| Autenticação | Roubo de token | Access token em memória, refresh token em um cookie HttpOnly |\n| Autorização | IDOR | Verificação de propriedade no servidor |\n| Confiança na requisição | CSRF | Cookies SameSite, token CSRF |\n| Navegador | Clickjacking, MIME sniffing | Cabeçalhos de segurança |\n| Servidor | SSRF, configuração incorreta | Lista de hosts permitidos (allowlist), padrões seguros |\n| Sistema | Força bruta, pacotes ruins | Limitação de taxa (rate limiting), varredura de dependências |\n\nXSS vem primeiro porque, quando um atacante executa JavaScript na sua página, ele pode agir como o usuário, e a maioria das outras proteções do lado do cliente deixa de importar."
+      "back": "| Camada | Ataque | Defesa |\n| --- | --- | --- |\n| Entrada | XSS, injeção de SQL | Escape, consultas parametrizadas |\n| Autenticação | Roubo de token | Access token em memória, refresh token em um cookie HttpOnly |\n| Autorização | IDOR | Verificação de propriedade no servidor |\n| Confiança na requisição | CSRF | Cookies SameSite, token CSRF |\n| Navegador | Clickjacking, MIME sniffing | Cabeçalhos de segurança |\n| Servidor | SSRF, configuração incorreta | Lista de hosts permitidos (allowlist), padrões seguros |\n| Sistema | Força bruta, pacotes maliciosos | Limitação de taxa (rate limiting), varredura de dependências |\n\nXSS vem primeiro porque, quando um atacante executa JavaScript na sua página, ele pode agir como o usuário, e a maioria das outras proteções do lado do cliente deixa de importar."
     },
     "sec-q1": {
       "title": "Qual linha é insegura?",
@@ -35,7 +35,7 @@
       "options": [
         "`el.innerHTML = comment`",
         "`el.textContent = comment`",
-        "`<p>{comment}</p>` in React",
+        "`<p>{comment}</p>` no React",
         "`<div dangerouslySetInnerHTML={{ __html: comment }} />`"
       ]
     },
@@ -106,11 +106,11 @@
     "sec-q7": {
       "title": "Quem está exposto a CSRF?",
       "prompt": "Quais apps ficam abertos a CSRF se não tiverem nenhuma outra proteção?",
-      "why": "CSRF funciona porque o navegador anexa cookies automaticamente, até em requisições iniciadas por evil.com, então qualquer autenticação baseada em cookie fica exposta, seja o cookie um id de sessão ou um JWT. **Não é o header Bearer vindo da memória:** o navegador nunca adiciona um header Authorization por conta própria, então uma requisição cross-site forjada chega sem autenticação. **Não é qualquer app com CORS:** o CORS controla a leitura de respostas; ele nem causa nem previne CSRF.",
+      "why": "CSRF funciona porque o navegador anexa cookies automaticamente, até em requisições iniciadas por evil.com, então qualquer autenticação baseada em cookie fica exposta, seja o cookie um id de sessão ou um JWT. **Não é o cabeçalho Bearer vindo da memória:** o navegador nunca adiciona um cabeçalho Authorization por conta própria, então uma requisição cross-site forjada chega sem autenticação. **Não é qualquer app com CORS:** o CORS controla a leitura de respostas; ele nem causa nem previne CSRF.",
       "options": [
         "Id de sessão em um cookie",
         "JWT armazenado em um cookie",
-        "JWT enviado em um header `Authorization: Bearer` a partir da memória",
+        "JWT enviado em um cabeçalho `Authorization: Bearer` a partir da memória",
         "Qualquer app com CORS habilitado"
       ]
     },

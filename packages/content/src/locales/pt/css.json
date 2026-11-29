@@ -50,7 +50,7 @@
     "css-f1": {
       "title": "Valores de position",
       "front": "Explique static, relative, absolute, fixed e sticky.",
-      "back": "- **static**: fluxo normal; top/left/z-index são ignorados.\n- **relative**: fluxo normal, depois deslocado por top/left; vira o **bloco contenedor (containing block)** dos filhos absolute.\n- **absolute**: sai do fluxo; é posicionado em relação ao ancestral posicionado mais próximo.\n- **fixed**: sai do fluxo; é posicionado em relação à viewport (a menos que um ancestral tenha transform/filter, que o prende).\n- **sticky**: flui normalmente até atingir seu limite de top/left dentro do contêiner de rolagem, e então fica fixo. Precisa de um limite e de um ancestral sem overflow."
+      "back": "- **static**: fluxo normal; top/left/z-index são ignorados.\n- **relative**: fluxo normal, depois deslocado por top/left; vira o **bloco contêiner (containing block)** dos filhos absolute.\n- **absolute**: sai do fluxo; é posicionado em relação ao ancestral posicionado mais próximo.\n- **fixed**: sai do fluxo; é posicionado em relação à viewport (a menos que um ancestral tenha transform/filter, que o prende).\n- **sticky**: flui normalmente até atingir seu limite de top/left dentro do contêiner de rolagem, e então fica fixo. Precisa de um limite e de um ancestral sem overflow."
     },
     "css-f2": {
       "title": "Flexbox vs Grid",

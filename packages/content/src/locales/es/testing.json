@@ -52,7 +52,7 @@
     },
     "ts-f1": {
       "title": "Tests mantenibles",
-      "front": "¿Qué hábitos mantienen mantenible una suite de tests?",
+      "front": "¿Qué hábitos hacen mantenible una suite de tests?",
       "back": "- Nombres de test descriptivos que se lean como requisitos; agrupa con `describe`.\n- Estructura **Preparar, actuar, verificar (Arrange, Act, Assert)**, un comportamiento por test.\n- Sin lógica compleja (bucles, condicionales) dentro de los tests.\n- Consulta como un usuario (rol, etiqueta, texto); usa `data-testid` solo como último recurso.\n- Controla el tiempo y la aleatoriedad (temporizadores simulados (fake timers), datos con semilla).\n- Elimina o arregla enseguida los tests inestables: una suite en la que nadie confía es peor que no tener ninguna."
     },
     "rtl-o1": {

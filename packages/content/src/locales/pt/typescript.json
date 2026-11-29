@@ -175,7 +175,7 @@
     "tsr-a3": {
       "title": "Inferência de literais por um generic identidade",
       "prompt": "Quais são os tipos de `a`, `b` e `c`?",
-      "why": "`T` é inferido como o literal `'hello'` (ele aparece no nível superior do tipo de retorno, então o TS mantém o literal), dando `a: 'hello'`; o `let` alarga esse widening literal para `string`, para que `b` possa ser reatribuído; um `<string>` explícito pula a inferência por completo. **Não 'todos string':** a inferência mantém tipos literais aqui. **Não 'todos hello':** o `let` alarga e o argumento explícito vence. **Não b: 'hello':** um binding `let` mutável alarga literais novos.",
+      "why": "`T` é inferido como o literal `'hello'` (ele aparece no nível superior do tipo de retorno, então o TS mantém o literal), dando `a: 'hello'`; o `let` faz o widening desse literal para `string`, para que `b` possa ser reatribuído; um `<string>` explícito pula a inferência por completo. **Não 'todos string':** a inferência mantém tipos literais aqui. **Não 'todos hello':** o `let` alarga e o argumento explícito vence. **Não b: 'hello':** um binding `let` mutável alarga literais novos.",
       "options": ["`a: 'hello'`, `b: string`, `c: string`", "Os três são `string`", "Os três são `'hello'`", "`a: 'hello'`, `b: 'hello'`, `c: string`"]
     },
     "q-ts-7": {
@@ -302,7 +302,7 @@
     "tsr-q5": {
       "title": "Context tipado com um hook de guarda",
       "prompt": "Qual é o tipo de retorno de `useUser()` e o que acontece se um componente o chamar fora de `<UserProvider>`?",
-      "why": "`useContext` retorna `UserCtx | undefined`, e o `throw` faz o narrowing, então o tipo de retorno inferido do hook é simplesmente `UserCtx` e os consumidores nunca escrevem `value?.user`; um provider ausente vira um erro barulhento em vez de um `undefined` silencioso. **Não UserCtx | undefined:** o `if (!ctx) throw` remove `undefined` por narrowing de control-flow. **Não 'retorna um objeto vazio':** isso é o hack `createContext({} as UserCtx)`, que mente ao compilador e quebra depois em `setUser`. **Não any:** `createContext<T>` mantém `T`.",
+      "why": "`useContext` retorna `UserCtx | undefined`, e o `throw` faz o narrowing, então o tipo de retorno inferido do hook é simplesmente `UserCtx` e os consumidores nunca escrevem `value?.user`; um provider ausente vira um erro explícito em vez de um `undefined` silencioso. **Não UserCtx | undefined:** o `if (!ctx) throw` remove `undefined` por narrowing de control-flow. **Não 'retorna um objeto vazio':** isso é o hack `createContext({} as UserCtx)`, que mente ao compilador e quebra depois em `setUser`. **Não any:** `createContext<T>` mantém `T`.",
       "options": [
         "`UserCtx`; lança um erro claro em tempo de renderização",
         "`UserCtx | undefined`; os chamadores ainda precisam de `?.`",
